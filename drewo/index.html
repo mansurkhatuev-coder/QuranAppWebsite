@@ -2993,6 +2993,7 @@
       var choiceResolver = null;
       var baseFingerprint = '';
       var PUBLISH_URL = 'https://rivjkiksknnesahrvamf.supabase.co/functions/v1/publish-drewo';
+      var TREE_DIR = 'drewo';
       var isAppleTouch =
         /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -4412,6 +4413,7 @@
         var payload = {
           action: 'publish',
           password: password,
+          treeDir: TREE_DIR,
           treeJson: treeJson,
           activityJson: JSON.stringify(loadActivity(), null, 2),
           baseFingerprint: baseFingerprint || '',
@@ -4478,7 +4480,7 @@
           backupStatus.textContent = 'Загружаю список…';
           backupStatus.setAttribute('data-busy', 'true');
         }
-        return callPublishApi({ action: 'list-backups', password: password })
+        return callPublishApi({ action: 'list-backups', password: password, treeDir: TREE_DIR })
           .then(function (data) {
             if (backupStatus) {
               backupStatus.hidden = true;
@@ -4522,7 +4524,7 @@
             if (!ok) return;
             if (backupDialog && backupDialog.open) backupDialog.close();
             showBusyBanner('Восстанавливаю…');
-            callPublishApi({ action: 'restore', password: password, backup: name })
+            callPublishApi({ action: 'restore', password: password, backup: name, treeDir: TREE_DIR })
               .then(function (data) {
                 hideCenterBanner();
                 if (data.treeJson) {
