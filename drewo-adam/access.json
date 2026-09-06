@@ -1,0 +1,30 @@
+{
+  "passwordHash": "5d314f3c70159391c30211586ec5ede2cc5f0e29241191d155f79454b0fd9403",
+  "locked": false,
+  "lockedReason": "",
+  "pinnedBackups": [],
+  "visitCount": 0,
+  "deletedAt": null,
+  "billing": {
+    "plan": "family_half_year",
+    "status": "exempt",
+    "trialEndsAt": "2026-10-04T20:46:24.840Z",
+    "paidUntil": null,
+    "priceRub": 790,
+    "priceLocked": true,
+    "periodMonths": 6,
+    "paymentMethod": "manual_whatsapp",
+    "lastPaymentAt": null,
+    "lastPaymentAmount": null,
+    "lastPaymentId": null,
+    "revenueTotal": 0,
+    "notes": "",
+    "sbp": {
+      "customerId": null,
+      "subscriptionId": null,
+      "lastPaymentUrl": null,
+      "lastQrId": null,
+      "lastProviderStatus": null
+    }
+  }
+}
