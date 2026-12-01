@@ -3,7 +3,7 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
- <meta name="theme-color" content="#102b29">
+ <meta name="theme-color" content="#081116">
  <link rel="manifest" href="/nek/manifest.webmanifest">
  <link rel="apple-touch-icon" href="/nek/apple-touch-icon.png">
  <script>try { document.documentElement.dataset.colorScheme = localStorage.getItem('drewo-color-scheme-v2') === 'light' ? 'light' : 'dark'; } catch {}</script>
@@ -14,10 +14,11 @@
  <link rel="stylesheet" href="./vendor/maplibre-gl.css">
  <link rel="stylesheet" href="./style.css?v=f3463c8">
  <link rel="stylesheet" href="./opening.css?v=20261201-relief-1">
- <link rel="stylesheet" href="./interface.css?v=20261127-6">
+ <link rel="stylesheet" href="./interface.css?v=20261201-shell-1">
   <link rel="stylesheet" href="/assets/drewo-motion.css?v=20261127-4">
+  <link rel="stylesheet" href="/assets/drewo-shell.css?v=20261201-shell-1">
 </head>
-<body data-atlas-entrance="pending">
+<body class="drewo-atlas" data-atlas-entrance="pending">
  <svg class="svg-defs" aria-hidden="true"><defs>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
@@ -44,25 +45,27 @@
   <div class="map-vignette" aria-hidden="true"></div>
 
   <header class="topbar" id="topbar">
-   <button class="brand" id="brand-home" type="button" aria-label="Древо — обзор карты">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M24 58h16M32 58V21M32 46 18 33M32 38 45 25M32 29 23 20M32 24 38 15M25 39 13 37M23 38l-3-12M39 31l12-1M40 30l2-13"/><g fill="currentColor" stroke="none"><ellipse cx="32" cy="13" rx="3" ry="5"/><ellipse cx="21" cy="15" rx="3" ry="4" transform="rotate(-32 21 15)"/><ellipse cx="41" cy="11" rx="3" ry="4" transform="rotate(32 41 11)"/><ellipse cx="14" cy="23" rx="3" ry="4" transform="rotate(-45 14 23)"/><ellipse cx="10" cy="33" rx="3" ry="4" transform="rotate(-60 10 33)"/><ellipse cx="20" cy="25" rx="2.5" ry="4"/><ellipse cx="47" cy="21" rx="3" ry="4" transform="rotate(45 47 21)"/><ellipse cx="53" cy="29" rx="3" ry="4" transform="rotate(60 53 29)"/><ellipse cx="15" cy="43" rx="3" ry="4" transform="rotate(-65 15 43)"/><ellipse cx="45" cy="38" rx="3" ry="4" transform="rotate(45 45 38)"/></g></svg></span>
-    <span class="brand-word">Древо<small>Семейные родословные</small></span>
+   <button class="brand drewo-brand" id="brand-home" type="button" aria-label="Древо — обзор карты">
+    <svg class="brand-tree" aria-hidden="true" focusable="false"><use href="/assets/drewo-icons.svg?v=20261201-shell-1#brand"/></svg><span><strong>Древо</strong><small>Родословная</small></span>
    </button>
-   <nav class="main-nav" aria-label="Разделы">
-    <button class="active" data-tab="atlas" type="button" aria-current="page">Атлас</button>
+   <nav class="drewo-product-switch" aria-label="Разделы Древа">
+    <button id="atlas-home-tab" type="button" aria-current="page">Атлас</button>
+    <button id="atlas-my-tree" type="button">Моё древо</button>
+   </nav>
+   <nav class="main-nav" aria-label="Каталог атласа">
     <button id="nav-roots" data-tab="roots" type="button">Тухумы</button>
     <button id="nav-places" data-tab="places" type="button">Места</button>
    </nav>
    <div class="top-actions">
-    <button class="top-action" id="search-toggle" type="button" aria-label="Поиск по атласу"><svg aria-hidden="true"><use href="#i-search"/></svg><span>Поиск</span></button>
+    <button class="top-action" id="search-toggle" type="button" aria-label="Поиск по атласу"><svg aria-hidden="true"><use href="/assets/drewo-icons.svg#search"/></svg><span>Поиск</span></button>
     <button class="about-link" id="about" type="button">О проекте</button>
    </div>
   </header>
 
   <section class="atlas-opening" aria-labelledby="opening-title">
    <div class="intro" id="intro">
-    <h1 id="opening-title">Семейное <em>древо</em></h1>
-    <p>Соберите поколения своей семьи и найдите родные места на карте Чечни.</p>
+    <h1 id="opening-title">Атлас <em>происхождения</em></h1>
+    <p>Соберите семейное древо и найдите родные места.</p>
    </div>
    <nav class="opening-dock" id="overview-group-dock" aria-label="Семейное древо и атлас">
     <button class="opening-search" id="create-tree" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Создать древо</button>
@@ -143,6 +146,14 @@
    <span class="feature-caption"><small>Иллюстрация, созданная ИИ</small><strong>Ушкалойские башни</strong><span>Открыть место <svg><use href="#i-arrow"/></svg></span></span>
   </button>
 
+  <nav class="drewo-map-tools" id="atlas-tools" aria-label="Инструменты атласа">
+   <button id="atlas-tool-map" type="button"><svg aria-hidden="true"><use href="#i-map"/></svg>Карта</button>
+   <button id="atlas-tool-search" type="button"><svg aria-hidden="true"><use href="/assets/drewo-icons.svg#search"/></svg>Поиск</button>
+   <button id="atlas-tool-roots" type="button" data-tab="roots"><svg aria-hidden="true"><use href="/assets/drewo-icons.svg#branch"/></svg>Тухумы</button>
+   <button id="atlas-tool-places" type="button" data-tab="places"><svg aria-hidden="true"><use href="#i-compass"/></svg>Места</button>
+   <button id="atlas-tool-layers" type="button" aria-haspopup="true" aria-controls="view-menu"><svg aria-hidden="true"><use href="/assets/drewo-icons.svg#layers"/></svg>Слои</button>
+  </nav>
+
   <footer class="map-footer">
    <span class="map-credit">Рельеф: AWS <i>·</i> © OpenStreetMap <i>·</i> Natural Earth</span>
   </footer>
@@ -150,13 +161,14 @@
 
  <dialog id="family-access" class="info-dialog access-dialog" aria-labelledby="access-title">
   <form method="dialog"><button class="icon-button dialog-close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></form>
-  <h2 id="access-title">Вход в древо</h2>
+  <h2 id="access-title">Вход в семейное древо</h2>
   <p>Введите логин и пароль, которые вам передала семья.</p>
   <form id="login-panel" method="post">
    <label for="login-input">Логин семьи</label>
    <input id="login-input" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
    <label for="password-input">Пароль семьи</label>
-   <div class="password-field"><input id="password-input" name="password" type="password" autocomplete="current-password" required><button id="password-toggle" aria-pressed="false" type="button">Показать</button></div>
+   <input id="password-input" name="password" type="password" autocomplete="current-password" required>
+   <button id="password-toggle" class="password-toggle" aria-pressed="false" type="button">Показать</button>
    <label class="remember"><input type="checkbox" id="login-remember"> Запомнить меня (только логин)</label>
    <p role="alert" id="login-error" hidden></p>
    <button id="login-submit" class="access-primary" type="submit">Войти</button>
@@ -204,13 +216,15 @@
    <button class="access-primary">Добавить отметку</button>
   </form>
  </dialog>
- <dialog id="create-access" class="info-dialog access-dialog" aria-labelledby="create-heading">
+ <dialog id="access-choice" class="info-dialog access-dialog" aria-labelledby="access-choice-heading">
   <form method="dialog"><button class="icon-button dialog-close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></form>
-  <h2 id="create-heading">Новое древо</h2>
-  <p>Создайте личный аккаунт и своё древо. На один аккаунт можно создать одно древо. Тухум и тейп можно не указывать.</p>
-  <button class="access-primary" type="button" id="owner-account-register">Создать аккаунт и древо</button>
-  <button class="owner-inline-link" type="button" id="owner-account-login">Уже есть аккаунт — войти</button>
-  <a href="https://wa.me/79288867854">Нужна помощь? Написать в WhatsApp</a>
+  <h2 id="access-choice-heading">Войти в Древо</h2>
+  <div class="access-choice-actions">
+   <button class="access-primary" type="button" id="owner-account-login">Личный аккаунт</button>
+   <button class="access-primary" type="button" id="family-account-login">Семейное древо</button>
+   <button class="owner-inline-link" type="button" id="owner-account-register">Создать личный аккаунт</button>
+  </div>
+  <a href="/trees/">Вход управляющего</a>
  </dialog>
  <dialog id="owner-account-dialog" class="info-dialog access-dialog owner-account-dialog" aria-labelledby="owner-account-title">
   <form method="dialog"><button class="icon-button dialog-close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></form>
@@ -221,7 +235,7 @@
  <div id="toast" class="toast" role="status" aria-live="polite"></div>
  <script defer src="/trees/supabase-config.js"></script>
  <script defer src="/nek/nek.js?v=11"></script>
-  <script type="module" src="./access.js?v=owner-account-2"></script>
- <script type="module" src="./app.mjs?v=20261201-relief-1"></script>
+  <script type="module" src="./access.js?v=20261201-shell-1"></script>
+ <script type="module" src="./app.mjs?v=20261201-shell-1"></script>
 </body>
 </html>

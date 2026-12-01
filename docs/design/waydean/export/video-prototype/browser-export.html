@@ -7,14 +7,14 @@
   <meta name="theme-color" content="#080d0e">
   <title>Waydean — Видео на устройстве</title>
   <script>if (new URLSearchParams(location.search).get("workshop") === "1") document.documentElement.classList.add("in-export-workshop");</script>
-  <link rel="stylesheet" href="./browser-export.css?v=20261128-local-video-only-1">
+  <link rel="stylesheet" href="./browser-export.css?v=20261201-mobile-export-ux-1">
 </head>
 <body class="browser-export-page">
   <main id="browser-export-root" aria-live="polite">
     <p class="browser-export-loading">Открываем локальный экспорт…</p>
   </main>
   <script type="module">
-    import("./browser-export-studio.mjs?v=20261128-local-video-only-1").catch(error => {
+    import("./browser-export-studio.mjs?v=20261201-mobile-export-ux-1").catch(error => {
       const root = document.getElementById("browser-export-root");
       const message = document.createElement("p");
       message.className = "browser-export-error";

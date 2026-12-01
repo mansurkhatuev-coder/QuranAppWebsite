@@ -119,7 +119,6 @@ def run(context, server):
     }""")
     app.keyboard.press("Escape")
     app.locator("#create-tree").click()
-    app.locator("#owner-account-register").click()
     app.locator("#owner-account-dialog[open]").wait_for()
     assert app.locator("#owner-account-dialog form.owner-form [name=email]").is_visible()
     app.keyboard.press("Escape")

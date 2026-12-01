@@ -422,7 +422,7 @@ function render(){
  $('#map-only').setAttribute('aria-pressed',String(state.mapOnly));
  $('#map-only').querySelector('span').textContent=state.mapOnly?'Вернуть интерфейс':'Только карта';
  $('#search-toggle').querySelector('span').textContent=searchActive?'Закрыть поиск':'Поиск';
- $('#search-toggle use').setAttribute('href',searchActive?'#i-close':'#i-search');
+ $('#search-toggle use').setAttribute('href',searchActive?'/assets/drewo-icons.svg#close':'/assets/drewo-icons.svg#search');
  const activeTab=state.view==='overview'?'atlas':state.layer==='sites'?'places':'roots';
  document.querySelectorAll('[data-tab]').forEach(button=>{
   const active=button.dataset.tab===activeTab;
@@ -542,7 +542,7 @@ function updateLayout(){
  const mapResized=lastMapSize&&(Math.abs(mapSize.width-lastMapSize.width)>1||Math.abs(mapSize.height-lastMapSize.height)>1);
  lastMapSize=mapSize;
  const visual=window.visualViewport;
- const elements=[$('#topbar'),$('#intro'),$('#overview-group-dock'),$('#explorer'),$('#camera-rail'),$('#map-topline'),$('#featured-place'),$('#view-menu'),$('#exit-family-map')].filter(element=>{
+ const elements=[$('#topbar'),$('#intro'),$('#overview-group-dock'),$('#explorer'),$('#atlas-tools'),$('#camera-rail'),$('#map-topline'),$('#featured-place'),$('#view-menu'),$('#exit-family-map')].filter(element=>{
   if(!element||element.hidden)return false;
   if(element.id==='camera-rail'&&state.view==='overview'&&mode.panel==='bottom')return false;
   const style=getComputedStyle(element),rect=element.getBoundingClientRect();
@@ -721,7 +721,10 @@ for(const button of document.querySelectorAll('[data-tab=roots],[data-tab=places
   });
  });
 }
-document.querySelector('[data-tab=atlas]').addEventListener('click',()=>route({type:'GO_HOME'},{replace:true}));
+$('#atlas-home-tab').addEventListener('click',()=>route({type:'GO_HOME'},{replace:true}));
+$('#atlas-tool-map').addEventListener('click',()=>route({type:'GO_HOME'},{replace:true}));
+$('#atlas-tool-search').addEventListener('click',()=>openSearch('search-toggle'));
+$('#atlas-tool-layers').addEventListener('click',()=>$('#view-toggle').click());
 $('#featured-place').addEventListener('click',()=>openSite('ushkaloi',{focusTargetId:'featured-place'}));
 $('#reset-north').addEventListener('click',()=>atlas?.resetNorth());
 $('#zoom-in').addEventListener('click',()=>atlas?.zoom(1));

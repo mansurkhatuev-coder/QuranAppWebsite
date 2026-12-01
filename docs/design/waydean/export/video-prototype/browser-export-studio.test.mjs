@@ -36,7 +36,7 @@ test("browser video export header has a visible route back to the tree", () => {
 });
 
 test("central person search and list are one accessible searchable picker", () => {
-  assert.match(studioHtml, /browser-export-studio\.mjs\?v=20261031-large-tree-path-camera-1/);
+  assert.match(studioHtml, /browser-export-studio\.mjs\?v=20261201-mobile-export-ux-1/);
   assert.match(studioSource, /id="browser-export-person-search"[^>]*role="combobox"/);
   assert.match(studioSource, /id="browser-export-person-results"[^>]*role="listbox"/);
   assert.match(studioSource, /data-person-option/);
@@ -46,7 +46,7 @@ test("central person search and list are one accessible searchable picker", () =
 });
 
 test("browser video export lets the user choose and preview transition sounds", () => {
-  assert.match(studioHtml, /import\("\.\/browser-export-studio\.mjs\?v=20261031-large-tree-path-camera-1"\)/);
+  assert.match(studioHtml, /import\("\.\/browser-export-studio\.mjs\?v=20261201-mobile-export-ux-1"\)/);
   assert.match(studioSource, /id="browser-export-sound"/);
   assert.match(studioSource, /value="click" selected/);
   assert.match(studioSource, /Приятный щелчок/);
@@ -103,7 +103,7 @@ test("video export speed control accelerates the tree animation while background
 });
 
 test("browser video exports stay in page memory and download without Supabase storage", () => {
-  assert.match(studioHtml, /20261128-local-video-only-1/);
+  assert.match(studioHtml, /browser-export\.css\?v=20261201-mobile-export-ux-1/);
   assert.doesNotMatch(studioHtml, /supabase-js|supabase-config\.js|admin-supabase\.js|tus\.min\.js/);
   assert.doesNotMatch(studioSource, /uploadWaydeanVideo|listWaydeanVideos|createWaydeanVideoLink|waydean-videos/);
   assert.match(studioSource, /Файл пока хранится только в памяти этой страницы/);

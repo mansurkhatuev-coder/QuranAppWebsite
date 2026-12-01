@@ -93,10 +93,15 @@ function verifyHtml(html, path) {
   }
 }
 
-async function copyPublicTree(source, destination, legacyAccess, base = '', skipFamilyDirs = false) {
+async function copyPublicTree(source, destination, legacyAccess, base = '', options = {}) {
+  const { privateSourcePath = '', preserveExisting = false } = options;
   for (const entry of await readdir(source, { withFileTypes: true })) {
-    if (!base && skipFamilyDirs && entry.isDirectory() && familyDirPattern.test(entry.name)) continue;
+    // The public drewo directory is also the shared editor runtime. Keep its
+    // safe files in filtered releases while still excluding legacy family
+    // snapshots from every other public family directory.
+    if (!base && privateSourcePath && entry.isDirectory() && familyDirPattern.test(entry.name) && entry.name !== 'drewo') continue;
     const path = base ? join(base, entry.name) : entry.name;
+    if (privateSourcePath === path.replaceAll('\\', '/').toLowerCase()) continue;
     if (isPrivateArtifact(path)) continue;
     const from = join(source, entry.name), to = join(destination, entry.name);
     const info = await lstat(from);
@@ -108,8 +113,12 @@ async function copyPublicTree(source, destination, legacyAccess, base = '', skip
         continue;
       }
       await mkdir(to, { recursive: true });
-      await copyPublicTree(from, to, legacyAccess, path, skipFamilyDirs);
+      await copyPublicTree(from, to, legacyAccess, path, options);
     } else if (info.isFile()) {
+      if (preserveExisting) {
+        const existing = await lstat(to).catch(error => error.code === 'ENOENT' ? null : Promise.reject(error));
+        if (existing?.isFile() && !existing.isSymbolicLink()) continue;
+      }
       if (/\.html?$/i.test(entry.name)) {
         let clean = stripEmbeddedFamilyData(await readFile(from, 'utf8'));
         const treeDir = path.split(sep)[0];
@@ -127,7 +136,30 @@ async function copyPublicTree(source, destination, legacyAccess, base = '', skip
   }
 }
 
-async function copyPrivateFamilyPages(privateSource, destination, legacyAccess) {
+function sharedFamilyRoutePage(treeDir) {
+  const familyPathLiteral = JSON.stringify(`/${treeDir}/`).replace(/</g, '\\u003c');
+  return `<!doctype html>\n<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Семейное древо — Древо</title></head><body><script>\nconst url = new URL('/drewo/waydean-preview.html', location.origin);\nurl.searchParams.set('source', 'family');\nurl.searchParams.set('familyPath', ${familyPathLiteral});\nfor (const [key, value] of new URLSearchParams(location.search)) if (!['source', 'familyPath'].includes(key)) url.searchParams.append(key, value);\nlocation.replace(url.pathname + url.search + location.hash);\n</script><noscript><a href="/drewo/">Открыть семейное древо</a></noscript></body></html>\n`;
+}
+
+async function publishCurrentFamilyIndex(sourceRoot, treeDir, destination) {
+  const currentDir = join(sourceRoot, treeDir);
+  const dirInfo = await lstat(currentDir).catch(error => error.code === 'ENOENT' ? null : Promise.reject(error));
+  if (dirInfo && (!dirInfo.isDirectory() || dirInfo.isSymbolicLink())) {
+    throw new Error(`Refusing non-regular current family directory: ${treeDir}`);
+  }
+  const currentIndex = join(sourceRoot, treeDir, 'index.html');
+  const info = dirInfo ? await lstat(currentIndex).catch(error => error.code === 'ENOENT' ? null : Promise.reject(error)) : null;
+  if (!info) {
+    await writeFile(join(destination, 'index.html'), sharedFamilyRoutePage(treeDir), 'utf8');
+    return;
+  }
+  if (!info.isFile() || info.isSymbolicLink()) throw new Error(`Refusing non-regular current family template: ${treeDir}/index.html`);
+  const clean = secureLegacyReader(stripEmbeddedFamilyData(await readFile(currentIndex, 'utf8')));
+  verifyHtml(clean, `${treeDir}/index.html`);
+  await writeFile(join(destination, 'index.html'), clean, 'utf8');
+}
+
+async function copyPrivateFamilyPages(privateSource, publicSource, destination, legacyAccess) {
   for (const entry of await readdir(privateSource, { withFileTypes: true })) {
     if (!entry.isDirectory() || !familyDirPattern.test(entry.name)) continue;
     const from = join(privateSource, entry.name);
@@ -142,7 +174,8 @@ async function copyPrivateFamilyPages(privateSource, destination, legacyAccess) 
     if (!legacyAccess.allowed.has(entry.name)) continue;
     const to = join(destination, entry.name);
     await mkdir(to, { recursive: true });
-    await copyPublicTree(from, to, legacyAccess, entry.name);
+    await copyPublicTree(from, to, legacyAccess, entry.name, { preserveExisting: entry.name === 'drewo' });
+    await publishCurrentFamilyIndex(publicSource, entry.name, to);
   }
 
   for (const treeDir of legacyAccess.allowed) {
@@ -214,8 +247,11 @@ export async function preparePagesArtifact(sourceRoot, destinationRoot = join(so
       const allowed = new Set(knownTreeDirs(registry));
       legacyAccess = { allowed, missing: new Set(), retired: await findRetiredLegacyTreeDirs(registrySource, allowed) };
     }
-    await copyPublicTree(source, destination, legacyAccess, '', Boolean(privateSource));
-    if (privateSource) await copyPrivateFamilyPages(privateSource, destination, legacyAccess);
+    const privateSourcePath = privateSource
+      ? relative(source, privateSource).replaceAll('\\', '/').toLowerCase()
+      : '';
+    await copyPublicTree(source, destination, legacyAccess, '', { privateSourcePath });
+    if (privateSource) await copyPrivateFamilyPages(privateSource, source, destination, legacyAccess);
     if (legacyAccess?.missing.size) {
       const routes = [...legacyAccess.missing].sort().map(dir => `/${dir}/`).join(', ');
       throw new Error(`Pages release blocked: legacy family routes unsupported by the API: ${routes}`);

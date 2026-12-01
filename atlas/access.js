@@ -1,11 +1,11 @@
 import { clearFamilyAccess } from '../assets/drewo-auth-preferences.mjs';
 import { createDrewoManagerAuth, hasDrewoManagerSession } from '../assets/drewo-manager-auth.mjs?v=1';
 import { FAMILY_LOGOUT_UNCONFIRMED, revokeFamilySession } from '../drewo/waydean-preview-family-auth.mjs?v=family-logout-1';
-import { initAtlasOwnerAccount } from './owner-account.mjs?v=3';
+import { initAtlasOwnerAccount } from './owner-account.mjs?v=20261201-shell-1';
 
 (() => {
   const login = document.querySelector('#family-access');
-  const create = document.querySelector('#create-access');
+  const choice = document.querySelector('#access-choice');
   const managerAccount = document.querySelector('#atlas-manager-account');
   const ownerAccount = initAtlasOwnerAccount();
   const managerAuth = createDrewoManagerAuth();
@@ -15,7 +15,7 @@ import { initAtlasOwnerAccount } from './owner-account.mjs?v=3';
   function syncTheme() {
     const light = document.documentElement.dataset.colorScheme === 'light';
     theme.setAttribute('aria-pressed', String(light));
-    document.querySelector('meta[name="theme-color"]').content = light ? '#eef0e7' : '#102b29';
+    document.querySelector('meta[name="theme-color"]').content = light ? '#f4f0e7' : '#081116';
   }
   theme.addEventListener('click', () => {
     const next = theme.getAttribute('aria-pressed') === 'true' ? 'dark' : 'light';
@@ -40,6 +40,7 @@ import { initAtlasOwnerAccount } from './owner-account.mjs?v=3';
   window.visualViewport?.addEventListener("resize", fitDialog);
   window.visualViewport?.addEventListener("scroll", fitDialog);
   function openLogin() {
+    if (choice.open) choice.close();
     login.showModal();
     const field = document.querySelector('#login-input');
     (field.value ? document.querySelector('#password-input') : field).focus();
@@ -49,18 +50,23 @@ import { initAtlasOwnerAccount } from './owner-account.mjs?v=3';
     const closed = Promise.all(closing.map(dialog => new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }))));
     closing.forEach(dialog => dialog.close());
     await closed;
-    await ownerAccount.open(mode);
+    return await ownerAccount.open(mode);
   }
   // A local session is only a shortcut. The editor revalidates it on arrival.
   let familyPath = '';
   let familyToken = '';
   let managerSession = false;
   try {
-    const recent = JSON.parse(localStorage.getItem('nek:lastTree') || 'null');
-    if (/^\/drewo(?:-[a-z0-9-]+)?\/$/.test(recent?.path)) {
-      const dir = recent.path.split('/')[1];
-      familyToken = sessionStorage.getItem('nek-session:' + dir) || '';
-      if (familyToken) familyPath = recent.path;
+    const returnTree = sessionStorage.getItem('drewo:return-tree') || '';
+    const legacyRecent = JSON.parse(localStorage.getItem('nek:lastTree') || 'null');
+    for (const candidate of [returnTree, legacyRecent?.path]) {
+      if (!/^\/drewo(?:-[a-z0-9-]+)?\/$/.test(candidate || '')) continue;
+      const dir = candidate.split('/')[1];
+      const token = sessionStorage.getItem('nek-session:' + dir) || '';
+      if (!token) continue;
+      familyPath = candidate;
+      familyToken = token;
+      break;
     }
     managerSession = hasDrewoManagerSession();
   } catch {}
@@ -145,18 +151,30 @@ import { initAtlasOwnerAccount } from './owner-account.mjs?v=3';
   enterButton.addEventListener('click', () => {
     if (leavingFamily) return;
     if (familyPath || managerSession) location.assign(familyPath || '/trees/');
-    else openLogin();
+    else if (!choice.open) choice.showModal();
   });
-  createButton.addEventListener('click', () => managerSession ? location.assign('/trees/#create') : create.showModal());
+  document.querySelector('#family-account-login').addEventListener('click', openLogin);
+  createButton.addEventListener('click', () => {
+    if (managerSession) location.assign('/trees/#create');
+    else void openOwnerAccount('home', [choice]);
+  });
+  document.querySelector('#atlas-my-tree')?.addEventListener('click', async () => {
+    if (familyPath || managerSession) {
+      location.assign(familyPath || '/trees/');
+      return;
+    }
+    const hasOwnerSession = await openOwnerAccount('chooser', [login, choice]);
+    if (hasOwnerSession === false && !choice.open) choice.showModal();
+  });
   document.querySelector('#owner-account-register')?.addEventListener('click', () => {
-    void openOwnerAccount('register', [create]);
+    void openOwnerAccount('home', [choice]);
   });
   for (const id of ['owner-account-login', 'owner-family-login']) {
     document.querySelector('#' + id)?.addEventListener('click', () => {
-      void openOwnerAccount('login', [create, login]);
+      void openOwnerAccount('login', [choice, login]);
     });
   }
   if (familyInvite || params.get('login') === '1' || oldRoute === '#/nek/login') openLogin();
-  if (oldRoute === '#/nek/register') create.showModal();
   void ownerAccount.start();
+  if (oldRoute === '#/nek/register') void openOwnerAccount('home');
 })();

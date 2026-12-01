@@ -32,7 +32,7 @@ import {
   createLocalTreeBackup, listLocalTreeBackups, setLocalTreeBackupPinned,
   restoreLocalTreeBackup, listLocalTreeHistory
 } from './waydean-preview-storage.mjs?v=3';
-import { createWaydeanPwaController } from './waydean-preview-pwa.mjs?v=account-8';
+import { createWaydeanPwaController } from './waydean-preview-pwa.mjs?v=20261201-shell-1';
 import { createExportWorkshopHandoff, readExportWorkshopHandoff, writeExportWorkshopHandoff } from '../docs/design/waydean/export/workshop-model.mjs?v=shared-export-3-family-trees';
 import {
   createWeatherController, normalizeAppearance, normalizeColorScheme, readAppearance, readColorScheme, resolveColorSchemeSkyPeriod, writeAppearance, writeColorScheme
@@ -4255,6 +4255,9 @@ async function initialize() {
         familySessionRole = String(initialFamilySnapshot.role || '').trim();
         familySessionLocked = initialFamilySnapshot.locked !== false;
         familySessionLockReason = typeof initialFamilySnapshot.lockedReason === 'string' ? initialFamilySnapshot.lockedReason : '';
+        if (!demoMode && /^drewo(?:-[a-z0-9-]+)?$/.test(activeTreeDir)) {
+          try { sessionStorage.setItem('drewo:return-tree', `/${activeTreeDir}/`); } catch { /* Optional navigation shortcut. */ }
+        }
       } catch (error) {
         if (error?.code === 'WAYDEAN_FAMILY_AUTH_REQUIRED' || error?.code === 'WAYDEAN_FAMILY_ACCESS_DENIED') {
           familySessionTokenMemory = '';
@@ -4311,7 +4314,7 @@ async function initialize() {
       && !params.has('person');
     document.body.classList.toggle('synthetic-fixture', syntheticFixture);
     document.body.classList.toggle('local-tree-draft', localTreeDraft);
-    document.title = 'Waydean — семейное древо';
+    document.title = 'Древо — семейная родословная';
     const dataUrl = syntheticFixture
       ? '../docs/design/waydean/fixtures/master-tree.json'
       : demoMode && !familyPreview

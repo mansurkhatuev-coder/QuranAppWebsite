@@ -4,6 +4,8 @@ const root = new URL('../../',import.meta.url);
 const shared = await readFile(new URL('drewo/waydean-preview.html',root),'utf8');
 const registry = JSON.parse(await readFile(new URL('trees/registry.json',root),'utf8'));
 const sections = [
+ /<svg class="brand-tree"[^>]*>[^\n]*?<\/svg>/,
+ /<nav class="drewo-product-switch"[^>]*>[\s\S]*?<\/nav>/,
  /<nav class="main-nav"[^>]*>[\s\S]*?<\/nav>/,
  /<aside class="rail" id="treeActions"[^>]*>[\s\S]*?<\/aside>/,
  /<div class="tree-controls"[^>]*>[^\n]*?<\/div>/,

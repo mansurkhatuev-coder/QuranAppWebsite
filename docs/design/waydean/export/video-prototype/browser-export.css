@@ -94,7 +94,8 @@ html.in-export-workshop .browser-export-shell { width: min(1600px, 100%); }
 .browser-export-local-note { display: grid; gap: 5px; padding: 11px; border: 1px solid rgba(220,190,133,.15); border-radius: 7px; background: rgba(225,184,99,.045); }
 .browser-export-local-note strong { color: #e1ca95; font: 500 13px Georgia, serif; }
 .browser-export-local-note span { color: #9ba198; font-size: 10px; line-height: 1.5; }
-.browser-export-start { min-height: 47px; padding: 10px 14px; border: 1px solid rgba(233,196,114,.72); border-radius: 7px; background: linear-gradient(105deg, #a67832, #735222 70%, #8e6930); box-shadow: 0 5px 18px rgba(195,143,54,.1), inset 0 1px 0 rgba(255,240,199,.22); color: #fff5df; font: 500 15px Georgia, serif; cursor: pointer; }
+.browser-export-start { width: 100%; min-height: 50px; margin-top: 12px; padding: 10px 16px; border: 1px solid rgba(233,196,114,.72); border-radius: 8px; background: linear-gradient(105deg, #a67832, #735222 70%, #8e6930); box-shadow: 0 5px 18px rgba(195,143,54,.1), inset 0 1px 0 rgba(255,240,199,.22); color: #fff5df; font: 500 16px Georgia, serif; cursor: pointer; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.browser-export-start:hover:not(:disabled) { transform: translateY(-1px); border-color: rgba(255,229,167,.9); box-shadow: 0 8px 22px rgba(195,143,54,.17), inset 0 1px 0 rgba(255,240,199,.26); }
 .browser-export-start:disabled { opacity: .56; cursor: not-allowed; }
 .browser-export-progress { height: 7px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.09); }
 .browser-export-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b78b43, #f0d594); transition: width .2s ease; }
@@ -131,6 +132,13 @@ html.in-export-workshop .browser-export-shell { width: min(1600px, 100%); }
   .browser-export-canvas-wrap canvas { max-height: 52vh; }
   .browser-export-timeline-controls { grid-template-columns: 1fr; gap: 9px; }
   .browser-export-play { justify-self: start; min-height: 46px; }
+}
+@media (max-width: 820px) {
+  .browser-export-field input, .browser-export-field select, .browser-export-person-entry input,
+  .browser-export-sound-preview { font-size: 16px; }
+  .browser-export-formats button, .browser-export-background-option, .browser-export-person-toggle,
+  .browser-export-cancel, .browser-export-clear-local { min-height: 44px; }
+  .browser-export-start { min-height: 52px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 .browser-export-person-field { position: relative; z-index: 1; display: grid; gap: 6px; color: #c9bd9e; font-size: 11px; }

@@ -143,18 +143,16 @@ def main():
                 page.goto(base + "/atlas/")
 
                 page.locator("#create-tree").click()
-                page.locator("#owner-account-register").click()
                 dialog = page.locator("#owner-account-dialog[open]")
                 dialog.wait_for()
                 form = dialog.locator("form.owner-form")
-                assert page.locator("#create-access[open]").count() == 0
+                assert page.locator("#access-choice[open]").count() == 0
                 assert page.locator("#owner-account-dialog[open]").count() == 1
                 assert form.locator('[name="email"]').evaluate("e => e === document.activeElement")
                 page.keyboard.press("Escape")
                 page.wait_for_function("!document.querySelector('#owner-account-dialog').open")
                 assert page.evaluate("document.activeElement?.id === 'create-tree'")
                 page.locator("#create-tree").click()
-                page.locator("#owner-account-register").click()
                 dialog = page.locator("#owner-account-dialog[open]")
                 dialog.wait_for()
                 form = dialog.locator("form.owner-form")
@@ -248,7 +246,7 @@ def main():
                 assert page.evaluate("!localStorage.getItem('drewo-owner-auth-v1') && !sessionStorage.getItem('drewo-owner-auth-v1')")
                 assert page.evaluate("!localStorage.getItem('waydean-trees-auth')")
 
-                page.locator("#create-tree").click()
+                page.locator("#atlas-login").click()
                 page.locator("#owner-account-login").click()
                 dialog = page.locator("#owner-account-dialog[open]")
                 login_form = dialog.locator("form.owner-form")

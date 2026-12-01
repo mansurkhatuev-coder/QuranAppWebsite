@@ -888,21 +888,35 @@ export function initAtlasOwnerAccount({ windowRef = globalThis.window, documentR
     }
   }
 
+  function hasStoredOwnerSession() {
+    return ['remember', 'tab'].some(scope => {
+      try {
+        return Boolean(JSON.parse(storage(scope)?.getItem(OWNER_AUTH_STORAGE_KEY) || 'null')?.access_token);
+      } catch {
+        return false;
+      }
+    });
+  }
+
   async function open(mode = 'home') {
+    if (mode === 'chooser' && !activeUser && !hasStoredOwnerSession()) return false;
     const opener = documentRef.activeElement;
     if (opener && opener !== dialog && !dialog.contains(opener) && typeof opener.focus === 'function') {
       returnFocusTarget = opener;
     }
     openDialog();
     shell({ title: 'Загрузка аккаунта', description: 'Проверяю вход.' });
-    if (mode === 'register' && !activeUser) {
-      ownerAuthForm('register');
+    if (mode !== 'chooser' && !activeUser && !hasStoredOwnerSession()) {
+      ownerAuthForm(mode === 'login' ? 'login' : 'register');
       return;
     }
     try {
       if (!activeUser) await resolveSession();
       if (activeUser) {
         await finishSignIn();
+      } else if (mode === 'chooser') {
+        closeDialog();
+        return false;
       } else {
         ownerAuthForm(mode === 'login' ? 'login' : 'register');
       }
@@ -912,19 +926,13 @@ export function initAtlasOwnerAccount({ windowRef = globalThis.window, documentR
       root.append(action('Повторить', 'access-primary', () => void open(mode)));
       root.append(action('Войти', 'owner-secondary', () => ownerAuthForm('login')));
     }
+    return true;
   }
 
   async function start() {
     const params = new URLSearchParams(windowRef.location.search);
     const shouldResume = params.get('owner') === 'continue';
-    let stored = false;
-    for (const scope of ['remember', 'tab']) {
-      try {
-        const value = JSON.parse(storage(scope)?.getItem(OWNER_AUTH_STORAGE_KEY) || 'null');
-        if (value?.access_token) stored = true;
-      } catch {}
-    }
-    if (!shouldResume && !stored) return;
+    if (!shouldResume && !hasStoredOwnerSession()) return;
     try {
       await resolveSession(storedScope());
       if (shouldResume) await open(activeUser ? 'home' : 'login');

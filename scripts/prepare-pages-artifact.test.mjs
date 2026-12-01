@@ -74,6 +74,48 @@ test('a verified deleted legacy tree keeps a safe route without family data or A
   await missing(join(out, 'drewo-retired/access.json'));
 });
 
+test('filtered releases keep the current shared editor runtime and prefer current registered route templates', async t => {
+  const {root, put, out} = await fixture(t);
+  await put('trees/registry.json', JSON.stringify({ trees: [
+    { treeDir: 'drewo', login: 'one', title: 'One' },
+    { treeDir: 'drewo-next', login: 'two', title: 'Two' },
+  ] }));
+  await put('drewo/index.html', '<main>CURRENT_SHARED_SHELL</main>');
+  await put('drewo/waydean-preview.html', '<main>SHARED_EDITOR_RUNTIME</main>');
+  await put('drewo/waydean-preview-route.mjs', 'export const shared = true;');
+  await put('drewo/photos/private.jpg', 'PRIVATE_PHOTO');
+  await put('drewo-next/index.html', '<main>CURRENT_TEMPLATE_WITH_VIEW_EXPORT</main>');
+  await put('drewo-next/legacy.html', '<main>PUBLIC_LEGACY</main>');
+  await put('private-source/trees/registry.json', JSON.stringify({ trees: [
+    { treeDir: 'drewo', login: 'one', title: 'One' },
+    { treeDir: 'drewo-next', login: 'two', title: 'Two' },
+    { treeDir: 'drewo-future', login: 'three', title: 'Three' },
+  ] }));
+  for (const tree of ['drewo-dada-yurt', 'drewo-reklama']) await put(`private-source/${tree}/index.html`, '<main>LEGACY_REQUIRED</main>');
+  await put('private-source/drewo/index.html', '<main>STALE_PRIVATE_SHARED_SHELL</main>');
+  await put('private-source/drewo/waydean-preview-route.mjs', 'export const shared = false;');
+  for (const tree of ['drewo', 'drewo-next', 'drewo-future']) {
+    await put(`private-source/${tree}/index.html`, '<main>STALE_PRIVATE_TEMPLATE</main>');
+    await put(`private-source/${tree}/family-tree.json`, 'PRIVATE_TREE');
+  }
+
+  await preparePagesArtifact(root, out, { release: true, privateSourceRoot: 'private-source' });
+
+  assert.match(await readFile(join(out, 'drewo/index.html'), 'utf8'), /CURRENT_SHARED_SHELL/);
+  assert.match(await readFile(join(out, 'drewo/waydean-preview.html'), 'utf8'), /SHARED_EDITOR_RUNTIME/);
+  assert.match(await readFile(join(out, 'drewo/waydean-preview-route.mjs'), 'utf8'), /shared = true/);
+  await missing(join(out, 'private-source'));
+  assert.match(await readFile(join(out, 'drewo-next/index.html'), 'utf8'), /CURRENT_TEMPLATE_WITH_VIEW_EXPORT/);
+  const future = await readFile(join(out, 'drewo-future/index.html'), 'utf8');
+  assert.match(future, /familyPath/);
+  assert.match(future, /drewo-future/);
+  for (const tree of ['drewo', 'drewo-next', 'drewo-future']) {
+    assert.doesNotMatch(await readFile(join(out, `${tree}/index.html`), 'utf8'), /STALE_PRIVATE/);
+    await missing(join(out, `${tree}/family-tree.json`));
+  }
+  await missing(join(out, 'drewo/photos/private.jpg'));
+});
+
 test('embedded private script blocks are emptied without changing ordinary scripts', async t => {
   const {root,put,out} = await fixture(t);
   const html = '<main>PUBLIC</main><script id="tree-data" type="application/json">PRIVATE_A</script><SCRIPT ID=activity-log>PRIVATE_B</SCRIPT><script id=\'TREE-DATA\'>PRIVATE_C</script><script data-id="tree-data">PUBLIC_JS</script>';

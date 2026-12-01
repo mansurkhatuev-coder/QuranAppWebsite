@@ -368,6 +368,7 @@ function renderShell() {
             <label class="browser-export-frame">Сцена и кадр<input id="browser-export-scrub" type="range" min="0" max="${Math.max(0, preview.durationFrames - 1)}" value="0" aria-label="Кадр сцены"></label>
           </div>
           <div class="browser-export-summary" aria-label="Параметры видео"></div>
+          <button id="browser-export-start" type="button" class="browser-export-start" aria-live="polite" aria-atomic="true">Создать видео на устройстве</button>
         </section>
         <section class="browser-export-controls" aria-label="Настройки видео">
           <label class="browser-export-field">Название истории<input id="browser-export-title" maxlength="80" value="${escapeHtml(settings.title)}"></label>
@@ -410,7 +411,6 @@ function renderShell() {
           </div>
           <p class="browser-export-sound-status" role="status">Короткий мягкий щелчок звучит при появлении подсветки следующей карточки.</p>
           <div class="browser-export-local-note"><strong>Видео остаётся на устройстве</strong><span>Ролик создаётся в памяти этой страницы и не загружается в Supabase. Не закрывайте её до сохранения. После скачивания нажмите «Удалить временную копию»; при закрытии страницы файл также исчезнет.</span></div>
-          <button id="browser-export-start" type="button" class="browser-export-start">Создать видео на устройстве</button>
           <div class="browser-export-progress" role="progressbar" aria-label="Рендер видео" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
           <button type="button" class="browser-export-cancel" hidden>Остановить</button>
           <p id="browser-export-mime" class="browser-export-note"></p>
