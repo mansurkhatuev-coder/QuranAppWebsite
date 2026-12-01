@@ -2,10 +2,10 @@ import {LngLatBounds,Map,setWorkerUrl} from './vendor/maplibre-gl.mjs';
 import {groups,sites} from './catalog.mjs';
 import {createCameraController,focusCenterAtAltitude} from './camera.mjs';
 import {createAtlasMarkers} from './markers.mjs?v=family-2';
-import {computeLayoutMode,computeOverviewCamera} from './viewport.mjs';
-import {createTerrainSceneLayer} from './terrain-scene.mjs';
+import {computeLayoutMode,computeOverviewCamera} from './viewport.mjs?v=20261201-relief-1';
+import {createTerrainSceneLayer} from './terrain-scene.mjs?v=20261201-relief-1';
 import {mercatorPosition,computeProjectedFit,sampleReliefElevation} from './relief.mjs';
-import {createAtlasStyle,addWorldContext,addCosmosBackground,addRegionalHydrology} from './map-style.mjs';
+import {createAtlasStyle,addWorldContext,addCosmosBackground,addRegionalHydrology} from './map-style.mjs?v=20261201-relief-1';
 import {addCosmosOverlay} from './cosmos-overlay.mjs';
 import {getWorldView} from './world-view.mjs';
 import {settlements} from './settlements.mjs';
@@ -40,11 +40,11 @@ export async function createAtlas({onHome=()=>{},onGroup=()=>{},onSite=()=>{},on
  setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs',import.meta.url).href);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const layout=()=>computeLayoutMode({width:innerWidth,height:innerHeight});
- const initialPitch=()=>innerHeight<600?32:innerWidth<900?35:46;
+ const initialPitch=computeOverviewCamera({width:innerWidth,height:innerHeight}).pitch;
  const terrainSource={type:'raster-dem',tiles:[new URL('./data/terrain/{z}/{x}/{y}.png',location.href).href.replaceAll('%7B','{').replaceAll('%7D','}')],encoding:'terrarium',tileSize:256,minzoom:5,maxzoom:10,bounds:[44.4,42.35,46.75,44.2],attribution:'AWS Terrain Tiles'};
  const style=createAtlasStyle(terrainSource);
  const modestGPU=navigator.deviceMemory<=4 || navigator.connection?.saveData===true;
- const map=new Map({pixelRatio:Math.min(devicePixelRatio,modestGPU?1.5:2),container:'map',style,center:[45.8,43.05],zoom:7.3,pitch:initialPitch(),bearing:-17,minZoom:0,maxZoom:12.3,maxPitch:60,attributionControl:false,renderWorldCopies:false,canvasContextAttributes:{antialias:!modestGPU}});
+ const map=new Map({pixelRatio:Math.min(devicePixelRatio,modestGPU?1.5:2),container:'map',style,center:[45.8,43.05],zoom:7.3,pitch:initialPitch,bearing:-17,minZoom:0,maxZoom:12.3,maxPitch:60,attributionControl:false,renderWorldCopies:false,canvasContextAttributes:{antialias:!modestGPU}});
  map.setCenterClampedToGround(false);
  const zoomBy=createAtlasZoom(map,{reducedMotion:()=>reduce.matches});
  const terrainConfig=()=>({source:'terrain-dem',exaggeration:1.8});
@@ -56,7 +56,7 @@ export async function createAtlas({onHome=()=>{},onGroup=()=>{},onSite=()=>{},on
  const cities=settlements.map(item=>({...item,center:item.coordinates,kind:'city'}));
  const markers=createAtlasMarkers(map,groups,sites,{onGroup,onSite,onCity,onRiver,waterways:rivers,orientation:cities});
  let cosmosOverlayCleanup=()=>{},mapDestroyed=false;
- const camera=createCameraController(map,{reducedMotion:reduce,initialTerrainEnabled:true,initialRememberedPitch:initialPitch(),maxPitch:60,onTerrainMode:enabled=>{
+ const camera=createCameraController(map,{reducedMotion:reduce,initialTerrainEnabled:true,initialRememberedPitch:initialPitch,maxPitch:60,onTerrainMode:enabled=>{
   terrainEnabled=enabled;reliefLayer?.setRaised(enabled);
   if(fallbackMode&&ready)map.setTerrain(enabled?terrainConfig():null);
  }});

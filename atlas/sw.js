@@ -1,11 +1,11 @@
 // Only the public catalog shell is available offline. Invitations retain their query in the page.
-const cacheName = 'drewo-atlas-shell-v17';
+const cacheName = 'drewo-atlas-shell-v18';
 const shell = [
- './', '/nek/manifest.webmanifest', '/nek/icon-192.png', '/nek/icon-512.png', './style.css?v=f3463c8', './opening.css?v=f3463c9',
+ './', '/nek/manifest.webmanifest', '/nek/icon-192.png', '/nek/icon-512.png', './style.css?v=f3463c8', './opening.css?v=20261201-relief-1',
  './interface.css?v=20261127-6', './vendor/maplibre-gl.css',
  './assets/cormorant.css', './assets/source-sans.css', './assets/relief-overview.webp',
- './access.js?v=owner-account-2', './owner-account.mjs?v=3', './app.mjs?v=20261127-5', './atlas-state.mjs?v=f3463c6',
- './viewport.mjs?v=f3463c6', './catalog.mjs', './media.mjs', './rivers.mjs',
+ './access.js?v=owner-account-2', './owner-account.mjs?v=3', './app.mjs?v=20261201-relief-1', './atlas-state.mjs?v=f3463c6',
+ './viewport.mjs?v=20261201-relief-1', './catalog.mjs', './media.mjs', './rivers.mjs',
  './settlements.mjs', './sheet.mjs', './entry-motion.mjs', './ambient-audio.mjs',
  '/drewo/waydean-preview-family-auth.mjs?v=family-logout-1',
  '/nek/nek.js?v=11', '/assets/drewo-motion.css?v=20261127-4', '/trees/supabase-config.js', '/assets/drewo-auth-preferences.mjs', '/assets/drewo-manager-auth.mjs?v=1', '/assets/drewo-icons.svg'

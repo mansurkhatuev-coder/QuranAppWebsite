@@ -6,6 +6,7 @@ import {cloudOpacityForZoom} from './atmosphere.mjs';
 import {addWaterways} from './waterways.mjs';
 
 const EARTH_CIRCUMFERENCE=2*Math.PI*6378137;
+const TERRAIN_LIGHT=new THREE.Vector3(-.72,-.34,.56).normalize();
 const latFromMercator=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
 export function readRenderMatrix(renderInput,legacyMatrix){
  const legacyProjection=legacyMatrix?.defaultProjectionData?.mainMatrix??legacyMatrix?.defaultProjectionData?.fallbackMatrix;
@@ -51,7 +52,25 @@ export function buildWallVertices(manifest,grid=null,{stride=1}={}){
  return vertices;
 }
 
-export function buildSurfaceGeometry(manifest,grid,{stride=1,baseElevation=null,clipCells=true}={}){
+function buildTerrainFolds({size,data}){
+ // Compare each height to its neighbourhood at two distances. The tint follows
+ // the measured ridges and valleys, even when a coarser mesh is drawn.
+ const folds=new Float32Array(data.length);
+ const mean=(column,row,radius)=>{
+  const left=Math.max(0,column-radius),right=Math.min(size-1,column+radius);
+  const north=Math.max(0,row-radius)*size,south=Math.min(size-1,row+radius)*size;
+  return (data[row*size+left]+data[row*size+right]+data[north+column]+data[south+column])/4;
+ };
+ for(let row=0;row<size;row++)for(let column=0;column<size;column++){
+  const index=row*size+column,height=data[index];
+  const fine=(height-mean(column,row,3))/115;
+  const broad=(height-mean(column,row,10))/340;
+  folds[index]=Math.max(-1,Math.min(1,fine*.58+broad*.42));
+ }
+ return folds;
+}
+
+export function buildSurfaceGeometry(manifest,grid,{stride=1,baseElevation=null,clipCells=true,folds=null}={}){
  const size=manifest?.size;
  const samples=grid?.data??grid;
  const inside=grid?.inside??null;
@@ -59,19 +78,21 @@ export function buildSurfaceGeometry(manifest,grid,{stride=1,baseElevation=null,
  if(inside&&inside.length!==(size-1)*(size-1))throw new TypeError('Relief clipping cells do not match the grid dimensions');
  if(!Number.isInteger(stride)||stride<1)throw new RangeError('Grid stride must be a positive integer');
  const axis=[];for(let value=0;value<size-1;value+=stride)axis.push(value);if(axis.at(-1)!==size-1)axis.push(size-1);
- const count=axis.length,positions=new Float32Array(count*count*3),uvs=new Float32Array(count*count*2),elevations=new Float32Array(count*count),cloudUvs=new Float32Array(count*count*2);
+ const count=axis.length,positions=new Float32Array(count*count*3),uvs=new Float32Array(count*count*2),elevations=new Float32Array(count*count),cloudUvs=new Float32Array(count*count*2),foldValues=folds?new Float32Array(count*count):null;
+ const cloudBounds=[44.12,44.56,46.94,42.38].map((value,index)=>index%2===0?(value+180)/360:(1-Math.asinh(Math.tan(value*Math.PI/180))/Math.PI)/2);
  let cursor=0,uvCursor=0,heightCursor=0;
  for(const actualRow of axis){
   const v=actualRow/(size-1);
   for(const actualColumn of axis){
-   const u=actualColumn/(size-1),raw=baseElevation===null?samples[actualRow*size+actualColumn]:baseElevation;
+   const index=actualRow*size+actualColumn;
+   const u=actualColumn/(size-1),raw=baseElevation===null?samples[index]:baseElevation;
    const point=pointAt(manifest,actualRow,actualColumn,raw);
-   const cloudBounds=[44.12,44.56,46.94,42.38].map((value,index)=>index%2===0?(value+180)/360:(1-Math.asinh(Math.tan(value*Math.PI/180))/Math.PI)/2);
    const cloudU=(point.x-cloudBounds[0])/(cloudBounds[2]-cloudBounds[0]);
    const cloudV=(point.y-cloudBounds[1])/(cloudBounds[3]-cloudBounds[1]);
    positions[cursor++]=point.x;positions[cursor++]=point.y;positions[cursor++]=point.z;
    uvs[uvCursor]=u;cloudUvs[uvCursor++]=cloudU;
    uvs[uvCursor]=1-v;cloudUvs[uvCursor++]=1-cloudV;
+   if(foldValues)foldValues[heightCursor]=folds[index];
    elevations[heightCursor++]=raw;
   }
  }
@@ -88,6 +109,7 @@ export function buildSurfaceGeometry(manifest,grid,{stride=1,baseElevation=null,
  geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
  geometry.setAttribute('aCloudUv',new THREE.BufferAttribute(cloudUvs,2));
  geometry.setAttribute('aElevation',new THREE.BufferAttribute(elevations,1));
+ if(foldValues)geometry.setAttribute('aTerrainFold',new THREE.BufferAttribute(foldValues,1));
  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices),1));
  geometry.computeVertexNormals();
  return geometry;
@@ -96,19 +118,22 @@ export function buildSurfaceGeometry(manifest,grid,{stride=1,baseElevation=null,
 function makeSurfaceMaterial(maskTexture,cloudTexture){
  return new THREE.ShaderMaterial({
   polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
-  uniforms:{uMask:{value:maskTexture},uCloudMap:{value:cloudTexture},uCloudShift:{value:new THREE.Vector2()},uLightDirection:{value:new THREE.Vector3(-.55,-.38,.74).normalize()},uClouds:{value:1}},
+  uniforms:{uMask:{value:maskTexture},uCloudMap:{value:cloudTexture},uCloudShift:{value:new THREE.Vector2()},uLightDirection:{value:TERRAIN_LIGHT},uClouds:{value:1}},
   vertexShader:`
    attribute float aElevation;
+   attribute float aTerrainFold;
    attribute vec2 aCloudUv;
    varying vec2 vUv;
    varying vec2 vCloudUv;
    varying vec3 vNormal;
    varying float vElevation;
+   varying float vTerrainFold;
    void main(){
     vUv=uv;
     vCloudUv=aCloudUv;
     vNormal=normalize(normal);
     vElevation=aElevation;
+    vTerrainFold=aTerrainFold;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
    }
   `,
@@ -122,37 +147,44 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
    varying vec2 vCloudUv;
    varying vec3 vNormal;
    varying float vElevation;
-   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   varying float vTerrainFold;
+   float hash(vec2 p){
+    vec3 n=fract(vec3(p.xyx)*.1031);
+    n+=dot(n,n.yzx+33.33);
+    return fract((n.x+n.y)*n.z);
+   }
    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
    vec3 ramp(float h){
-    vec3 low=vec3(.25,.32,.17),green=vec3(.30,.37,.19),forest=vec3(.19,.29,.16),stone=vec3(.57,.50,.34),high=vec3(.72,.66,.51);
-    if(h<400.0)return mix(low,green,smoothstep(0.0,400.0,h));
-    if(h<1250.0)return mix(green,forest,smoothstep(400.0,1250.0,h));
-    if(h<2250.0)return mix(forest,stone,smoothstep(1250.0,2250.0,h));
-    return mix(stone,high,smoothstep(2250.0,3600.0,h));
+    vec3 low=vec3(.27,.35,.21),forest=vec3(.19,.32,.21),meadow=vec3(.38,.43,.25),stone=vec3(.51,.48,.39);
+    if(h<900.0)return mix(low,forest,smoothstep(140.0,900.0,h));
+    if(h<2200.0)return mix(forest,meadow,smoothstep(1400.0,2200.0,h));
+    return mix(meadow,stone,smoothstep(2200.0,3300.0,h));
    }
    void main(){
     float inside=texture2D(uMask,vUv).r;
     if(inside<0.48)discard;
     vec3 n=normalize(vNormal);
-    float diffuse=max(dot(n,normalize(uLightDirection)),0.0);
-    float ambient=0.36+0.77*diffuse;
+    float sunlight=smoothstep(.04,.96,dot(n,uLightDirection));
     float slope=1.0-abs(n.z);
-    vec3 color=ramp(vElevation);
-   // Fine, restrained albedo variation keeps the broad northern plateau from
-   // reading as a single flat color without inventing relief geometry.
-   float detail=noise(vUv*630.0)*.45+noise(vUv*1300.0)*.35+noise(vUv*92.0)*.20;
-   float folds=noise(vUv*vec2(210.0,360.0))*.65+noise(vUv*vec2(470.0,760.0))*.35;
-   float dryRidge=smoothstep(.68,.91,folds)*smoothstep(180.0,1100.0,vElevation);
-    color=mix(color,vec3(.63,.54,.34),smoothstep(.23,.76,slope)*.65);
-    color=mix(color,vec3(.43,.39,.25),dryRidge*.16);
-    float snow=smoothstep(2350.0,3250.0,vElevation+noise(vUv*140.0)*380.0)*(.35+.65*abs(n.z));
-    color=mix(color,vec3(.93,.91,.81),snow*.96);
-    color*=.79+detail*.35;
-    color*=mix(vec3(.64,.81,.78),vec3(1.23,1.09,.79),diffuse)*ambient;
+    float broadTint=noise(vUv*105.0);
+    float grain=noise(vUv*680.0);
+    float strata=noise(vUv*vec2(190.0,365.0));
+    vec3 color=ramp(vElevation+(broadTint-.5)*270.0);
+    float rock=smoothstep(.26,.7,slope)*smoothstep(680.0,1750.0,vElevation);
+    color=mix(color,mix(vec3(.4,.36,.25),vec3(.62,.57,.44),strata),rock*.75);
+    float snow=smoothstep(2800.0,3820.0,vElevation+(broadTint-.5)*520.0)*(.44+.56*abs(n.z));
+    color=mix(color,vec3(.94,.93,.87),snow);
+    color*=.87+broadTint*.19+grain*.08;
+    vec3 surfaceLight=mix(vec3(.47,.67,.67),vec3(1.43,1.23,.94),sunlight);
+    vec3 snowLight=mix(vec3(.55,.65,.69),vec3(1.23,1.19,1.08),sunlight);
+    color*=mix(surfaceLight,snowLight,snow);
+    color*=1.0+vTerrainFold*.29;
     float cloud=texture2D(uCloudMap,vCloudUv+uCloudShift).a*uClouds;
-    color*=1.0-cloud*.22;
-    gl_FragColor=vec4(pow(max(color,vec3(0.0)),vec3(.85)),1.0);
+    color*=1.0-cloud*.20;
+    // The boundary mask provides a narrow warm edge where the surface meets the cut.
+    float rim=(1.0-smoothstep(.49,.85,inside))*(.12+.19*sunlight);
+    color=mix(color,vec3(.7,.57,.34),rim);
+    gl_FragColor=vec4(pow(max(color,vec3(0.0)),vec3(.88)),1.0);
    }
   `,
   side:THREE.DoubleSide,
@@ -163,10 +195,10 @@ function makeCliffMaterial(manifest){
  const [west,north,east,south]=manifest.extent;
  const latitude=latFromMercator((north+south)/2);
  return new THREE.ShaderMaterial({side:THREE.DoubleSide,
-  uniforms:{uRockOrigin:{value:new THREE.Vector3((west+east)/2,(north+south)/2,0)},uWorldMeters:{value:EARTH_CIRCUMFERENCE*Math.cos(latitude*Math.PI/180)}},
+  uniforms:{uRockOrigin:{value:new THREE.Vector3((west+east)/2,(north+south)/2,0)},uWorldMeters:{value:EARTH_CIRCUMFERENCE*Math.cos(latitude*Math.PI/180)},uLightDirection:{value:TERRAIN_LIGHT}},
   vertexShader:`uniform vec3 uRockOrigin;uniform float uWorldMeters;varying vec3 p;varying vec3 n;
    void main(){p=(position-uRockOrigin)*uWorldMeters;n=normalize(normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-  fragmentShader:`varying vec3 p;varying vec3 n;
+  fragmentShader:`uniform vec3 uLightDirection;varying vec3 p;varying vec3 n;
    float hash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
    float noise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
    void main(){
@@ -174,10 +206,10 @@ function makeCliffMaterial(manifest){
     vec2 rock=vec2(horizontal,p.z);
     float weather=noise(rock/4100.0)*.65+noise(rock/1700.0)*.35;
     float layers=noise(vec2(horizontal/7200.0,p.z/1400.0+noise(rock/6000.0)*.6));
-    vec3 color=mix(vec3(.17,.19,.15),vec3(.34,.32,.25),weather);
-    color*=.88+.18*layers;
-    float diffuse=max(dot(normalize(n),normalize(vec3(-.55,-.38,.74))),0.0);
-    color*=mix(vec3(.65,.77,.76),vec3(1.13,1.02,.82),diffuse)*(.68+.32*diffuse);
+    vec3 color=mix(vec3(.12,.17,.15),vec3(.47,.40,.29),weather);
+    color*=.78+.38*layers;
+    float diffuse=max(dot(normalize(n),uLightDirection),0.0);
+    color*=mix(vec3(.65,.77,.76),vec3(1.27,1.09,.84),diffuse);
     gl_FragColor=vec4(color,1.0);
    }`,
  });
@@ -285,13 +317,14 @@ export function createTerrainSceneLayer({manifest,grid,maskUrl,cloudUrl,landmark
    const ambient=new THREE.HemisphereLight('#e6e1c6','#21362c',1.4);
    scene.add(ambient);
    const key=new THREE.DirectionalLight('#ffe0a0',2.7);
-   key.position.set(-.55,-.38,.74);scene.add(key);
+   key.position.copy(TERRAIN_LIGHT);scene.add(key);
    const loader=new THREE.TextureLoader();
    texture=loader.load(maskUrl,()=>{if(!disposed){texture.colorSpace=THREE.NoColorSpace;texture.generateMipmaps=false;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;maskReady=true;map.triggerRepaint();}},undefined,error=>onStatus('degraded',error));
    cloudTexture=loader.load(cloudUrl,()=>{if(!disposed){cloudTexture.colorSpace=THREE.NoColorSpace;cloudTexture.generateMipmaps=true;cloudTexture.minFilter=THREE.LinearMipmapLinearFilter;cloudTexture.magFilter=THREE.LinearFilter;cloudTexture.needsUpdate=true;map.triggerRepaint();}},undefined,()=>{});
-   const top=buildSurfaceGeometry(manifest,grid,{clipCells:false});
-   const topOverview=buildSurfaceGeometry(manifest,grid,{stride:2,clipCells:false});
-   const topMobile=buildSurfaceGeometry(manifest,grid,{stride:3,clipCells:false});
+   const folds=buildTerrainFolds(grid);
+   const top=buildSurfaceGeometry(manifest,grid,{clipCells:false,folds});
+   const topOverview=buildSurfaceGeometry(manifest,grid,{stride:2,clipCells:false,folds});
+   const topMobile=buildSurfaceGeometry(manifest,grid,{stride:3,clipCells:false,folds});
    const underside=buildSurfaceGeometry(manifest,grid,{baseElevation:undersideElevation(manifest),stride:8,clipCells:false});
    const topMaterial=makeSurfaceMaterial(texture,cloudTexture);
    const undersideMaterial=makeUndersideMaterial(texture);

@@ -192,10 +192,9 @@ body.is-exploring .feature-card{display:none}
 body[data-atlas-entrance=revealed]:is([data-world-view=world],[data-world-view=transition],[data-world-view=caucasus]) .return-chechnya{display:flex}
 body[data-atlas-entrance=revealed]:is([data-world-view=world],[data-world-view=transition]) #overview-group-dock{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
 .return-chechnya:focus-visible{outline:2px solid #e6c584;outline-offset:3px}
-.city-marker .atlas-marker-label,body.is-exploring .city-marker .atlas-marker-label{left:38px;top:-15px;font-size:18px;opacity:.9}
-.city-marker[data-marker-id=grozny] .atlas-marker-label{font-size:24px}
-.city-marker .atlas-marker-label::before{top:21px;width:26px}
-.city-marker .atlas-marker-label::after{top:23px}
+.city-marker .atlas-marker-label,body.is-exploring .city-marker .atlas-marker-label{left:14px;top:-9px;color:#f5e8cc;font-size:18px;opacity:1;text-shadow:0 1px 3px #081810,0 1px 8px #081810}
+.city-marker[data-marker-id=grozny] .atlas-marker-label{font-size:22px}
+.city-marker .atlas-marker-label::before,.city-marker .atlas-marker-label::after{display:none}
 .river-marker .atlas-marker-visual{display:none}
 .river-marker .atlas-marker-label{left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);color:#bad7d4;font:italic 500 16px var(--atlas-serif);letter-spacing:.07em;text-shadow:0 1px 5px #183f34}
 .river-marker .atlas-marker-hit:focus-visible .atlas-marker-label{color:#e2faf4;text-decoration:underline}

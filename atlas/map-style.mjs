@@ -35,6 +35,13 @@ export async function addCosmosBackground(map,{textureUrl=new URL('./assets/atmo
 
 export function addWorldContext(map,{baseUrl=new URL('./data/world/',import.meta.url).href}={}){
  const rasterSources=createWorldRasterSources(baseUrl);
+ // Let the detailed local relief be the lightest surface at regional scale.
+ // Keep the original cartographic palette when the visitor zooms out.
+ const regionalGrade={
+  'raster-brightness-max':['interpolate',['linear'],['zoom'],5.4,1,7,.54],
+  'raster-saturation':.11,
+  'raster-contrast':.13,
+ };
  const sources={
   'atlas-land-detail':new URL('land-50m.geojson',baseUrl).href,
   'atlas-rivers-global':new URL('rivers-50m.geojson',baseUrl).href,
@@ -49,8 +56,8 @@ export function addWorldContext(map,{baseUrl=new URL('./data/world/',import.meta
   map.addSource('atlas-rivers-global',{type:'geojson',data:sources['atlas-rivers-global'],maxzoom:5});
   map.addSource('atlas-rivers-context',{type:'geojson',data:sources['atlas-rivers-context'],maxzoom:6});
   map.addLayer({id:'atlas-world-physical',type:'raster',source:'atlas-world-physical',paint:{'raster-fade-duration':0,'raster-opacity':1,'raster-resampling':'linear','raster-contrast':.08,'raster-saturation':.04}});
-  map.addLayer({id:'atlas-caucasus-detail',type:'raster',source:'atlas-caucasus-detail',paint:{'raster-fade-duration':320,'raster-opacity':1,'raster-resampling':'linear'}});
-  map.addLayer({id:'atlas-caucasus-close',type:'raster',source:'atlas-caucasus-close',paint:{'raster-fade-duration':180,'raster-opacity':1,'raster-resampling':'linear'}});
+  map.addLayer({id:'atlas-caucasus-detail',type:'raster',source:'atlas-caucasus-detail',paint:{'raster-fade-duration':320,'raster-opacity':1,'raster-resampling':'linear',...regionalGrade}});
+  map.addLayer({id:'atlas-caucasus-close',type:'raster',source:'atlas-caucasus-close',paint:{'raster-fade-duration':180,'raster-opacity':1,'raster-resampling':'linear',...regionalGrade}});
   map.addLayer({id:'atlas-caucasus-context-hillshade',type:'hillshade',source:'atlas-caucasus-context-elevation',minzoom:6.85,maxzoom:14,paint:{'hillshade-exaggeration':['interpolate',['linear'],['zoom'],6.85,.12,7.5,.24,9,.32,12,.38],'hillshade-shadow-color':'#294034','hillshade-highlight-color':'#d0c496','hillshade-accent-color':'#72694d','hillshade-illumination-direction':318,'hillshade-illumination-anchor':'map'}});
   map.addLayer({id:'atlas-nearby-hillshade',type:'hillshade',source:'elevation',minzoom:8.4,maxzoom:14,paint:{'hillshade-exaggeration':['interpolate',['linear'],['zoom'],8.4,0,9,.18,10,.26,12,.3],'hillshade-shadow-color':'#344735','hillshade-highlight-color':'#dfd0a8','hillshade-accent-color':'#756e4f','hillshade-illumination-direction':318,'hillshade-illumination-anchor':'map'}});
   map.addLayer({id:'atlas-land-detail',type:'fill',source:'atlas-land-detail',paint:{'fill-color':'#536d57','fill-opacity':.055}});
