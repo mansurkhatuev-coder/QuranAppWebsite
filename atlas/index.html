@@ -5,18 +5,24 @@
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <meta name="theme-color" content="#081116">
  <link rel="manifest" href="/nek/manifest.webmanifest">
- <link rel="apple-touch-icon" href="/nek/apple-touch-icon.png">
- <script>try { document.documentElement.dataset.colorScheme = localStorage.getItem('drewo-color-scheme-v2') === 'light' ? 'light' : 'dark'; } catch {}</script>
+ <link rel="apple-touch-icon" href="/drewo/apple-touch-icon.png">
+ <script>
+  try {
+   const light = localStorage.getItem('drewo-color-scheme-v2') === 'light';
+   document.documentElement.dataset.colorScheme = light ? 'light' : 'dark';
+   document.querySelector('meta[name="theme-color"]').content = light ? '#f4f0e7' : '#081116';
+  } catch {}
+ </script>
  <title>Древо — атлас происхождения</title>
  <meta name="description" content="Семейные родословные и интерактивная карта Чечни.">
  <link rel="stylesheet" href="./assets/cormorant.css">
  <link rel="stylesheet" href="./assets/source-sans.css">
  <link rel="stylesheet" href="./vendor/maplibre-gl.css">
- <link rel="stylesheet" href="./style.css?v=f3463c8">
- <link rel="stylesheet" href="./opening.css?v=20261201-relief-1">
- <link rel="stylesheet" href="./interface.css?v=20261201-shell-1">
+ <link rel="stylesheet" href="./style.css?v=20261201-palette-1">
+ <link rel="stylesheet" href="./opening.css?v=20261201-palette-1">
+ <link rel="stylesheet" href="./interface.css?v=20261201-palette-1">
   <link rel="stylesheet" href="/assets/drewo-motion.css?v=20261127-4">
-  <link rel="stylesheet" href="/assets/drewo-shell.css?v=20261201-shell-1">
+  <link rel="stylesheet" href="/assets/drewo-shell.css?v=20261201-palette-1">
 </head>
 <body class="drewo-atlas" data-atlas-entrance="pending">
  <svg class="svg-defs" aria-hidden="true"><defs>

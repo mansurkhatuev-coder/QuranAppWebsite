@@ -1,14 +1,14 @@
 // Only the public catalog shell is available offline. Invitations retain their query in the page.
-const cacheName = 'drewo-atlas-shell-v19';
+const cacheName = 'drewo-atlas-shell-v20';
 const shell = [
- './', '/nek/manifest.webmanifest', '/nek/icon-192.png', '/nek/icon-512.png', './style.css?v=f3463c8', './opening.css?v=20261201-relief-1',
- './interface.css?v=20261201-shell-1', './vendor/maplibre-gl.css',
+ './', '/nek/manifest.webmanifest', '/drewo/icon-192.png', '/drewo/icon-512.png', '/drewo/apple-touch-icon.png',
+ './style.css?v=20261201-palette-1', './opening.css?v=20261201-palette-1', './interface.css?v=20261201-palette-1', './vendor/maplibre-gl.css',
  './assets/cormorant.css', './assets/source-sans.css', './assets/relief-overview.webp',
  './access.js?v=20261201-shell-1', './owner-account.mjs?v=20261201-shell-1', './app.mjs?v=20261201-shell-1', './atlas-state.mjs?v=f3463c6',
  './viewport.mjs?v=20261201-relief-1', './catalog.mjs', './media.mjs', './rivers.mjs',
  './settlements.mjs', './sheet.mjs', './entry-motion.mjs', './ambient-audio.mjs',
  '/drewo/waydean-preview-family-auth.mjs?v=family-logout-1',
- '/nek/nek.js?v=11', '/assets/drewo-motion.css?v=20261127-4', '/trees/supabase-config.js', '/assets/drewo-auth-preferences.mjs', '/assets/drewo-manager-auth.mjs?v=1', '/assets/drewo-icons.svg', '/assets/drewo-icons.svg?v=20261201-shell-1', '/assets/drewo-shell.css?v=20261201-shell-1'
+ '/nek/nek.js?v=11', '/assets/drewo-motion.css?v=20261127-4', '/trees/supabase-config.js', '/assets/drewo-auth-preferences.mjs', '/assets/drewo-manager-auth.mjs?v=1', '/assets/drewo-icons.svg', '/assets/drewo-icons.svg?v=20261201-shell-1', '/assets/drewo-shell.css?v=20261201-palette-1'
 ];
 const allowed = new Set(shell.map(path => new URL(path,self.location.href).href));
 self.addEventListener('install', event => event.waitUntil((async () => {

@@ -31,6 +31,13 @@ body:is(.drewo-atlas,.waydean-preview) .topbar {
   box-shadow: none;
 }
 
+.waydean-preview .mobile-search-trigger {
+  color: var(--drewo-ink);
+  background: var(--drewo-frame);
+  border-color: var(--drewo-line);
+}
+.waydean-preview .mobile-search-trigger svg { color: var(--drewo-accent); }
+
 .topbar .drewo-brand {
   display: inline-flex;
   flex: 0 0 auto;
@@ -120,38 +127,16 @@ body:is(.drewo-atlas,.waydean-preview) .topbar {
   .waydean-preview .topbar:has(.drewo-product-switch) .main-nav { display: none; }
 }
 
-.drewo-atlas {
-  --atlas-bg: var(--drewo-frame);
-  --atlas-panel: var(--drewo-surface);
-  --atlas-panel-solid: var(--drewo-surface);
-  --atlas-text: var(--drewo-ink);
-  --atlas-muted: var(--drewo-muted);
-  --atlas-accent: var(--drewo-accent);
-  --atlas-body: var(--drewo-ui);
-  --atlas-serif: var(--drewo-display);
-}
-
 .drewo-atlas .topbar { gap: clamp(8px, 2vw, 22px); }
 .drewo-atlas .topbar .main-nav { margin-inline: auto; gap: clamp(8px, 2vw, 22px); }
 .drewo-atlas .topbar .top-actions { margin-inline-start: auto; }
 .drewo-atlas .topbar .top-action { min-height: 44px; color: var(--drewo-ink); }
 .drewo-atlas .atlas-shell { min-height: 0; }
 .drewo-atlas .opening-dock,
-.drewo-atlas .explorer,
-.drewo-atlas .camera-rail,
-.drewo-atlas .view-menu,
-.drewo-atlas .info-dialog.access-dialog {
-  color: var(--drewo-ink);
-  background: var(--drewo-surface);
-  border-color: var(--drewo-line);
-  box-shadow: 0 10px 24px #0003;
-}
-.drewo-atlas .opening-dock,
 .drewo-atlas .camera-rail,
 .drewo-atlas .view-menu { border-radius: 14px; }
 
 .drewo-atlas .opening-dock { padding: 10px; }
-.drewo-atlas .opening-dock :is(.opening-link,.opening-create) { border-color: var(--drewo-line); }
 .drewo-atlas .opening-dock .opening-catalogs > * { min-height: 44px; }
 .drewo-atlas .atlas-opening .intro h1 {
   font: 400 clamp(36px, 5vw, 63px)/1.04 var(--drewo-display);
@@ -159,13 +144,8 @@ body:is(.drewo-atlas,.waydean-preview) .topbar {
 }
 .drewo-atlas .atlas-opening .intro p { font: 15px/1.4 var(--drewo-ui); }
 .drewo-atlas :is(.search-field,.access-dialog input:not([type="checkbox"]),.access-dialog select) {
-  color: var(--drewo-ink);
-  background: var(--drewo-frame);
-  border-color: var(--drewo-line);
   border-radius: var(--drewo-control-radius);
 }
-.drewo-atlas .search-field input { color: var(--drewo-ink); }
-.drewo-atlas .access-dialog :is(p,label,a) { color: var(--drewo-ink); }
 .drewo-map-tools { display: none; }
 
 @media (max-width: 899px) and (min-height: 501px) {
@@ -181,6 +161,9 @@ body:is(.drewo-atlas,.waydean-preview) .topbar {
   .drewo-atlas .topbar .top-actions { grid-area: 1 / 2; }
   .drewo-atlas .atlas-shell.map-only .topbar { height: calc(98px + var(--safe-inset-top)); }
   .drewo-atlas .map-topline { top: calc(108px + var(--safe-inset-top)); }
+  .drewo-atlas .atlas-shell[data-layout="bottom"][data-sheet="full"]:not(.is-sheet-dragging) .explorer {
+    top: calc(98px + var(--safe-inset-top));
+  }
   .drewo-atlas .return-chechnya { top: calc(104px + var(--safe-inset-top)); }
   .drewo-atlas .atlas-opening { top: calc(112px + var(--safe-inset-top)); }
   body.drewo-atlas:not(.is-exploring) .atlas-opening .intro h1 {
