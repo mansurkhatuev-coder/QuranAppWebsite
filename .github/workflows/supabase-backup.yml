@@ -52,8 +52,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$BACKUP_DIR"
-          mapfile -d '' -t pg_values < <(python3 - <<'PY'
-          import json, os, sys, urllib.parse, urllib.request
+          mapfile -t pg_encoded < <(python3 - <<'PY'
+          import base64, json, os, sys, urllib.parse, urllib.request
           raw = os.environ.get("SUPABASE_DB_URL", "").strip()
           try:
               p = urllib.parse.urlsplit(raw)
@@ -68,32 +68,47 @@ jobs:
               token = os.environ.get("SUPABASE_ACCESS_TOKEN", "")
               ref = os.environ.get("SUPABASE_PROJECT_REF", "")
               if not token or not ref:
-                  raise SystemExit("No usable database connection is configured.")
+                  print("__MISSING_TOKEN__")
+                  sys.exit(0)
               url = "https://api.supabase.com/v1/projects/" + ref + "/jit-access"
               req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token, "Accept": "application/json"})
               try:
                   with urllib.request.urlopen(req, timeout=60) as response:
                       state = json.load(response).get("state")
               except Exception:
-                  raise SystemExit("Could not check existing database-token access; no project settings were changed.")
+                  print("__JIT_CHECK_FAILED__")
+                  sys.exit(0)
               if state != "enabled":
-                  raise SystemExit("No valid PostgreSQL URL and database-token access is not already enabled; project settings were not changed.")
+                  print("__JIT_DISABLED__")
+                  sys.exit(0)
               values = ["db." + ref + ".supabase.co", "5432", "postgres", token, "postgres"]
           for value in values:
-              sys.stdout.buffer.write(value.encode("utf-8") + b"\\0")
+              print(base64.b64encode(value.encode("utf-8")).decode("ascii"))
           PY
           )
-          if [[ ${#pg_values[@]} -ne 5 ]]; then
-            echo "Could not safely parse the database connection URL." >&2
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_DISABLED__" ]]; then
+            echo "Database URL is invalid and database-token access is not already enabled; no project settings were changed." >&2
             exit 1
           fi
-          export PGHOST="${pg_values[0]}"
-          export PGPORT="${pg_values[1]}"
-          export PGUSER="${pg_values[2]}"
-          export PGPASSWORD="${pg_values[3]}"
-          export PGDATABASE="${pg_values[4]}"
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_CHECK_FAILED__" ]]; then
+            echo "Could not read the existing database-token access state; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__MISSING_TOKEN__" ]]; then
+            echo "No usable database connection is configured." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -ne 5 ]]; then
+            echo "Could not safely parse the database connection configuration." >&2
+            exit 1
+          fi
+          export PGHOST="$(printf '%s' "${pg_encoded[0]}" | base64 --decode)"
+          export PGPORT="$(printf '%s' "${pg_encoded[1]}" | base64 --decode)"
+          export PGUSER="$(printf '%s' "${pg_encoded[2]}" | base64 --decode)"
+          export PGPASSWORD="$(printf '%s' "${pg_encoded[3]}" | base64 --decode)"
+          export PGDATABASE="$(printf '%s' "${pg_encoded[4]}" | base64 --decode)"
           export PGSSLMODE=require
-          unset pg_values
+          unset pg_encoded
           docker pull postgres:17-alpine >/dev/null
           pg_env=(--env PGHOST --env PGPORT --env PGUSER --env PGPASSWORD --env PGDATABASE --env PGSSLMODE)
           if ! docker run --rm --network host "${pg_env[@]}" \
