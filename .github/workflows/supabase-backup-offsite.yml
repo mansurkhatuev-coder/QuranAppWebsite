@@ -1,4 +1,4 @@
-name: Supabase encrypted off-site backup
+name: Supabase encrypted off-site backup`r`n# Backup runs only on the isolated backup branch; encrypted artifact is a short-lived handoff.
 
 on:
   push:
