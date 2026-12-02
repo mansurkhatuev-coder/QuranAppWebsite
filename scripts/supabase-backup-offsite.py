@@ -105,6 +105,8 @@ def list_inventory():
         if not isinstance(row, dict) or not isinstance(row.get("bucket_id"), str):
             stop("Storage inventory contains an invalid entry; export stopped.")
         bucket_id = row["bucket_id"]
+        if len(safe_relative(bucket_id).parts) != 1:
+            stop("Storage inventory contains an invalid bucket id; export stopped.")
         public_value = row.get("public")
         is_public = public_value if isinstance(public_value, bool) else str(public_value).lower() == "true"
         buckets[bucket_id] = is_public
@@ -184,4 +186,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
