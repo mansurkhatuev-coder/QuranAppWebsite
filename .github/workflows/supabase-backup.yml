@@ -91,13 +91,15 @@ jobs:
               try:
                   with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/profile", headers=headers), timeout=60) as response:
                       profile = json.load(response)
-                  with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + "/database/jit", headers=headers), timeout=60) as response:
-                      mapping = json.load(response)
+                  with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + "/database/jit/list", headers=headers), timeout=60) as response:
+                      access_list = json.load(response)
               except Exception:
                   print("__JIT_MAPPING_CHECK_FAILED__")
                   sys.exit(0)
               user_id = profile.get("gotrue_id")
-              if mapping.get("user_id") != user_id:
+              mappings = access_list.get("items") or []
+              mapping = next((entry for entry in mappings if isinstance(entry, dict) and entry.get("user_id") == user_id), None)
+              if not mapping:
                   print("__JIT_ROLE_MISSING__")
                   sys.exit(0)
               now_ms = int(__import__("time").time() * 1000)
