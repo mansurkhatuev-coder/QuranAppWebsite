@@ -1,0 +1,194 @@
+name: Supabase encrypted off-site backup
+
+on:
+  push:
+    branches:
+      - cursor/supabase-free-backups-d84f
+    paths:
+      - .github/workflows/supabase-backup-offsite.yml
+      - scripts/supabase-backup-offsite.py
+      - scripts/supabase-backup-verify.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-encrypted-offsite-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      SUPABASE_PROJECT_REF: rivjkiksknnesahrvamf
+      BACKUP_DIR: backup-out
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check backup configuration
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          for name in SUPABASE_DB_URL SUPABASE_ACCESS_TOKEN BACKUP_ENCRYPTION_KEY; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing required GitHub Actions secret: $name" >&2
+              exit 1
+            fi
+          done
+          command -v docker >/dev/null
+          command -v gpg >/dev/null
+          python3 --version
+
+      - name: Export full database
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$BACKUP_DIR"
+          mapfile -d '' -t pg_values < <(python3 - <<'PY'
+          import os, sys, urllib.parse
+          p = urllib.parse.urlsplit(os.environ["SUPABASE_DB_URL"])
+          if p.scheme not in ("postgres", "postgresql") or not p.hostname or p.username is None:
+              raise SystemExit("SUPABASE_DB_URL is not a valid PostgreSQL connection URL.")
+          values = [p.hostname, str(p.port or 5432), urllib.parse.unquote(p.username),
+                    urllib.parse.unquote(p.password or ""), urllib.parse.unquote(p.path.lstrip("/")) or "postgres"]
+          for value in values:
+              sys.stdout.buffer.write(value.encode("utf-8") + b"\0")
+          PY
+          )
+          if [[ ${#pg_values[@]} -ne 5 ]]; then
+            echo "Could not safely parse the database connection URL." >&2
+            exit 1
+          fi
+          export PGHOST="${pg_values[0]}"
+          export PGPORT="${pg_values[1]}"
+          export PGUSER="${pg_values[2]}"
+          export PGPASSWORD="${pg_values[3]}"
+          export PGDATABASE="${pg_values[4]}"
+          export PGSSLMODE=require
+          unset pg_values
+          docker pull postgres:17-alpine >/dev/null
+          pg_env=(--env PGHOST --env PGPORT --env PGUSER --env PGPASSWORD --env PGDATABASE --env PGSSLMODE)
+          if ! docker run --rm --network host "${pg_env[@]}" \
+            --volume "$PWD/$BACKUP_DIR:/backup" postgres:17-alpine \
+            pg_dump --format=custom --no-owner --no-acl --file=/backup/database.dump \
+            >/dev/null 2>"$RUNNER_TEMP/pg_dump.log"; then
+            echo "Database export failed; connection details and server response were suppressed." >&2
+            exit 1
+          fi
+          source_objects="$(docker run --rm --network host "${pg_env[@]}" postgres:17-alpine \
+            psql --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
+            --command='SELECT COUNT(*) FROM storage.objects;')"
+          source_public_tables="$(docker run --rm --network host "${pg_env[@]}" postgres:17-alpine \
+            psql --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
+            --command="SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';")"
+          if [[ ! "$source_objects" =~ ^[0-9]+$ || ! "$source_public_tables" =~ ^[0-9]+$ ]]; then
+            echo "Database inventory query returned an invalid result." >&2
+            exit 1
+          fi
+          echo "SOURCE_STORAGE_OBJECTS=$source_objects" >> "$GITHUB_ENV"
+          echo "SOURCE_PUBLIC_TABLES=$source_public_tables" >> "$GITHUB_ENV"
+          echo "Full database dump created; source table inventory captured."
+
+      - name: Export every Storage object
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/supabase-backup-offsite.py
+
+      - name: Encrypt and verify recovery archive
+        shell: bash
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +%Y-%m-%dT%H-%MZ)"
+          plain="$RUNNER_TEMP/waydean-supabase-${stamp}.tar.gz"
+          encrypted="$RUNNER_TEMP/waydean-supabase-${stamp}.gpg"
+          restored="$RUNNER_TEMP/waydean-supabase-restore-check"
+          decrypted="$RUNNER_TEMP/waydean-supabase-restore-check.tar.gz"
+          tar -czf "$plain" -C "$BACKUP_DIR" .
+          printf '%s' "$BACKUP_ENCRYPTION_KEY" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 --output "$encrypted" "$plain"
+          rm -f "$plain"
+          if ! printf '%s' "$BACKUP_ENCRYPTION_KEY" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --decrypt "$encrypted" > "$decrypted" 2>"$RUNNER_TEMP/gpg-restore.log"; then
+            echo "Encrypted archive decryption check failed." >&2
+            exit 1
+          fi
+          mkdir -p "$restored"
+          tar -xzf "$decrypted" -C "$restored" --no-same-owner
+          python3 scripts/supabase-backup-verify.py "$restored"
+          docker pull supabase/postgres:17.6.1.141 >/dev/null
+          docker run -d --name waydean-restore-check \
+            -e POSTGRES_HOST_AUTH_METHOD=trust \
+            supabase/postgres:17.6.1.141 >/dev/null
+          cleanup() { docker rm -f waydean-restore-check >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          ready=false
+          for _ in $(seq 1 60); do
+            if docker exec waydean-restore-check pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [[ "$ready" != true ]]; then
+            echo "Isolated PostgreSQL restore container did not become ready." >&2
+            exit 1
+          fi
+          docker cp "$restored/database.dump" waydean-restore-check:/tmp/database.dump >/dev/null
+          if ! docker exec waydean-restore-check pg_restore --list /tmp/database.dump \
+            >/dev/null 2>"$RUNNER_TEMP/pg_restore-list.log"; then
+            echo "Database dump integrity check failed." >&2
+            exit 1
+          fi
+          docker exec waydean-restore-check createdb -U postgres recovery_check
+          if ! docker exec waydean-restore-check pg_restore -U postgres --dbname=recovery_check \
+            --no-owner --no-acl --exit-on-error /tmp/database.dump \
+            >/dev/null 2>"$RUNNER_TEMP/pg_restore.log"; then
+            echo "Database restore into the isolated PostgreSQL instance failed; data details were suppressed." >&2
+            exit 1
+          fi
+          restored_objects="$(docker exec waydean-restore-check psql -U postgres -d recovery_check \
+            --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
+            --command='SELECT COUNT(*) FROM storage.objects;')"
+          restored_public_tables="$(docker exec waydean-restore-check psql -U postgres -d recovery_check \
+            --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
+            --command="SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';")"
+          if [[ "$restored_objects" != "$SOURCE_STORAGE_OBJECTS" || "$restored_public_tables" != "$SOURCE_PUBLIC_TABLES" ]]; then
+            echo "Restored database inventory does not match the source inventory." >&2
+            exit 1
+          fi
+          object_count="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["object_count"])' "$restored/storage-manifest.json")"
+          object_bytes="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["total_bytes"])' "$restored/storage-manifest.json")"
+          echo "Encrypted archive decrypted; Storage checksums passed; database restored and queried."
+          echo "Recovery check: $object_count Storage objects ($object_bytes bytes), $restored_public_tables public tables."
+          echo "Archive size: $(stat -c%s "$encrypted") bytes."
+          echo "ENCRYPTED_ARCHIVE=$encrypted" >> "$GITHUB_ENV"
+          {
+            echo "### Encrypted Supabase backup"
+            echo
+            echo "- Encrypted archive decrypted successfully."
+            echo "- Storage objects verified by SHA-256: $object_count ($object_bytes bytes)."
+            echo "- Database restored into isolated Supabase PostgreSQL 17.6.1.141."
+            echo "- Restored object rows: $restored_objects; public tables: $restored_public_tables."
+            echo "- Encrypted artifact is retained for one day for transfer to the private Drive folder."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload encrypted handoff artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: waydean-supabase-offsite-${{ github.run_id }}
+          path: ${{ runner.temp }}/waydean-supabase-*.gpg
+          if-no-files-found: error
+          retention-days: 1
+
