@@ -8,6 +8,8 @@
   --drewo-ink: #f0e9d8;
   --drewo-muted: #c1bba9;
   --drewo-selected: #af84312b;
+  --drewo-topography: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 420' fill='none'%3E%3Cg stroke='%23e1ba6a' stroke-opacity='.12' stroke-width='1.2'%3E%3Cpath d='M333,151C336,105 375,78 421,86C457,45 520,51 540,92C590,93 610,131 591,166C585,211 533,231 493,207C451,239 397,226 389,186C349,183 328,170 333,151Z'/%3E%3Cpath d='M362,147C365,113 394,96 426,100C457,71 504,76 519,107C553,108 570,133 555,158C550,190 514,205 485,188C451,210 415,199 411,173C382,171 358,164 362,147Z'/%3E%3Cpath d='M391,143C394,120 413,108 434,112C457,92 489,96 499,118C525,119 538,138 527,154C523,174 495,185 475,171C450,188 425,180 423,161C403,160 388,153 391,143Z'/%3E%3Cpath d='M419,140C422,126 435,118 447,122C461,111 480,115 486,129C502,130 511,141 503,151C500,164 482,168 468,159C452,169 436,165 435,152C424,151 417,147 419,140Z'/%3E%3Cpath d='M-48,298C-5,254 57,262 89,298C136,289 174,324 157,359C153,399 106,420 73,398C26,429-18,406-17,372C-52,359-70,326-48,298Z'/%3E%3Cpath d='M-19,312C11,278 53,282 79,311C113,304 143,328 131,356C128,384 95,398 70,381C39,402 8,385 10,361C-16,351-31,330-19,312Z'/%3E%3Cpath d='M11,324C32,302 61,303 78,324C101,320 118,336 109,355C107,373 84,382 67,369C46,384 26,370 28,353C12,346 4,333 11,324Z'/%3E%3Cpath d='M217,339C268,303 303,285 357,288C414,291 447,321 497,320C554,319 603,295 671,307'/%3E%3Cpath d='M236,365C285,330 316,312 363,314C414,317 448,346 497,345C551,344 604,321 665,333'/%3E%3Cpath d='M266,391C307,360 331,340 371,340C418,340 449,370 496,369C548,368 594,348 652,358'/%3E%3C/g%3E%3C/svg%3E");
+  --drewo-surface-veil: linear-gradient(145deg, rgb(255 255 255 / .035), rgb(0 0 0 / .055));
   --drewo-ui: "Segoe UI", Tahoma, sans-serif;
   --drewo-display: Georgia, "Times New Roman", serif;
   --drewo-control-radius: 9px;
@@ -22,10 +24,16 @@ html[data-color-scheme="light"] {
   --drewo-ink: #202827;
   --drewo-muted: #5b574c;
   --drewo-selected: #9e6f2224;
+  --drewo-topography: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 420' fill='none'%3E%3Cg stroke='%23755124' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M333,151C336,105 375,78 421,86C457,45 520,51 540,92C590,93 610,131 591,166C585,211 533,231 493,207C451,239 397,226 389,186C349,183 328,170 333,151Z'/%3E%3Cpath d='M362,147C365,113 394,96 426,100C457,71 504,76 519,107C553,108 570,133 555,158C550,190 514,205 485,188C451,210 415,199 411,173C382,171 358,164 362,147Z'/%3E%3Cpath d='M391,143C394,120 413,108 434,112C457,92 489,96 499,118C525,119 538,138 527,154C523,174 495,185 475,171C450,188 425,180 423,161C403,160 388,153 391,143Z'/%3E%3Cpath d='M419,140C422,126 435,118 447,122C461,111 480,115 486,129C502,130 511,141 503,151C500,164 482,168 468,159C452,169 436,165 435,152C424,151 417,147 419,140Z'/%3E%3Cpath d='M-48,298C-5,254 57,262 89,298C136,289 174,324 157,359C153,399 106,420 73,398C26,429-18,406-17,372C-52,359-70,326-48,298Z'/%3E%3Cpath d='M-19,312C11,278 53,282 79,311C113,304 143,328 131,356C128,384 95,398 70,381C39,402 8,385 10,361C-16,351-31,330-19,312Z'/%3E%3Cpath d='M11,324C32,302 61,303 78,324C101,320 118,336 109,355C107,373 84,382 67,369C46,384 26,370 28,353C12,346 4,333 11,324Z'/%3E%3Cpath d='M217,339C268,303 303,285 357,288C414,291 447,321 497,320C554,319 603,295 671,307'/%3E%3Cpath d='M236,365C285,330 316,312 363,314C414,317 448,346 497,345C551,344 604,321 665,333'/%3E%3Cpath d='M266,391C307,360 331,340 371,340C418,340 449,370 496,369C548,368 594,348 652,358'/%3E%3C/g%3E%3C/svg%3E");
+  --drewo-surface-veil: linear-gradient(145deg, rgb(255 255 255 / .72), rgb(241 236 223 / .84));
 }
 
 body:is(.drewo-atlas,.waydean-preview) .topbar {
   background: var(--drewo-frame);
+  background-image: var(--drewo-topography), var(--drewo-surface-veil);
+  background-repeat: no-repeat;
+  background-size: 680px 446px, 100% 100%;
+  background-position: right 16%, center;
   color: var(--drewo-ink);
   border-color: var(--drewo-line);
   box-shadow: none;
@@ -137,6 +145,27 @@ body:is(.drewo-atlas,.waydean-preview) .topbar {
 .drewo-atlas .view-menu { border-radius: 14px; }
 
 .drewo-atlas .opening-dock { padding: 10px; }
+.drewo-atlas :is(.opening-dock,.explorer),
+.waydean-preview .profile-panel {
+  background-image: var(--drewo-topography), var(--drewo-surface-veil);
+  background-repeat: no-repeat;
+  background-size: 480px 315px, 100% 100%;
+  background-position: right bottom, center;
+}
+.waydean-preview .profile-panel { background-position: right 18%, center; }
+html[data-color-scheme="light"] body.waydean-preview[data-theme] .topbar {
+  background-image: var(--drewo-topography), radial-gradient(at 12% 0%, rgba(206, 173, 111, .22), rgba(0, 0, 0, 0) 48%), linear-gradient(108deg, #fffd, #f1eadb 56%, #faf6ee) !important;
+  background-repeat: no-repeat, no-repeat, no-repeat !important;
+  background-size: 680px 446px, auto, auto !important;
+  background-position: right 16%, center, center !important;
+}
+html[data-color-scheme="light"] body.waydean-preview[data-theme] .profile-panel {
+  background-image: var(--drewo-topography), radial-gradient(at 100% 0%, rgba(216, 193, 148, .18), rgba(0, 0, 0, 0) 42%), linear-gradient(165deg, #fffd, #eee5d5) !important;
+  background-repeat: no-repeat, no-repeat, no-repeat !important;
+  background-size: 480px 315px, auto, auto !important;
+  background-position: right 18%, center, center !important;
+}
+.waydean-preview .topbar { border-bottom-color: var(--drewo-line); }
 .drewo-atlas .opening-dock .opening-catalogs > * { min-height: 44px; }
 .drewo-atlas .atlas-opening .intro h1 {
   font: 400 clamp(36px, 5vw, 63px)/1.04 var(--drewo-display);
