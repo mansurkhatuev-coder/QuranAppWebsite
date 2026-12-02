@@ -4,7 +4,7 @@
 
 ## Актуальное состояние на 2026-12-02
 
-- PR #262 открыт, mergeable, текущий head `2bcd1e124aa19df846b6e59e17f754aabe4a9d5b`. На этом SHA нет GitHub Actions workflow runs и status checks; review submissions и inline review threads отсутствуют. Изменения PR ещё не опубликованы.
+- PR #262 открыт, mergeable, текущий head `22f4f3bfa105ab0efc3c4f8914ee102e0049f91c`; ветка синхронизирована с актуальным `main` SHA `931c5f9fdad7a2400fb7da5334a9b0a9aecddb3e`. GitHub сообщает `no checks reported`; review submissions и inline review threads отсутствуют. Изменения PR ещё не опубликованы.
 - Подключённый Supabase проект `rivjkiksknnesahrvamf` («MansGuno's Project») активен, PostgreSQL 17.6.1. В migration journal есть только три применённые Drewo-миграции `20261124113244`, `20261124113604`, `20261124113705`; семь ожидающих миграций по-прежнему не применялись. `publish-drewo` работает как ACTIVE, version 81.
 - Security Advisor сообщает о 13 вызываемых извне `SECURITY DEFINER` процедурах, включая `drewo_increment_visit` и 12 функций Academy/analytics, об отключённой проверке паролей на утечки и одном mutable `search_path` у `touch_academy_updated_at`.
 - Последний успешный Pages workflow от 2026-12-02 развернул `main` SHA `931c5f9fdad7a2400fb7da5334a9b0a9aecddb3e`. Последний экспорт базы из Actions завершился ошибкой 2026-12-01 во время выгрузки `analytics_events`. Шаг проверки подтвердил, что `SUPABASE_ACCESS_TOKEN` задан в Actions. Другие секреты API перечислить не удалось, GitHub вернул 403.
@@ -81,7 +81,7 @@ PR #263 был слит в `motion-polish-20261124` коммитом `144d3d04`;
 
 Одобрение на публикационный план получено 2026-11-28. Решение пользователя: не создавать платную или бесплатную hosted тестовую среду; пропустить Supabase leaked-password protection на Free; сохранить остальные реализованные защиты; использовать только уже выполненные локальные синтетические проверки и честно обозначить непроверенные hosted-пути. Production deploy ещё не выполнялся.
 
-1. Перед merge повторно сверить target SHA PR #262, CI, reviews и review threads. Проверка 2026-12-02 подтвердила head `2bcd1e124aa19df846b6e59e17f754aabe4a9d5b`: PR открыт и mergeable, workflow runs и status checks отсутствуют, reviews и review threads отсутствуют.
+1. Перед merge повторно сверить target SHA PR #262, CI, reviews и review threads. Проверка 2026-12-02 подтвердила head `22f4f3bfa105ab0efc3c4f8914ee102e0049f91c`: PR открыт и mergeable, GitHub сообщает `no checks reported`, reviews и review threads отсутствуют. Ветка уже включает актуальный `main`.
 2. Private copy (124 файла) и backup всех 535 доступных refs уже сохранены, `main` не менялся. Sanitized local copy для 249 heads/17 tags подготовлена и проверена по путям; типовой token scan не дал высоко-достоверных секретных совпадений. Пользователь решил не удалять server-managed `refs/pull/*`; они останутся доступными в public repo. Публичные heads/tags не force-push до backup и review.
 3. Подготовить off-site dump production DB с `supabase db dump --db-url "$SUPABASE_DB_URL"` в отдельных roles/schema/data файлах. Текущие 62 JSON-экспорта в том же Storage bucket не являются полным backup и восстановление не проверено. Копии Storage объектов делать отдельно. Не применять ожидающие миграции до получения проверяемого backup.
 4. Проверить production Auth settings перед выпуском: Site URL и Redirect URL `https://waydean.ru/atlas/`, пароль 15–128 символов, rate limits не повышать, включить CAPTCHA только если она настроена провайдером. Не включать leaked-password protection на Free. SMTP/почтовую доставку не считать проверенной hosted-средой.
@@ -122,4 +122,4 @@ Pages workflow и Supabase Edge deploy workflow проверяют ожидае�
 
 ## Статус PR
 
-На 2026-12-02 PR #262 открыт и не слит; PR #263 включён в ветку. Текущий head `2bcd1e124aa19df846b6e59e17f754aabe4a9d5b`, status checks/workflow runs, reviews и review threads отсутствуют. Production уже содержит прежние данные и активные Edge Functions; PR-изменения в production ещё не развёрнуты. Storage объекты и таблица миграций проверены только чтением.
+На 2026-12-02 PR #262 открыт и не слит; PR #263 включён в ветку. Текущий head `22f4f3bfa105ab0efc3c4f8914ee102e0049f91c`, GitHub сообщает `no checks reported`; reviews и review threads отсутствуют. Ветка синхронизирована с актуальным `main`. Production уже содержит прежние данные и активные Edge Functions; PR-изменения в production ещё не развёрнуты. Storage объекты и таблица миграций проверены только чтением.
