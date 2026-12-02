@@ -73,7 +73,7 @@ jobs:
                   print("__MISSING_TOKEN__")
                   sys.exit(0)
               headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
-              jit_url = "https://api.supabase.com/v1/projects/" + ref + "/jit-access"
+              jit_url = "https://api.supabase.com/v1/projects/" + ref + "/database/jit-access"
               try:
                   with urllib.request.urlopen(urllib.request.Request(jit_url, headers=headers), timeout=60) as response:
                       state = json.load(response).get("state")
@@ -83,6 +83,29 @@ jobs:
               if state != "enabled":
                   print("__JIT_DISABLED__")
                   sys.exit(0)
+              try:
+                  with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/profile", headers=headers), timeout=60) as response:
+                      profile = json.load(response)
+                  with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + "/database/jit", headers=headers), timeout=60) as response:
+                      mapping = json.load(response)
+              except Exception:
+                  print("__JIT_MAPPING_CHECK_FAILED__")
+                  sys.exit(0)
+              user_id = profile.get("gotrue_id")
+              if mapping.get("user_id") != user_id:
+                  print("__JIT_ROLE_MISSING__")
+                  sys.exit(0)
+              now_ms = int(__import__("time").time() * 1000)
+              user_expiry = mapping.get("expires_at")
+              roles = mapping.get("user_roles") or []
+              postgres_role = next((role for role in roles if isinstance(role, dict) and role.get("role") == "postgres"), None)
+              if not postgres_role:
+                  print("__JIT_ROLE_MISSING__")
+                  sys.exit(0)
+              for expiry in (user_expiry, postgres_role.get("expires_at")):
+                  if expiry is not None and int(expiry) < now_ms:
+                      print("__JIT_ROLE_MISSING__")
+                      sys.exit(0)
               pooler_url = "https://api.supabase.com/v1/projects/" + ref + "/config/database/pooler"
               try:
                   with urllib.request.urlopen(urllib.request.Request(pooler_url, headers=headers), timeout=60) as response:
@@ -110,7 +133,7 @@ jobs:
                   sys.exit(0)
               source = "session_pooler_token"
               values = [host, "5432", pooler_user, token, "postgres"]
-              pgoptions = "-c jit=true"
+              pgoptions = "-c jit=on"
           values.extend([source, pgoptions])
           for value in values:
               print(base64.b64encode(value.encode("utf-8")).decode("ascii"))
@@ -122,6 +145,14 @@ jobs:
           fi
           if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_CHECK_FAILED__" ]]; then
             echo "Could not read the existing database-token access state; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_MAPPING_CHECK_FAILED__" ]]; then
+            echo "Could not verify the current user's existing database-role access; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_ROLE_MISSING__" ]]; then
+            echo "The current Supabase token is not authorized for the postgres database role. Add that user's postgres role in the existing temporary-access settings; no project settings were changed." >&2
             exit 1
           fi
           if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__POOLER_CONFIG_FAILED__" ]]; then
