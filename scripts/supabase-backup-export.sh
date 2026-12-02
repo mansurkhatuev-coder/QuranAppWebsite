@@ -386,9 +386,11 @@ with open(summary_path, encoding="utf-8") as source:
             "row_count": int(row_count),
             "expected_count": int(expected_count),
         })
-meta = json.loads(meta_path.read_text(encoding="utf-8"))
+with open(meta_path, encoding="utf-8") as source:
+    meta = json.load(source)
 meta["tables"] = summary
-meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+with open(meta_path, "w", encoding="utf-8") as dest:
+    dest.write(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
 print(json.dumps(summary, ensure_ascii=False, indent=2))
 PY
 rm -f "$SUMMARY_FILE"
