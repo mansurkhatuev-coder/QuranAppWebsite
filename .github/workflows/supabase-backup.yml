@@ -73,11 +73,16 @@ jobs:
                   print("__MISSING_TOKEN__")
                   sys.exit(0)
               headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
-              jit_url = "https://api.supabase.com/v1/projects/" + ref + "/database/jit-access"
-              try:
-                  with urllib.request.urlopen(urllib.request.Request(jit_url, headers=headers), timeout=60) as response:
-                      state = json.load(response).get("state")
-              except Exception:
+              state = None
+              for jit_path in ("/database/jit-access", "/jit-access"):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + jit_path, headers=headers), timeout=60) as response:
+                          state = json.load(response).get("state")
+                      if state is not None:
+                          break
+                  except Exception:
+                      continue
+              if state is None:
                   print("__JIT_CHECK_FAILED__")
                   sys.exit(0)
               if state != "enabled":
