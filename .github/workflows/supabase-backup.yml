@@ -1,12 +1,11 @@
-# Daily free Supabase DB backup (no Pro / PITR / new secrets).
-# Uses existing SUPABASE_ACCESS_TOKEN only:
-#   1) export tables via Management API
-#   2) fetch service_role via api-keys?reveal=true
-#   3) upload archive to private Storage bucket `db-backups`
+# Daily supplemental table export for the Free plan.
+# It omits schema, roles, function definitions, Storage object bodies, and auth
+# password hashes, and it is stored in the same project. Do not treat it as a
+# full or restore-tested database backup.
 #
 # Triggered daily + on push (so the first backup runs after merge/push).
 
-name: Supabase DB backup
+name: Supabase app-data export (supplemental)
 
 on:
   schedule:

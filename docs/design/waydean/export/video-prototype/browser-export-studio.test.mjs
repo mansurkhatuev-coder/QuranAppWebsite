@@ -36,7 +36,7 @@ test("browser video export header has a visible route back to the tree", () => {
 });
 
 test("central person search and list are one accessible searchable picker", () => {
-  assert.match(studioHtml, /browser-export-studio\.mjs\?v=20261031-large-tree-path-camera-1/);
+  assert.match(studioHtml, /browser-export-studio\.mjs\?v=20261201-mobile-export-ux-1/);
   assert.match(studioSource, /id="browser-export-person-search"[^>]*role="combobox"/);
   assert.match(studioSource, /id="browser-export-person-results"[^>]*role="listbox"/);
   assert.match(studioSource, /data-person-option/);
@@ -46,7 +46,7 @@ test("central person search and list are one accessible searchable picker", () =
 });
 
 test("browser video export lets the user choose and preview transition sounds", () => {
-  assert.match(studioHtml, /import\("\.\/browser-export-studio\.mjs\?v=20261031-large-tree-path-camera-1"\)/);
+  assert.match(studioHtml, /import\("\.\/browser-export-studio\.mjs\?v=20261201-mobile-export-ux-1"\)/);
   assert.match(studioSource, /id="browser-export-sound"/);
   assert.match(studioSource, /value="click" selected/);
   assert.match(studioSource, /Приятный щелчок/);
@@ -102,18 +102,15 @@ test("video export speed control accelerates the tree animation while background
   assert.match(studioCss, /\.browser-export-speed input/);
 });
 
-test("browser video export auto-uploads finished renders to the private account library", () => {
-  assert.match(studioHtml, /assets\/tus\.min\.js/);
-  assert.match(studioHtml, /supabase-config\.js/);
-  assert.match(studioSource, /uploadWaydeanVideo\(/);
-  assert.match(studioSource, /автоматически загружается в закрытый раздел/);
-  assert.match(studioSource, /Сохранить в Фото или Файлы/);
-  assert.match(studioSource, /Повторить загрузку/);
-  assert.match(studioSource, /готовый файл можно сохранить в Фото или Файлы/);
-});
-
-test("account login opens separately so the rendered video stays in the current export page", () => {
-  assert.match(studioSource, /class="browser-export-account-login" href="\/admin\/" target="_blank" rel="noopener"/);
+test("browser video exports stay in page memory and download without Supabase storage", () => {
+  assert.match(studioHtml, /browser-export\.css\?v=20261201-mobile-export-ux-1/);
+  assert.doesNotMatch(studioHtml, /supabase-js|supabase-config\.js|admin-supabase\.js|tus\.min\.js/);
+  assert.doesNotMatch(studioSource, /uploadWaydeanVideo|listWaydeanVideos|createWaydeanVideoLink|waydean-videos/);
+  assert.match(studioSource, /Файл пока хранится только в памяти этой страницы/);
+  assert.match(studioSource, /Скачать видео/);
+  assert.match(studioSource, /Удалить временную копию/);
+  assert.match(studioSource, /URL\.revokeObjectURL/);
+  assert.match(studioSource, /window\.addEventListener\("pagehide", \(\) => clearVideo\(\)\)/);
 });
 
 test("video preview has an accessible play control and frame-based playback", () => {

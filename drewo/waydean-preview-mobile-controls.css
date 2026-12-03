@@ -121,14 +121,8 @@
     font-size: 12px;
   }
   .tree-controls #whoAmI {
-    flex: 0 1 auto;
-    width: auto;
-    min-width: 42px;
-    padding: 0 10px;
-    font-size: 12px;
-    white-space: nowrap;
+    display: none;
   }
-  .tree-controls #whoAmI::before { content: none; }
 
   .mobile-nav {
     min-height: 58px;
@@ -137,7 +131,7 @@
   }
   .mobile-nav button { min-width: 44px; min-height: 48px; gap: 2px; touch-action: manipulation; }
   .mobile-nav button span { font-size: 19px; line-height: 1.1; }
-  .mobile-nav button small { font-size: 10px; }
+  .mobile-nav button small { font-size: 11px; }
 
   .mobile-selected { display: none; }
 
@@ -190,7 +184,6 @@
   .tree-controls { right: 7px; bottom: 7px; gap: 3px; padding: 5px; }
   .tree-controls button { flex-basis: 38px; width: 38px; min-width: 38px; height: 40px; }
   .tree-controls #zoomValue { min-width: 40px; }
-  .tree-controls #whoAmI { max-width: 80px; overflow: hidden; padding: 0 7px; font-size: 11px; }
   .mini-map { width: 98px; }
   .mini-map svg { height: 32px; }
   .mini-map strong,
@@ -199,6 +192,37 @@
 
 @media (max-width: 340px) {
   .topbar .premium { display: none; }
-  .tree-controls #whoAmI { min-width: 38px; width: 38px; padding: 0; font-size: 0; }
-  .tree-controls #whoAmI::before { content: "◎"; font-size: 19px; }
+}
+
+/* Landscape phones and compact tablets need a viewport-fitted editor even when
+   their width is above the portrait mobile breakpoint. */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 1000px) {
+  html, body { min-height: 0; }
+  .app-shell {
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: 48px minmax(0, 1fr);
+  }
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .brand { gap: 7px; }
+  .brand-mark { font-size: 25px; }
+  .brand strong { font-size: 17px; }
+  .brand small { font-size: 9px; }
+  .topbar .main-nav { display: none; }
+  .top-actions { gap: 4px; }
+  .top-action, .premium { min-height: 36px; padding: 6px 9px; font-size: 11px; }
+  .workspace { grid-template-columns: 52px minmax(0, 1fr) 240px; }
+  .rail { gap: 5px; padding: 7px 4px; }
+  .rail-action, .rail-stat { width: 40px; height: 36px; }
+  .profile-panel { min-width: 0; overflow: auto; }
+  .tree-controls { right: 8px; bottom: 8px; gap: 4px; padding: 5px; }
+  .tree-controls button { width: 38px; min-width: 38px; height: 38px; }
+  .tree-controls #zoomValue { display: block; min-width: 40px; }
+  .mini-map { top: 8px; bottom: auto; width: 104px; padding: 6px; }
+  .mini-map svg { height: 32px; }
+  .mobile-nav { display: none; }
 }
