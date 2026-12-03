@@ -90,6 +90,18 @@ jobs:
                   print("__MISSING_TOKEN__")
                   sys.exit(0)
               headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
+              try:
+                  with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + "/ssl-enforcement", headers=headers), timeout=60) as response:
+                      ssl_config = json.load(response)
+                  if (ssl_config.get("currentConfig") or {}).get("database") is not True:
+                      print("__SSL_ENFORCEMENT_DISABLED__")
+                      sys.exit(0)
+              except urllib.error.HTTPError as exc:
+                  print("__SSL_CONFIG_UNAVAILABLE__" if exc.code in (401, 403) else "__SSL_CONFIG_FAILED__")
+                  sys.exit(0)
+              except Exception:
+                  print("__SSL_CONFIG_FAILED__")
+                  sys.exit(0)
               state = None
               for jit_path in ("/database/jit-access", "/jit-access"):
                   try:
@@ -200,16 +212,16 @@ jobs:
                   parsed = urllib.parse.urlsplit(conn)
               except Exception:
                   parsed = urllib.parse.urlsplit("")
-              host = primary.get("db_host") or parsed.hostname
+              host = parsed.hostname or primary.get("db_host")
               pooler_user = parsed.username or primary.get("db_user") or "postgres"
               if pooler_user != "postgres." + ref:
                   pooler_user = "postgres." + ref
-              if not host:
+              if not host or not host.endswith(".pooler.supabase.com"):
                   print("__POOLER_CONFIG_FAILED__")
                   sys.exit(0)
               source = "session_pooler_token"
               values = [host, "5432", pooler_user, token, "postgres"]
-              pgoptions = "-c jit=on"
+              pgoptions = "-c jit=true"
           values.extend([source, pgoptions])
           for value in values:
               print(base64.b64encode(value.encode("utf-8")).decode("ascii"))
@@ -221,6 +233,14 @@ jobs:
           fi
           if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_CHECK_FAILED__" ]]; then
             echo "Could not read the existing database-token access state; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__SSL_ENFORCEMENT_DISABLED__" ]]; then
+            echo "Supabase temporary database access requires SSL enforcement; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && ( "${pg_encoded[0]}" == "__SSL_CONFIG_UNAVAILABLE__" || "${pg_encoded[0]}" == "__SSL_CONFIG_FAILED__" ) ]]; then
+            echo "Could not verify the current SSL enforcement setting; no project settings were changed." >&2
             exit 1
           fi
           if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_MAPPING_CHECK_FAILED__" ]]; then
