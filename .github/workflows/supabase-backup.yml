@@ -103,7 +103,7 @@ jobs:
         if: inputs.mode == 'backup' || inputs.mode == 'verify'
         uses: supabase/setup-cli@v3
         with:
-          version: v2.stable
+          version: ^3
 
       - name: Export full database
         if: inputs.mode == 'backup'
@@ -331,25 +331,43 @@ jobs:
           echo "Database connection mode: $database_auth_source."
           export PGSSLMODE=require
           unset pg_encoded
-          database_url="postgresql://${PGUSER}@${PGHOST}:${PGPORT}/${PGDATABASE}"
+          database_url="postgresql://${PGUSER}@${PGHOST}:${PGPORT}/${PGDATABASE}?sslmode=require"
           docker pull postgres:17-alpine >/dev/null
           pg_env=(--env PGHOST --env PGPORT --env PGUSER --env PGPASSWORD --env PGDATABASE --env PGSSLMODE --env PGOPTIONS)
-          if ! supabase db dump --db-url="$database_url" --role-only -f "$BACKUP_DIR/roles.sql" \
-            >/dev/null 2>"$RUNNER_TEMP/roles-dump.log"; then
-            echo "Database role export failed; connection details and server response were suppressed." >&2
-            exit 1
-          fi
-          if ! supabase db dump --db-url="$database_url" -f "$BACKUP_DIR/schema.sql" \
-            >/dev/null 2>"$RUNNER_TEMP/schema-dump.log"; then
-            echo "Database schema export failed; connection details and server response were suppressed." >&2
-            exit 1
-          fi
-          if ! supabase db dump --db-url="$database_url" --data-only --use-copy \
-            -x "storage.buckets_vectors" -x "storage.vector_indexes" \
-            -f "$BACKUP_DIR/data.sql" >/dev/null 2>"$RUNNER_TEMP/data-dump.log"; then
-            echo "Database data export failed; connection details and server response were suppressed." >&2
-            exit 1
-          fi
+          dump_sql() {
+            name="$1"
+            shift
+            generated="$RUNNER_TEMP/supabase-$name-dump.sh"
+            if ! supabase db dump --remote="$database_url" --dry-run --yes "$@" \
+              >"$generated" 2>"$RUNNER_TEMP/$name-dump-plan.log"; then
+              echo "Could not prepare the database $name export; connection details were suppressed." >&2
+              return 1
+            fi
+            if ! python3 - "$generated" <<'PY'
+          import pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+          lines = [line for line in lines if not line.startswith("export PGPASSWORD=")]
+          script = "".join(lines)
+          if not script.startswith("#!/usr/bin/env bash\n") or "export PGPASSWORD=" in script:
+              raise SystemExit(1)
+          path.write_text(script, encoding="utf-8")
+          PY
+            then
+              echo "The database $name export plan was incomplete." >&2
+              return 1
+            fi
+            if ! docker run --rm --network host "${pg_env[@]}" \
+              --volume "$PWD/$BACKUP_DIR:/backup" \
+              --volume "$generated:/dump.sh:ro" postgres:17-alpine \
+              bash /dump.sh >"$PWD/$BACKUP_DIR/$name.sql" 2>"$RUNNER_TEMP/$name-dump.log"; then
+              echo "Database $name export failed; server response and connection details were suppressed." >&2
+              return 1
+            fi
+          }
+          dump_sql roles --role-only
+          dump_sql schema
+          dump_sql data --data-only --use-copy -x "storage.buckets_vectors" -x "storage.vector_indexes"
           source_objects="$(docker run --rm --network host "${pg_env[@]}" postgres:17-alpine \
             psql --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
             --command='SELECT COUNT(*) FROM storage.objects;')"
