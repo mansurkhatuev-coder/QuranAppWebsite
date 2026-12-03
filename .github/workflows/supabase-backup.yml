@@ -3,6 +3,14 @@ name: Supabase encrypted off-site backup
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: Run the encrypted backup or revoke a leftover temporary role
+        required: true
+        default: backup
+        type: choice
+        options:
+          - backup
+          - cleanup
       temporary_postgres_access:
         description: Grant postgres to this runner for up to one hour, then restore previous access
         required: true
@@ -26,7 +34,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Revoke leftover temporary database access
+        if: inputs.mode == 'cleanup'
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python3 scripts/supabase-jit-cleanup.py
+
       - name: Check backup configuration
+        if: inputs.mode == 'backup'
         shell: bash
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -44,6 +60,7 @@ jobs:
           python3 --version
 
       - name: Export full database
+        if: inputs.mode == 'backup'
         shell: bash
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
@@ -280,6 +297,7 @@ jobs:
           echo "Full database dump created; source table inventory captured."
 
       - name: Export every Storage object
+        if: inputs.mode == 'backup'
         shell: bash
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -288,6 +306,7 @@ jobs:
           python3 scripts/supabase-backup-offsite.py
 
       - name: Encrypt and verify recovery archive
+        if: inputs.mode == 'backup'
         shell: bash
         env:
           BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
@@ -368,6 +387,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload encrypted handoff artifact
+        if: inputs.mode == 'backup'
         uses: actions/upload-artifact@v4
         with:
           name: waydean-supabase-offsite-${{ github.run_id }}
@@ -376,7 +396,7 @@ jobs:
           retention-days: 1
 
       - name: Restore Supabase temporary access mapping
-        if: always()
+        if: always() && inputs.mode == 'backup'
         shell: bash
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
