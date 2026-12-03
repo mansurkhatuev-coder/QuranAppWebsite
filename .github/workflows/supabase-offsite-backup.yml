@@ -347,9 +347,20 @@ jobs:
           import pathlib, sys
           path = pathlib.Path(sys.argv[1])
           lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+          original_lines = lines.copy()
           lines = [line for line in lines if not line.startswith("export PGPASSWORD=")]
           script = "".join(lines)
           if not script.startswith("#!/usr/bin/env bash\n") or "export PGPASSWORD=" in script:
+              nonempty = [line.strip() for line in original_lines if line.strip()]
+              first = nonempty[0] if nonempty else ""
+              first_kind = "shebang" if first.startswith("#!") else "docker" if first.startswith("docker ") else "pg_dump" if "pg_dump" in first else "other" if first else "empty"
+              print(
+                  "Dump plan diagnostics: "
+                  f"lines={len(original_lines)} bytes={path.stat().st_size} "
+                  f"first_line={first_kind} has_pg_dump={'pg_dump' in script} "
+                  f"has_docker_run={'docker run' in script} "
+                  f"password_assignment={'export PGPASSWORD=' in script}"
+              )
               raise SystemExit(1)
           path.write_text(script, encoding="utf-8")
           PY
