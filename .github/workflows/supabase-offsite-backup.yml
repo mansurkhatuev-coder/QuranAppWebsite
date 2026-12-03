@@ -178,13 +178,13 @@ jobs:
               user_id = profile.get("gotrue_id")
               mappings = access_list.get("items") or []
               mapping = next((entry for entry in mappings if isinstance(entry, dict) and entry.get("user_id") == user_id), None)
-              now_ms = int(__import__("time").time() * 1000)
+              now_s = int(__import__("time").time())
               user_expiry = mapping.get("expires_at") if mapping else None
               roles = (mapping.get("user_roles") or []) if mapping else []
               postgres_role = next((role for role in roles if isinstance(role, dict) and role.get("role") == "postgres"), None)
               role_valid = postgres_role is not None
               for expiry in (user_expiry, postgres_role.get("expires_at") if postgres_role else None):
-                  if expiry is not None and int(expiry) <= now_ms:
+                  if expiry is not None and int(expiry) <= now_s:
                       role_valid = False
               if not role_valid:
                   if os.environ.get("TEMPORARY_POSTGRES_ACCESS", "").lower() != "true":
@@ -196,10 +196,10 @@ jobs:
                           runner_ip = response.read().decode("ascii").strip()
                       if ipaddress.ip_address(runner_ip).version != 4:
                           raise ValueError("runner did not have an IPv4 egress address")
-                      expires_at = int(time.time() * 1000) + 60 * 60 * 1000
+                      expires_at = int(time.time()) + 60 * 60
                       if user_expiry is not None:
                           expires_at = min(expires_at, int(user_expiry))
-                      if expires_at <= int(time.time() * 1000) + 60 * 1000:
+                      if expires_at <= int(time.time()) + 60:
                           print("__JIT_WINDOW_TOO_SHORT__")
                           sys.exit(0)
                       old_roles = roles
