@@ -99,6 +99,12 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.source_run_id }}
 
+      - name: Set up Supabase CLI for isolated restore
+        if: inputs.mode == 'backup' || inputs.mode == 'verify'
+        uses: supabase/setup-cli@v3
+        with:
+          version: v2.stable
+
       - name: Export full database
         if: inputs.mode == 'backup'
         shell: bash
@@ -408,32 +414,34 @@ jobs:
           mkdir -p "$restored"
           tar -xzf "$decrypted" -C "$restored" --no-same-owner
           python3 scripts/supabase-backup-verify.py "$restored"
-          docker pull supabase/postgres:17.6.1.141 >/dev/null
-          docker run -d --name waydean-restore-check \
-            -e POSTGRES_HOST_AUTH_METHOD=trust \
-            supabase/postgres:17.6.1.141 >/dev/null
-          cleanup() { docker rm -f waydean-restore-check >/dev/null 2>&1 || true; }
+          restore_workdir="$RUNNER_TEMP/waydean-supabase-restore-stack"
+          mkdir -p "$restore_workdir"
+          cleanup() { supabase stop --workdir "$restore_workdir" --no-backup >/dev/null 2>&1 || true; }
           trap cleanup EXIT
-          ready=false
-          for _ in $(seq 1 60); do
-            if docker exec waydean-restore-check pg_isready -U postgres -d postgres >/dev/null 2>&1; then
-              ready=true
-              break
-            fi
-            sleep 2
-          done
-          if [[ "$ready" != true ]]; then
-            echo "Isolated PostgreSQL restore container did not become ready." >&2
+          if ! supabase init --workdir "$restore_workdir" >/dev/null 2>&1; then
+            echo "Could not initialize the isolated Supabase restore workspace." >&2
             exit 1
           fi
-          docker cp "$restored/database.dump" waydean-restore-check:/tmp/database.dump >/dev/null
-          if ! docker exec waydean-restore-check pg_restore --list /tmp/database.dump \
+          mkdir -p "$restore_workdir/supabase/.temp"
+          printf '17.6.1.141\n' > "$restore_workdir/supabase/.temp/postgres-version"
+          if ! supabase db start --workdir "$restore_workdir" \
+            >"$RUNNER_TEMP/supabase-restore-start.log" 2>&1; then
+            echo "The isolated Supabase PostgreSQL instance did not start." >&2
+            exit 1
+          fi
+          docker pull postgres:17-alpine >/dev/null
+          if ! docker run --rm --network host \
+            --volume "$restored:/restore:ro" postgres:17-alpine \
+            pg_restore --list /restore/database.dump \
             >/dev/null 2>"$RUNNER_TEMP/pg_restore-list.log"; then
             echo "Database dump integrity check failed." >&2
             exit 1
           fi
-          if ! docker exec waydean-restore-check pg_restore -U postgres --dbname=postgres \
-            --clean --if-exists --no-owner --no-acl --exit-on-error /tmp/database.dump \
+          if ! docker run --rm --network host \
+            --env PGPASSWORD=postgres \
+            --volume "$restored:/restore:ro" postgres:17-alpine \
+            pg_restore --host=127.0.0.1 --port=54322 --username=postgres --dbname=postgres \
+            --clean --if-exists --no-owner --no-acl --exit-on-error /restore/database.dump \
             >/dev/null 2>"$RUNNER_TEMP/pg_restore.log"; then
             category="$(python3 - "$RUNNER_TEMP/pg_restore.log" <<'PY'
           import sys
@@ -458,10 +466,12 @@ jobs:
             echo "Database restore into the isolated PostgreSQL instance failed ($category); database details were suppressed." >&2
             exit 1
           fi
-          restored_objects="$(docker exec waydean-restore-check psql -U postgres -d postgres \
+          restored_objects="$(docker run --rm --network host --env PGPASSWORD=postgres postgres:17-alpine \
+            psql --host=127.0.0.1 --port=54322 --username=postgres --dbname=postgres \
             --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
             --command='SELECT COUNT(*) FROM storage.objects;')"
-          restored_public_tables="$(docker exec waydean-restore-check psql -U postgres -d postgres \
+          restored_public_tables="$(docker run --rm --network host --env PGPASSWORD=postgres postgres:17-alpine \
+            psql --host=127.0.0.1 --port=54322 --username=postgres --dbname=postgres \
             --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
             --command="SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';")"
           object_count="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["object_count"])' "$restored/storage-manifest.json")"
