@@ -338,7 +338,7 @@ jobs:
             name="$1"
             shift
             generated="$RUNNER_TEMP/supabase-$name-dump.sh"
-            if ! supabase db dump --remote="$database_url" --dry-run --yes "$@" \
+            if ! supabase db dump --db-url="$database_url" --dry-run --yes "$@" \
               >"$generated" 2>"$RUNNER_TEMP/$name-dump-plan.log"; then
               echo "Could not prepare the database $name export; connection details were suppressed." >&2
               return 1
