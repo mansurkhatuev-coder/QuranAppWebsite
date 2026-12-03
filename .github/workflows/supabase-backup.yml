@@ -2,13 +2,12 @@ name: Supabase encrypted off-site backup
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - cursor/supabase-free-backups-d84f
-    paths:
-      - .github/workflows/supabase-backup.yml
-      - scripts/supabase-backup-offsite.py
-      - scripts/supabase-backup-verify.py
+    inputs:
+      temporary_postgres_access:
+        description: Grant postgres to this runner for up to one hour, then restore previous access
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -49,6 +48,7 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          TEMPORARY_POSTGRES_ACCESS: ${{ inputs.temporary_postgres_access }}
         run: |
           set -euo pipefail
           mkdir -p "$BACKUP_DIR"
@@ -99,19 +99,63 @@ jobs:
               user_id = profile.get("gotrue_id")
               mappings = access_list.get("items") or []
               mapping = next((entry for entry in mappings if isinstance(entry, dict) and entry.get("user_id") == user_id), None)
-              if not mapping:
-                  print("__JIT_ROLE_MISSING__")
-                  sys.exit(0)
               now_ms = int(__import__("time").time() * 1000)
-              user_expiry = mapping.get("expires_at")
-              roles = mapping.get("user_roles") or []
+              user_expiry = mapping.get("expires_at") if mapping else None
+              roles = (mapping.get("user_roles") or []) if mapping else []
               postgres_role = next((role for role in roles if isinstance(role, dict) and role.get("role") == "postgres"), None)
-              if not postgres_role:
-                  print("__JIT_ROLE_MISSING__")
-                  sys.exit(0)
-              for expiry in (user_expiry, postgres_role.get("expires_at")):
-                  if expiry is not None and int(expiry) < now_ms:
+              role_valid = postgres_role is not None
+              for expiry in (user_expiry, postgres_role.get("expires_at") if postgres_role else None):
+                  if expiry is not None and int(expiry) <= now_ms:
+                      role_valid = False
+              if not role_valid:
+                  if os.environ.get("TEMPORARY_POSTGRES_ACCESS", "").lower() != "true":
                       print("__JIT_ROLE_MISSING__")
+                      sys.exit(0)
+                  try:
+                      import ipaddress, pathlib, time
+                      with urllib.request.urlopen("https://api.ipify.org", timeout=30) as response:
+                          runner_ip = response.read().decode("ascii").strip()
+                      if ipaddress.ip_address(runner_ip).version != 4:
+                          raise ValueError("runner did not have an IPv4 egress address")
+                      expires_at = int(time.time() * 1000) + 60 * 60 * 1000
+                      if user_expiry is not None:
+                          expires_at = min(expires_at, int(user_expiry))
+                      if expires_at <= int(time.time() * 1000) + 60 * 1000:
+                          print("__JIT_WINDOW_TOO_SHORT__")
+                          sys.exit(0)
+                      old_roles = roles
+                      temporary_roles = [role for role in old_roles if not (isinstance(role, dict) and role.get("role") == "postgres")]
+                      temporary_roles.append({
+                          "role": "postgres",
+                          "expires_at": expires_at,
+                          "allowed_networks": {
+                              "allowed_cidrs": [{"cidr": runner_ip + "/32"}],
+                              "allowed_cidrs_v6": [],
+                          },
+                      })
+                      rollback_path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "supabase-jit-rollback.json"
+                      rollback_path.write_text(json.dumps({
+                          "user_id": user_id,
+                          "existed": mapping is not None,
+                          "roles": old_roles,
+                      }), encoding="utf-8")
+                      rollback_path.chmod(0o600)
+                      update_payload = json.dumps({"user_id": user_id, "roles": temporary_roles}).encode("utf-8")
+                      update_request = urllib.request.Request(
+                          "https://api.supabase.com/v1/projects/" + ref + "/database/jit",
+                          data=update_payload,
+                          method="PUT",
+                          headers={**headers, "Content-Type": "application/json"},
+                      )
+                      with urllib.request.urlopen(update_request, timeout=60) as response:
+                          response.read()
+                      (pathlib.Path(os.environ["RUNNER_TEMP"]) / "supabase-jit-granted").write_text("ok", encoding="ascii")
+                      print("Temporary postgres access granted to this runner; it expires within one hour.", file=sys.stderr)
+                  except urllib.error.HTTPError as exc:
+                      print("__JIT_GRANT_DENIED__" if exc.code in (401, 403) else "__JIT_GRANT_FAILED__")
+                      sys.exit(0)
+                  except Exception:
+                      print("__JIT_GRANT_FAILED__")
                       sys.exit(0)
               pooler_url = "https://api.supabase.com/v1/projects/" + ref + "/config/database/pooler"
               try:
@@ -159,7 +203,19 @@ jobs:
             exit 1
           fi
           if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_ROLE_MISSING__" ]]; then
-            echo "The current Supabase token is not authorized for the postgres database role. Add that user's postgres role in the existing temporary-access settings; no project settings were changed." >&2
+            echo "The current Supabase token is not authorized for the postgres database role; no database data was exported." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_GRANT_DENIED__" ]]; then
+            echo "The Supabase token cannot grant temporary database access; no database data was exported." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_GRANT_FAILED__" ]]; then
+            echo "Could not grant temporary database access; no database data was exported." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_WINDOW_TOO_SHORT__" ]]; then
+            echo "The existing temporary-access window expires too soon; no database data was exported." >&2
             exit 1
           fi
           if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__POOLER_CONFIG_FAILED__" ]]; then
@@ -318,3 +374,37 @@ jobs:
           path: ${{ runner.temp }}/waydean-supabase-*.gpg
           if-no-files-found: error
           retention-days: 1
+
+      - name: Restore Supabase temporary access mapping
+        if: always()
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          rollback="$RUNNER_TEMP/supabase-jit-rollback.json"
+          granted="$RUNNER_TEMP/supabase-jit-granted"
+          if [[ ! -f "$rollback" || ! -f "$granted" ]]; then
+            exit 0
+          fi
+          python3 - "$rollback" <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+          try:
+              with open(sys.argv[1], encoding="utf-8") as source:
+                  previous = json.load(source)
+              ref = os.environ["SUPABASE_PROJECT_REF"]
+              token = os.environ["SUPABASE_ACCESS_TOKEN"]
+              headers = {"Authorization": "Bearer " + token, "Accept": "application/json", "Content-Type": "application/json"}
+              base = "https://api.supabase.com/v1/projects/" + ref + "/database/jit/" + previous["user_id"]
+              if previous["existed"]:
+                  body = json.dumps({"user_id": previous["user_id"], "roles": previous["roles"]}).encode("utf-8")
+                  request = urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + "/database/jit", data=body, method="PUT", headers=headers)
+              else:
+                  request = urllib.request.Request(base, method="DELETE", headers=headers)
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  response.read()
+          except Exception:
+              print("Could not restore the previous access mapping. The temporary grant expires automatically within one hour.", file=sys.stderr)
+              sys.exit(1)
+          print("Previous Supabase database access mapping restored; temporary postgres role removed.")
+          PY
