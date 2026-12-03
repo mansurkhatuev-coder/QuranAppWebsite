@@ -1,0 +1,553 @@
+name: Supabase encrypted off-site backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Create a backup, verify a previous archive, or revoke a leftover temporary role
+        required: true
+        default: backup
+        type: choice
+        options:
+          - backup
+          - verify
+          - cleanup
+      source_run_id:
+        description: GitHub Actions run ID containing the encrypted archive to verify
+        required: false
+        default: ''
+        type: string
+      expected_public_tables:
+        description: Expected public table count for verify mode
+        required: false
+        default: 0
+        type: number
+      expected_storage_objects:
+        description: Expected Storage object count for verify mode
+        required: false
+        default: 0
+        type: number
+      temporary_postgres_access:
+        description: Grant postgres to this runner for up to one hour, then restore previous access
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: supabase-encrypted-offsite-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      SUPABASE_PROJECT_REF: rivjkiksknnesahrvamf
+      BACKUP_DIR: backup-out
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revoke leftover temporary database access
+        if: inputs.mode == 'cleanup'
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python3 scripts/supabase-jit-cleanup.py
+
+      - name: Check backup configuration
+        if: inputs.mode == 'backup' || inputs.mode == 'verify'
+        shell: bash
+        env:
+          BACKUP_MODE: ${{ inputs.mode }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          EXPECTED_PUBLIC_TABLES: ${{ inputs.expected_public_tables }}
+          EXPECTED_STORAGE_OBJECTS: ${{ inputs.expected_storage_objects }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          for name in BACKUP_ENCRYPTION_KEY; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing required GitHub Actions secret: $name" >&2
+              exit 1
+            fi
+          done
+          if [[ "$BACKUP_MODE" == "backup" && -z "${SUPABASE_ACCESS_TOKEN:-}" ]]; then
+            echo "Missing required GitHub Actions secret: SUPABASE_ACCESS_TOKEN" >&2
+            exit 1
+          fi
+          if [[ "$BACKUP_MODE" == "verify" ]]; then
+            if [[ ! "$SOURCE_RUN_ID" =~ ^[0-9]+$ || "$EXPECTED_PUBLIC_TABLES" -lt 1 || "$EXPECTED_STORAGE_OBJECTS" -lt 0 ]]; then
+              echo "Verify mode needs a run ID and valid expected inventory counts." >&2
+              exit 1
+            fi
+          fi
+          command -v docker >/dev/null
+          command -v gpg >/dev/null
+          python3 --version
+
+      - name: Download encrypted archive for restore verification
+        if: inputs.mode == 'verify'
+        uses: actions/download-artifact@v4
+        with:
+          name: waydean-supabase-offsite-${{ inputs.source_run_id }}
+          path: ${{ runner.temp }}/waydean-verify-artifact
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run_id }}
+
+      - name: Set up Supabase CLI for isolated restore
+        if: inputs.mode == 'backup' || inputs.mode == 'verify'
+        uses: supabase/setup-cli@v3
+        with:
+          version: ^3
+
+      - name: Export full database
+        if: inputs.mode == 'backup'
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          TEMPORARY_POSTGRES_ACCESS: ${{ inputs.temporary_postgres_access }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$BACKUP_DIR"
+          mapfile -t pg_encoded < <(python3 - <<'PY'
+          import base64, json, os, sys, urllib.parse, urllib.request
+          raw = os.environ.get("SUPABASE_DB_URL", "").strip()
+          try:
+              p = urllib.parse.urlsplit(raw)
+              valid = p.scheme in ("postgres", "postgresql") and bool(p.hostname) and p.username is not None
+              port = p.port or 5432
+          except Exception:
+              valid = False
+          if valid:
+              source = "database_url"
+              values = [p.hostname, str(port), urllib.parse.unquote(p.username),
+                        urllib.parse.unquote(p.password or ""), urllib.parse.unquote(p.path.lstrip("/")) or "postgres"]
+              pgoptions = ""
+          else:
+              token = os.environ.get("SUPABASE_ACCESS_TOKEN", "")
+              ref = os.environ.get("SUPABASE_PROJECT_REF", "")
+              if not token or not ref:
+                  print("__MISSING_TOKEN__")
+                  sys.exit(0)
+              headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
+              try:
+                  with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + "/ssl-enforcement", headers=headers), timeout=60) as response:
+                      ssl_config = json.load(response)
+                  if (ssl_config.get("currentConfig") or {}).get("database") is not True:
+                      print("__SSL_ENFORCEMENT_DISABLED__")
+                      sys.exit(0)
+              except urllib.error.HTTPError as exc:
+                  print("__SSL_CONFIG_UNAVAILABLE__" if exc.code in (401, 403) else "__SSL_CONFIG_FAILED__")
+                  sys.exit(0)
+              except Exception:
+                  print("__SSL_CONFIG_FAILED__")
+                  sys.exit(0)
+              state = None
+              for jit_path in ("/database/jit-access", "/jit-access"):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + jit_path, headers=headers), timeout=60) as response:
+                          state = json.load(response).get("state")
+                      if state is not None:
+                          break
+                  except Exception:
+                      continue
+              if state is None:
+                  print("__JIT_CHECK_FAILED__")
+                  sys.exit(0)
+              if state != "enabled":
+                  print("__JIT_DISABLED__")
+                  sys.exit(0)
+              try:
+                  with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/profile", headers=headers), timeout=60) as response:
+                      profile = json.load(response)
+                  with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + "/database/jit/list", headers=headers), timeout=60) as response:
+                      access_list = json.load(response)
+              except Exception:
+                  print("__JIT_MAPPING_CHECK_FAILED__")
+                  sys.exit(0)
+              user_id = profile.get("gotrue_id")
+              mappings = access_list.get("items") or []
+              mapping = next((entry for entry in mappings if isinstance(entry, dict) and entry.get("user_id") == user_id), None)
+              now_ms = int(__import__("time").time() * 1000)
+              user_expiry = mapping.get("expires_at") if mapping else None
+              roles = (mapping.get("user_roles") or []) if mapping else []
+              postgres_role = next((role for role in roles if isinstance(role, dict) and role.get("role") == "postgres"), None)
+              role_valid = postgres_role is not None
+              for expiry in (user_expiry, postgres_role.get("expires_at") if postgres_role else None):
+                  if expiry is not None and int(expiry) <= now_ms:
+                      role_valid = False
+              if not role_valid:
+                  if os.environ.get("TEMPORARY_POSTGRES_ACCESS", "").lower() != "true":
+                      print("__JIT_ROLE_MISSING__")
+                      sys.exit(0)
+                  try:
+                      import ipaddress, pathlib, time
+                      with urllib.request.urlopen("https://api.ipify.org", timeout=30) as response:
+                          runner_ip = response.read().decode("ascii").strip()
+                      if ipaddress.ip_address(runner_ip).version != 4:
+                          raise ValueError("runner did not have an IPv4 egress address")
+                      expires_at = int(time.time() * 1000) + 60 * 60 * 1000
+                      if user_expiry is not None:
+                          expires_at = min(expires_at, int(user_expiry))
+                      if expires_at <= int(time.time() * 1000) + 60 * 1000:
+                          print("__JIT_WINDOW_TOO_SHORT__")
+                          sys.exit(0)
+                      old_roles = roles
+                      temporary_roles = [role for role in old_roles if not (isinstance(role, dict) and role.get("role") == "postgres")]
+                      temporary_roles.append({
+                          "role": "postgres",
+                          "expires_at": expires_at,
+                          "branches_only": False,
+                          "allowed_networks": {
+                              "allowed_cidrs": [{"cidr": runner_ip + "/32"}],
+                              "allowed_cidrs_v6": [],
+                          },
+                      })
+                      rollback_path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "supabase-jit-rollback.json"
+                      rollback_path.write_text(json.dumps({
+                          "user_id": user_id,
+                          "existed": mapping is not None,
+                          "roles": old_roles,
+                      }), encoding="utf-8")
+                      rollback_path.chmod(0o600)
+                      update_payload = json.dumps({"user_id": user_id, "roles": temporary_roles}).encode("utf-8")
+                      update_request = urllib.request.Request(
+                          "https://api.supabase.com/v1/projects/" + ref + "/database/jit",
+                          data=update_payload,
+                          method="PUT",
+                          headers={**headers, "Content-Type": "application/json"},
+                      )
+                      with urllib.request.urlopen(update_request, timeout=60) as response:
+                          response.read()
+                      (pathlib.Path(os.environ["RUNNER_TEMP"]) / "supabase-jit-granted").write_text("ok", encoding="ascii")
+                      with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + "/database/jit/list", headers=headers), timeout=60) as response:
+                          updated_list = json.load(response)
+                      updated_mapping = next((entry for entry in (updated_list.get("items") or []) if isinstance(entry, dict) and entry.get("user_id") == user_id), None)
+                      updated_role = next((role for role in (updated_mapping or {}).get("user_roles", []) if isinstance(role, dict) and role.get("role") == "postgres"), None)
+                      if not updated_role or updated_role.get("branches_only") is True or int(updated_role.get("expires_at", 0)) != expires_at:
+                          print("__JIT_GRANT_FAILED__")
+                          sys.exit(0)
+                      print("Temporary postgres access granted to this runner; it expires within one hour.", file=sys.stderr)
+                  except urllib.error.HTTPError as exc:
+                      print("__JIT_GRANT_DENIED__" if exc.code in (401, 403) else "__JIT_GRANT_FAILED__")
+                      sys.exit(0)
+                  except Exception:
+                      print("__JIT_GRANT_FAILED__")
+                      sys.exit(0)
+              pooler_url = "https://api.supabase.com/v1/projects/" + ref + "/config/database/pooler"
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(pooler_url, headers=headers), timeout=60) as response:
+                      poolers = json.load(response)
+              except Exception:
+                  print("__POOLER_CONFIG_FAILED__")
+                  sys.exit(0)
+              if isinstance(poolers, dict):
+                  poolers = poolers.get("data") or [poolers]
+              primary = next((row for row in poolers if isinstance(row, dict) and row.get("database_type") == "PRIMARY"), None)
+              if not primary:
+                  print("__POOLER_CONFIG_FAILED__")
+                  sys.exit(0)
+              conn = primary.get("connection_string") or primary.get("connectionString") or ""
+              try:
+                  parsed = urllib.parse.urlsplit(conn)
+              except Exception:
+                  parsed = urllib.parse.urlsplit("")
+              host = parsed.hostname or primary.get("db_host")
+              pooler_user = parsed.username or primary.get("db_user") or "postgres"
+              if pooler_user != "postgres." + ref:
+                  pooler_user = "postgres." + ref
+              if not host or not host.endswith(".pooler.supabase.com"):
+                  print("__POOLER_CONFIG_FAILED__")
+                  sys.exit(0)
+              source = "session_pooler_token"
+              values = [host, "5432", pooler_user, token, "postgres"]
+              pgoptions = "-c jit=true"
+          values.extend([source, pgoptions])
+          for value in values:
+              print(base64.b64encode(value.encode("utf-8")).decode("ascii"))
+          PY
+          )
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_DISABLED__" ]]; then
+            echo "Database URL is invalid and database-token access is not already enabled; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_CHECK_FAILED__" ]]; then
+            echo "Could not read the existing database-token access state; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__SSL_ENFORCEMENT_DISABLED__" ]]; then
+            echo "Supabase temporary database access requires SSL enforcement; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && ( "${pg_encoded[0]}" == "__SSL_CONFIG_UNAVAILABLE__" || "${pg_encoded[0]}" == "__SSL_CONFIG_FAILED__" ) ]]; then
+            echo "Could not verify the current SSL enforcement setting; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_MAPPING_CHECK_FAILED__" ]]; then
+            echo "Could not verify the current user's existing database-role access; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_ROLE_MISSING__" ]]; then
+            echo "The current Supabase token is not authorized for the postgres database role; no database data was exported." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_GRANT_DENIED__" ]]; then
+            echo "The Supabase token cannot grant temporary database access; no database data was exported." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_GRANT_FAILED__" ]]; then
+            echo "Could not grant temporary database access; no database data was exported." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__JIT_WINDOW_TOO_SHORT__" ]]; then
+            echo "The existing temporary-access window expires too soon; no database data was exported." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__POOLER_CONFIG_FAILED__" ]]; then
+            echo "Could not read the existing Session Pooler address; no project settings were changed." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -eq 1 && "${pg_encoded[0]}" == "__MISSING_TOKEN__" ]]; then
+            echo "No usable database connection is configured." >&2
+            exit 1
+          fi
+          if [[ ${#pg_encoded[@]} -ne 7 ]]; then
+            echo "Could not safely parse the database connection configuration." >&2
+            exit 1
+          fi
+          export PGHOST="$(printf '%s' "${pg_encoded[0]}" | base64 --decode)"
+          export PGPORT="$(printf '%s' "${pg_encoded[1]}" | base64 --decode)"
+          export PGUSER="$(printf '%s' "${pg_encoded[2]}" | base64 --decode)"
+          export PGPASSWORD="$(printf '%s' "${pg_encoded[3]}" | base64 --decode)"
+          export PGDATABASE="$(printf '%s' "${pg_encoded[4]}" | base64 --decode)"
+          database_auth_source="$(printf '%s' "${pg_encoded[5]}" | base64 --decode)"
+          export PGOPTIONS="$(printf '%s' "${pg_encoded[6]}" | base64 --decode)"
+          echo "Database connection mode: $database_auth_source."
+          export PGSSLMODE=require
+          unset pg_encoded
+          database_url="postgresql://${PGUSER}@${PGHOST}:${PGPORT}/${PGDATABASE}?sslmode=require"
+          docker pull postgres:17-alpine >/dev/null
+          pg_env=(--env PGHOST --env PGPORT --env PGUSER --env PGPASSWORD --env PGDATABASE --env PGSSLMODE --env PGOPTIONS)
+          dump_sql() {
+            name="$1"
+            shift
+            generated="$RUNNER_TEMP/supabase-$name-dump.sh"
+            if ! supabase db dump --remote="$database_url" --dry-run --yes "$@" \
+              >"$generated" 2>"$RUNNER_TEMP/$name-dump-plan.log"; then
+              echo "Could not prepare the database $name export; connection details were suppressed." >&2
+              return 1
+            fi
+            if ! python3 - "$generated" <<'PY'
+          import pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+          lines = [line for line in lines if not line.startswith("export PGPASSWORD=")]
+          script = "".join(lines)
+          if not script.startswith("#!/usr/bin/env bash\n") or "export PGPASSWORD=" in script:
+              raise SystemExit(1)
+          path.write_text(script, encoding="utf-8")
+          PY
+            then
+              echo "The database $name export plan was incomplete." >&2
+              return 1
+            fi
+            if ! docker run --rm --network host "${pg_env[@]}" \
+              --volume "$PWD/$BACKUP_DIR:/backup" \
+              --volume "$generated:/dump.sh:ro" postgres:17-alpine \
+              bash /dump.sh >"$PWD/$BACKUP_DIR/$name.sql" 2>"$RUNNER_TEMP/$name-dump.log"; then
+              echo "Database $name export failed; server response and connection details were suppressed." >&2
+              return 1
+            fi
+          }
+          dump_sql roles --role-only
+          dump_sql schema
+          dump_sql data --data-only --use-copy -x "storage.buckets_vectors" -x "storage.vector_indexes"
+          source_objects="$(docker run --rm --network host "${pg_env[@]}" postgres:17-alpine \
+            psql --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
+            --command='SELECT COUNT(*) FROM storage.objects;')"
+          source_public_tables="$(docker run --rm --network host "${pg_env[@]}" postgres:17-alpine \
+            psql --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
+            --command="SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';")"
+          if [[ ! "$source_objects" =~ ^[0-9]+$ || ! "$source_public_tables" =~ ^[0-9]+$ ]]; then
+            echo "Database inventory query returned an invalid result." >&2
+            exit 1
+          fi
+          echo "SOURCE_STORAGE_OBJECTS=$source_objects" >> "$GITHUB_ENV"
+          echo "SOURCE_PUBLIC_TABLES=$source_public_tables" >> "$GITHUB_ENV"
+          echo "Database role, schema, and data dumps created; source table inventory captured."
+
+      - name: Export every Storage object
+        if: inputs.mode == 'backup'
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/supabase-backup-offsite.py
+
+      - name: Encrypt and verify recovery archive
+        if: inputs.mode == 'backup' || inputs.mode == 'verify'
+        shell: bash
+        env:
+          BACKUP_MODE: ${{ inputs.mode }}
+          EXPECTED_PUBLIC_TABLES: ${{ inputs.expected_public_tables }}
+          EXPECTED_STORAGE_OBJECTS: ${{ inputs.expected_storage_objects }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          restored="$RUNNER_TEMP/waydean-supabase-restore-check"
+          decrypted="$RUNNER_TEMP/waydean-supabase-restore-check.tar.gz"
+          if [[ "$BACKUP_MODE" == "verify" ]]; then
+            encrypted="$(find "$RUNNER_TEMP/waydean-verify-artifact" -maxdepth 1 -type f -name '*.gpg' -print -quit)"
+            if [[ -z "$encrypted" ]]; then
+              echo "The selected run does not contain an encrypted recovery archive." >&2
+              exit 1
+            fi
+          else
+            stamp="$(date -u +%Y-%m-%dT%H-%MZ)"
+            plain="$RUNNER_TEMP/waydean-supabase-${stamp}.tar.gz"
+            encrypted="$RUNNER_TEMP/waydean-supabase-${stamp}.gpg"
+            tar -czf "$plain" -C "$BACKUP_DIR" .
+            printf '%s' "$BACKUP_ENCRYPTION_KEY" | gpg --batch --yes --pinentry-mode loopback \
+              --passphrase-fd 0 --symmetric --cipher-algo AES256 --output "$encrypted" "$plain"
+            rm -f "$plain"
+          fi
+          if ! printf '%s' "$BACKUP_ENCRYPTION_KEY" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --decrypt "$encrypted" > "$decrypted" 2>"$RUNNER_TEMP/gpg-restore.log"; then
+            echo "Encrypted archive decryption check failed." >&2
+            exit 1
+          fi
+          mkdir -p "$restored"
+          tar -xzf "$decrypted" -C "$restored" --no-same-owner
+          python3 scripts/supabase-backup-verify.py "$restored"
+          restore_workdir="$RUNNER_TEMP/waydean-supabase-restore-stack"
+          mkdir -p "$restore_workdir"
+          cleanup() { supabase stop --workdir "$restore_workdir" --no-backup >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          if ! supabase init --workdir "$restore_workdir" >/dev/null 2>&1; then
+            echo "Could not initialize the isolated Supabase restore workspace." >&2
+            exit 1
+          fi
+          mkdir -p "$restore_workdir/supabase/.temp"
+          printf '17.6.1.141\n' > "$restore_workdir/supabase/.temp/postgres-version"
+          if ! supabase db start --workdir "$restore_workdir" \
+            >"$RUNNER_TEMP/supabase-restore-start.log" 2>&1; then
+            echo "The isolated Supabase PostgreSQL instance did not start." >&2
+            exit 1
+          fi
+          docker pull postgres:17-alpine >/dev/null
+          if ! docker run --rm --network host \
+            --env PGPASSWORD=postgres \
+            --volume "$restored:/restore:ro" postgres:17-alpine \
+            psql --host=127.0.0.1 --port=54322 --username=supabase_admin --dbname=postgres \
+            --no-psqlrc --single-transaction --set=ON_ERROR_STOP=1 \
+            --file=/restore/roles.sql --file=/restore/schema.sql \
+            --command='SET session_replication_role = replica' --file=/restore/data.sql \
+            >/dev/null 2>"$RUNNER_TEMP/psql-restore.log"; then
+            category="$(python3 - "$RUNNER_TEMP/psql-restore.log" <<'PY'
+          import sys
+          text = open(sys.argv[1], encoding="utf-8", errors="replace").read().lower()
+          if "extension" in text and any(term in text for term in ("not available", "does not exist", "control file")): print("extension")
+          elif "role" in text and ("does not exist" in text or "must be superuser" in text): print("role")
+          elif "permission denied" in text or "must be owner" in text or "must be able to set role" in text: print("permission")
+          elif "already" in text or "duplicate" in text: print("conflict")
+          elif "violates foreign key" in text or "violates check constraint" in text: print("constraint")
+          elif "no space left" in text or "could not extend file" in text: print("disk_capacity")
+          elif "unrecognized configuration parameter" in text or "cannot change parameter" in text: print("server_parameter")
+          elif "cannot drop" in text or "dependent objects" in text: print("dependency")
+          elif "no such file" in text or "could not access file" in text: print("missing_extension_file")
+          elif "does not exist" in text or "not found" in text or "could not find" in text: print("missing_object")
+          elif "unsupported" in text or "not supported" in text or "does not support" in text: print("unsupported")
+          elif "invalid" in text or "malformed" in text: print("invalid_data")
+          elif "syntax error" in text: print("syntax")
+          elif "version" in text and ("mismatch" in text or "unsupported" in text): print("version_mismatch")
+          else: print("unknown")
+          PY
+            )"
+            echo "Database restore into the isolated Supabase PostgreSQL instance failed ($category); database details were suppressed." >&2
+            exit 1
+          fi
+          restored_objects="$(docker run --rm --network host --env PGPASSWORD=postgres postgres:17-alpine \
+            psql --host=127.0.0.1 --port=54322 --username=supabase_admin --dbname=postgres \
+            --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
+            --command='SELECT COUNT(*) FROM storage.objects;')"
+          restored_public_tables="$(docker run --rm --network host --env PGPASSWORD=postgres postgres:17-alpine \
+            psql --host=127.0.0.1 --port=54322 --username=supabase_admin --dbname=postgres \
+            --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
+            --command="SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';")"
+          object_count="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["object_count"])' "$restored/storage-manifest.json")"
+          object_bytes="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["total_bytes"])' "$restored/storage-manifest.json")"
+          if [[ "$BACKUP_MODE" == "backup" ]]; then
+            expected_storage_objects="$SOURCE_STORAGE_OBJECTS"
+            expected_public_tables="$SOURCE_PUBLIC_TABLES"
+          else
+            expected_storage_objects="$EXPECTED_STORAGE_OBJECTS"
+            expected_public_tables="$EXPECTED_PUBLIC_TABLES"
+          fi
+          if [[ "$restored_objects" != "$object_count" || "$restored_objects" != "$expected_storage_objects" || "$restored_public_tables" != "$expected_public_tables" ]]; then
+            echo "Restored database inventory does not match the source inventory." >&2
+            exit 1
+          fi
+          echo "Encrypted archive decrypted; Storage checksums passed; database restored and queried."
+          echo "Recovery check: $object_count Storage objects ($object_bytes bytes), $restored_public_tables public tables."
+          echo "Archive size: $(stat -c%s "$encrypted") bytes."
+          echo "ENCRYPTED_ARCHIVE=$encrypted" >> "$GITHUB_ENV"
+          {
+            echo "### Encrypted Supabase backup"
+            echo
+            echo "- Encrypted archive decrypted successfully."
+            echo "- Storage objects verified by SHA-256: $object_count ($object_bytes bytes)."
+            echo "- Database roles, schema, and data restored into isolated Supabase PostgreSQL 17.6.1.141."
+            echo "- Restored object rows: $restored_objects; public tables: $restored_public_tables."
+            echo "- Source mode: $BACKUP_MODE."
+            echo "- The encrypted archive was restored and queried in an isolated Supabase PostgreSQL 17.6.1.141 instance."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload encrypted handoff artifact
+        if: always() && inputs.mode == 'backup'
+        uses: actions/upload-artifact@v4
+        with:
+          name: waydean-supabase-offsite-${{ github.run_id }}
+          path: ${{ runner.temp }}/waydean-supabase-*.gpg
+          if-no-files-found: ignore
+          retention-days: 1
+
+      - name: Restore Supabase temporary access mapping
+        if: always() && inputs.mode == 'backup'
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          rollback="$RUNNER_TEMP/supabase-jit-rollback.json"
+          granted="$RUNNER_TEMP/supabase-jit-granted"
+          if [[ ! -f "$rollback" || ! -f "$granted" ]]; then
+            exit 0
+          fi
+          python3 - "$rollback" <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+          try:
+              with open(sys.argv[1], encoding="utf-8") as source:
+                  previous = json.load(source)
+              ref = os.environ["SUPABASE_PROJECT_REF"]
+              token = os.environ["SUPABASE_ACCESS_TOKEN"]
+              headers = {"Authorization": "Bearer " + token, "Accept": "application/json", "Content-Type": "application/json"}
+              base = "https://api.supabase.com/v1/projects/" + ref + "/database/jit/" + previous["user_id"]
+              if previous["existed"]:
+                  body = json.dumps({"user_id": previous["user_id"], "roles": previous["roles"]}).encode("utf-8")
+                  request = urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + "/database/jit", data=body, method="PUT", headers=headers)
+              else:
+                  request = urllib.request.Request(base, method="DELETE", headers=headers)
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  response.read()
+          except Exception:
+              print("Could not restore the previous access mapping. The temporary grant expires automatically within one hour.", file=sys.stderr)
+              sys.exit(1)
+          print("Previous Supabase database access mapping restored; temporary postgres role removed.")
+          PY
