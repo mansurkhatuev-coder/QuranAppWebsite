@@ -16,9 +16,9 @@ def main():
         fail("Usage: verify-backup.py <extracted-backup-directory>")
     root = Path(sys.argv[1]).resolve()
     manifest_path = root / "storage-manifest.json"
-    dump_path = root / "database.dump"
-    if not manifest_path.is_file() or not dump_path.is_file() or dump_path.stat().st_size == 0:
-        fail("Recovery archive is missing its manifest or database dump.")
+    database_files = [root / name for name in ("roles.sql", "schema.sql", "data.sql")]
+    if not manifest_path.is_file() or any(not path.is_file() or path.stat().st_size == 0 for path in database_files):
+        fail("Recovery archive is missing its manifest or a database SQL dump.")
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except Exception:
@@ -68,7 +68,7 @@ def main():
             actual_paths.add(path.relative_to(storage_root).as_posix())
     if actual_paths != expected_paths:
         fail("Recovered Storage file set does not match the manifest.")
-    print(f"Recovery files verified: {len(objects)} Storage objects; {total_bytes} bytes; database dump present.")
+    print(f"Recovery files verified: {len(objects)} Storage objects; {total_bytes} bytes; database SQL dumps present.")
 
 
 if __name__ == "__main__":
