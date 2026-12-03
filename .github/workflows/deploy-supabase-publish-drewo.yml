@@ -127,6 +127,7 @@ jobs:
             --project-ref rivjkiksknnesahrvamf 2>/dev/null || true
           supabase secrets set \
             --project-ref rivjkiksknnesahrvamf \
+            --yes \
             "${SECRET_ARGS[@]}"
 
       - name: Deploy publish-drewo Edge Function
