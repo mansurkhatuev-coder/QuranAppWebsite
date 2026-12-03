@@ -1,5 +1,5 @@
 /* Local-only PWA worker. Its scope is the preview HTML, not legacy /drewo/. */
-const CACHE_NAME = 'waydean-preview-shell-v92';
+const CACHE_NAME = 'waydean-preview-shell-v95';
 const PAGE_URL = new URL('./waydean-preview.html', self.location.href);
 const PAGE_PATH = PAGE_URL.pathname;
 const PRECACHE = [
@@ -8,7 +8,7 @@ const PRECACHE = [
   '/assets/auth-lock.js?v=1',
   '/assets/drewo-motion.css?v=20261127-4',
   '/assets/drewo-icons.svg?v=20261201-shell-1',
-  '/assets/drewo-shell.css?v=20261201-palette-1',
+  '/assets/drewo-shell.css?v=20261202-topographic-4',
   './waydean-preview.html',
   './waydean-preview.webmanifest',
   './bg-day-2.jpg',
