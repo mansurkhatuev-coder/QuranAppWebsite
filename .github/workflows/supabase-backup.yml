@@ -145,6 +145,7 @@ jobs:
                       temporary_roles.append({
                           "role": "postgres",
                           "expires_at": expires_at,
+                          "branches_only": False,
                           "allowed_networks": {
                               "allowed_cidrs": [{"cidr": runner_ip + "/32"}],
                               "allowed_cidrs_v6": [],
@@ -167,6 +168,13 @@ jobs:
                       with urllib.request.urlopen(update_request, timeout=60) as response:
                           response.read()
                       (pathlib.Path(os.environ["RUNNER_TEMP"]) / "supabase-jit-granted").write_text("ok", encoding="ascii")
+                      with urllib.request.urlopen(urllib.request.Request("https://api.supabase.com/v1/projects/" + ref + "/database/jit/list", headers=headers), timeout=60) as response:
+                          updated_list = json.load(response)
+                      updated_mapping = next((entry for entry in (updated_list.get("items") or []) if isinstance(entry, dict) and entry.get("user_id") == user_id), None)
+                      updated_role = next((role for role in (updated_mapping or {}).get("user_roles", []) if isinstance(role, dict) and role.get("role") == "postgres"), None)
+                      if not updated_role or updated_role.get("branches_only") is True or int(updated_role.get("expires_at", 0)) != expires_at:
+                          print("__JIT_GRANT_FAILED__")
+                          sys.exit(0)
                       print("Temporary postgres access granted to this runner; it expires within one hour.", file=sys.stderr)
                   except urllib.error.HTTPError as exc:
                       print("__JIT_GRANT_DENIED__" if exc.code in (401, 403) else "__JIT_GRANT_FAILED__")
@@ -193,8 +201,8 @@ jobs:
               except Exception:
                   parsed = urllib.parse.urlsplit("")
               host = primary.get("db_host") or parsed.hostname
-              pooler_user = primary.get("db_user") or parsed.username or "postgres"
-              if pooler_user == "postgres":
+              pooler_user = parsed.username or primary.get("db_user") or "postgres"
+              if pooler_user != "postgres." + ref:
                   pooler_user = "postgres." + ref
               if not host:
                   print("__POOLER_CONFIG_FAILED__")
