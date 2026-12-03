@@ -440,7 +440,7 @@ jobs:
           if ! docker run --rm --network host \
             --env PGPASSWORD=postgres \
             --volume "$restored:/restore:ro" postgres:17-alpine \
-            pg_restore --host=127.0.0.1 --port=54322 --username=postgres --dbname=postgres \
+            pg_restore --host=127.0.0.1 --port=54322 --username=supabase_admin --dbname=postgres \
             --clean --if-exists --no-owner --no-acl --exit-on-error /restore/database.dump \
             >/dev/null 2>"$RUNNER_TEMP/pg_restore.log"; then
             category="$(python3 - "$RUNNER_TEMP/pg_restore.log" <<'PY'
@@ -467,11 +467,11 @@ jobs:
             exit 1
           fi
           restored_objects="$(docker run --rm --network host --env PGPASSWORD=postgres postgres:17-alpine \
-            psql --host=127.0.0.1 --port=54322 --username=postgres --dbname=postgres \
+            psql --host=127.0.0.1 --port=54322 --username=supabase_admin --dbname=postgres \
             --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
             --command='SELECT COUNT(*) FROM storage.objects;')"
           restored_public_tables="$(docker run --rm --network host --env PGPASSWORD=postgres postgres:17-alpine \
-            psql --host=127.0.0.1 --port=54322 --username=postgres --dbname=postgres \
+            psql --host=127.0.0.1 --port=54322 --username=supabase_admin --dbname=postgres \
             --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
             --command="SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';")"
           object_count="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["object_count"])' "$restored/storage-manifest.json")"
