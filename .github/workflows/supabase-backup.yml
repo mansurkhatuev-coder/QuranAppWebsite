@@ -432,8 +432,7 @@ jobs:
             echo "Database dump integrity check failed." >&2
             exit 1
           fi
-          docker exec waydean-restore-check createdb -T template0 -U postgres recovery_check
-          if ! docker exec waydean-restore-check pg_restore -U postgres --dbname=recovery_check \
+          if ! docker exec waydean-restore-check pg_restore -U postgres --dbname=postgres \
             --no-owner --no-acl --exit-on-error /tmp/database.dump \
             >/dev/null 2>"$RUNNER_TEMP/pg_restore.log"; then
             category="$(python3 - "$RUNNER_TEMP/pg_restore.log" <<'PY'
@@ -459,10 +458,10 @@ jobs:
             echo "Database restore into the isolated PostgreSQL instance failed ($category); database details were suppressed." >&2
             exit 1
           fi
-          restored_objects="$(docker exec waydean-restore-check psql -U postgres -d recovery_check \
+          restored_objects="$(docker exec waydean-restore-check psql -U postgres -d postgres \
             --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
             --command='SELECT COUNT(*) FROM storage.objects;')"
-          restored_public_tables="$(docker exec waydean-restore-check psql -U postgres -d recovery_check \
+          restored_public_tables="$(docker exec waydean-restore-check psql -U postgres -d postgres \
             --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align \
             --command="SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';")"
           object_count="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["object_count"])' "$restored/storage-manifest.json")"
