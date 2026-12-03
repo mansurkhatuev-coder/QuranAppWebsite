@@ -40,7 +40,8 @@ async function prepareDestination(repo, destination) {
 
 export async function prepareDrewoPrivateRepo({ source, ref = 'HEAD', destination }) {
   const repo = await realpath(source);
-  if ((await git(repo, 'rev-parse', '--show-toplevel')).toString().trim() !== repo) {
+  const gitRoot = await realpath((await git(repo, 'rev-parse', '--show-toplevel')).toString().trim());
+  if (gitRoot !== repo) {
     throw new Error('Source must be the root of a Git checkout');
   }
   const commit = (await git(repo, 'rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`)).toString().trim();

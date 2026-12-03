@@ -77,7 +77,8 @@ function fakeAtlasDom() {
     };
   }
   for (const selector of [
-    '#family-access', '#create-access', '#atlas-login', '#create-tree', '#theme-toggle',
+    '#family-access', '#access-choice', '#create-access', '#atlas-login', '#create-tree', '#theme-toggle',
+    '#family-account-login',
     '#atlas-sign-out', '#atlas-switch-account', '#atlas-account', '#atlas-manager-account',
     '#atlas-manager-sign-out', '#atlas-manager-switch-account', '#atlas-manager-account-error',
     '#login-input', '#password-input',
@@ -158,7 +159,7 @@ test('Atlas manager account menu signs out through the shared auth module', asyn
   await import(`../../atlas/access.js?manager-integration=after-logout-${Date.now()}`);
   dom.nodes.get('#atlas-login').listeners.click();
   assert.equal(location.assigned, '');
-  assert.equal(dom.nodes.get('#family-access').open, true);
+  assert.equal(dom.nodes.get('#access-choice').open, true);
   assert.equal(dom.topActions.children.length, 0);
 });
 

@@ -148,9 +148,19 @@ test('rejects source and output symlinks without modifying their targets', async
   const target = await mkdtemp(join(tmpdir(),'drewo-target-'));
   t.after(()=>rm(target,{recursive:true,force:true}));
   await writeFile(join(target,'sentinel'),'UNCHANGED');
-  await symlink(target,join(root,'link'));
+  async function createLink(path) {
+    try { await symlink(target,path); return true; }
+    catch (error) {
+      if (process.platform === 'win32' && ['EPERM','EACCES'].includes(error.code)) {
+        t.skip('This Windows environment does not permit symbolic links');
+        return false;
+      }
+      throw error;
+    }
+  }
+  if (!await createLink(join(root,'link'))) return;
   await assert.rejects(preparePagesArtifact(root),/Refusing symlink/); await missing(out);
-  await rm(join(root,'link')); await symlink(target,join(root,'dist/pages'));
+  await rm(join(root,'link')); if (!await createLink(join(root,'dist/pages'))) return;
   await assert.rejects(preparePagesArtifact(root),/regular directory/);
   assert.equal(await readFile(join(target,'sentinel'),'utf8'),'UNCHANGED');
 });

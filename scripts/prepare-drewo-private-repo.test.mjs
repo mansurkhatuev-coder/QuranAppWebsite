@@ -54,8 +54,10 @@ test('copies the pinned snapshot, backups, photos and template byte for byte', a
   assert.equal(await readFile(join(destination, 'drewo-example/family-tree.json'), 'utf8'), '{"id":"synthetic"}');
   assert.equal(await readFile(join(source, 'drewo-example/family-tree.json'), 'utf8'), '{"id":"local edit"}');
   assert.deepEqual(await readFile(join(destination, 'drewo-example/photos/пример.jpg')), Buffer.from([255, 216, 255, 0, 255, 217]));
-  assert.equal((await stat(destination)).mode & 0o777, 0o700);
-  assert.equal((await stat(join(destination, '_private/credentials.vault.json'))).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') {
+    assert.equal((await stat(destination)).mode & 0o777, 0o700);
+    assert.equal((await stat(join(destination, '_private/credentials.vault.json'))).mode & 0o777, 0o600);
+  }
   for (const path of ['atlas/index.html', '_private/other-project.json', '.git']) {
     await assert.rejects(access(join(destination, path)), { code: 'ENOENT' });
   }
@@ -80,7 +82,14 @@ test('missing tree snapshots and symlinks abort before creating a copy', async t
   git('rm', 'drewo-example/family-tree.json');
   git('commit', '-m', 'Remove synthetic snapshot');
   await assert.rejects(prepareDrewoPrivateRepo({ source, destination }), /explicit snapshot/);
-  await symlink('../drewo-unregistered/family-tree.json', join(source, 'drewo-example/family-tree.json'));
+  try { await symlink('../drewo-unregistered/family-tree.json', join(source, 'drewo-example/family-tree.json')); }
+  catch (error) {
+    if (process.platform === 'win32' && ['EPERM','EACCES'].includes(error.code)) {
+      t.skip('This Windows environment does not permit symbolic links');
+      return;
+    }
+    throw error;
+  }
   git('add', '.');
   git('commit', '-m', 'Add synthetic symlink');
   await assert.rejects(prepareDrewoPrivateRepo({ source, destination }), /non-regular Git object/);
