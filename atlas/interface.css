@@ -606,3 +606,49 @@ html[data-color-scheme=light] .opening-dock {
 @media (prefers-reduced-motion: reduce) {
  .opening-dock .opening-search { transition: none; }
 }
+
+/* Preserve the opening copy's readable shadow while letting the relief carry the frame. */
+body:not(.is-exploring) .map-vignette {
+ background:
+  linear-gradient(90deg, #081116d9 0%, #08111670 21%, #08111620 33%, transparent 44%),
+  linear-gradient(0deg, #08111646, transparent 12%, transparent 87%, #08111624);
+}
+
+@media (max-width: 899px) {
+ body:not(.is-exploring) .atlas-shell:not(.map-only) .map-vignette {
+  background: linear-gradient(180deg, #081116b8 0%, #08111656 17%, transparent 35%, transparent 76%, #08111650 100%);
+ }
+}
+
+@media (max-width: 899px) and (orientation: portrait) {
+ body.drewo-atlas:not(.is-exploring) .atlas-opening .intro h1#opening-title {
+  font-size: clamp(40px, 11vw, 50px);
+ }
+}
+
+@media (max-width: 899px) and (orientation: portrait) and (max-height: 640px) {
+ body.drewo-atlas:not(.is-exploring) .atlas-opening .intro h1#opening-title {
+  font-size: clamp(36px, 10.5vw, 43px);
+ }
+}
+
+@media (max-width: 899px) and (orientation: portrait) {
+ body[data-atlas-entrance=revealed] .return-chechnya {
+  top: calc(96px + var(--safe-inset-top));
+  right: calc(14px + var(--safe-inset-right));
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 12px;
+ }
+
+ body[data-atlas-entrance=revealed]:is([data-world-view=world],[data-world-view=transition],[data-world-view=caucasus]) .atlas-opening {
+  top: calc(146px + var(--safe-inset-top));
+  transition: top .24s cubic-bezier(.2,.72,.22,1);
+ }
+}
+
+@media (max-width: 899px) and (orientation: portrait) and (prefers-reduced-motion: reduce) {
+ body[data-atlas-entrance=revealed]:is([data-world-view=world],[data-world-view=transition],[data-world-view=caucasus]) .atlas-opening {
+  transition: none;
+ }
+}

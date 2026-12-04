@@ -6,7 +6,7 @@ import {cloudOpacityForZoom} from './atmosphere.mjs';
 import {addWaterways} from './waterways.mjs';
 
 const EARTH_CIRCUMFERENCE=2*Math.PI*6378137;
-const TERRAIN_LIGHT=new THREE.Vector3(-.72,-.34,.56).normalize();
+const TERRAIN_LIGHT=new THREE.Vector3(-.82,-.4,.42).normalize();
 const latFromMercator=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
 export function readRenderMatrix(renderInput,legacyMatrix){
  const legacyProjection=legacyMatrix?.defaultProjectionData?.mainMatrix??legacyMatrix?.defaultProjectionData?.fallbackMatrix;
@@ -155,7 +155,7 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
    }
    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
    vec3 ramp(float h){
-    vec3 low=vec3(.25,.31,.27),forest=vec3(.20,.29,.27),meadow=vec3(.34,.38,.32),stone=vec3(.46,.45,.42);
+    vec3 low=vec3(.30,.37,.23),forest=vec3(.21,.33,.23),meadow=vec3(.39,.45,.28),stone=vec3(.49,.47,.41);
     if(h<900.0)return mix(low,forest,smoothstep(140.0,900.0,h));
     if(h<2200.0)return mix(forest,meadow,smoothstep(1400.0,2200.0,h));
     return mix(meadow,stone,smoothstep(2200.0,3300.0,h));
@@ -164,7 +164,8 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
     float inside=texture2D(uMask,vUv).r;
     if(inside<0.48)discard;
     vec3 n=normalize(vNormal);
-    float sunlight=smoothstep(.04,.96,dot(n,uLightDirection));
+    float incidence=max(dot(n,uLightDirection),0.0);
+    float sunlight=smoothstep(.02,.90,incidence);
     float slope=1.0-abs(n.z);
     float broadTint=noise(vUv*33.0);
     float mottling=noise(vUv*130.0);
@@ -172,19 +173,21 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
     float strata=noise(vUv*vec2(150.0,290.0));
     vec3 color=ramp(vElevation+(broadTint-.5)*240.0+(mottling-.5)*150.0);
     float rock=smoothstep(.26,.7,slope)*smoothstep(680.0,1750.0,vElevation);
-    color=mix(color,mix(vec3(.35,.34,.31),vec3(.57,.53,.45),strata),rock*.64);
+    color=mix(color,mix(vec3(.39,.36,.29),vec3(.62,.54,.42),strata),rock*.68);
     float snow=smoothstep(2800.0,3820.0,vElevation+(broadTint-.5)*520.0)*(.44+.56*abs(n.z));
-    color=mix(color,vec3(.89,.88,.84),snow);
-    color*=.87+broadTint*.20+mottling*.06+grain*.02;
-    vec3 surfaceLight=mix(vec3(.51,.61,.64),vec3(1.24,1.15,.99),sunlight);
-    vec3 snowLight=mix(vec3(.58,.65,.69),vec3(1.16,1.13,1.06),sunlight);
+    color=mix(color,vec3(.95,.94,.89),snow);
+    color*=.90+broadTint*.18+mottling*.07+grain*.025;
+    vec3 surfaceLight=mix(vec3(.55,.65,.69),vec3(1.46,1.30,1.12),sunlight);
+    vec3 snowLight=mix(vec3(.60,.69,.74),vec3(1.26,1.23,1.15),sunlight);
     color*=mix(surfaceLight,snowLight,snow);
-    color*=1.0+vTerrainFold*.17;
+    float ridgeGlint=pow(incidence,4.0)*smoothstep(900.0,2600.0,vElevation)*(1.0-snow*.55);
+    color*=1.0+ridgeGlint*.065;
+    color*=1.0+vTerrainFold*.24;
     float cloud=texture2D(uCloudMap,vCloudUv+uCloudShift).a*uClouds;
-    color*=1.0-cloud*.16;
+    color*=1.0-cloud*.18;
     // The boundary mask provides a narrow warm edge where the surface meets the cut.
     float rim=(1.0-smoothstep(.49,.85,inside))*(.12+.19*sunlight);
-    color=mix(color,vec3(.62,.54,.40),rim);
+    color=mix(color,vec3(.68,.57,.39),rim);
     gl_FragColor=vec4(pow(max(color,vec3(0.0)),vec3(.88)),1.0);
    }
   `,
@@ -207,10 +210,10 @@ function makeCliffMaterial(manifest){
     vec2 rock=vec2(horizontal,p.z);
     float weather=noise(rock/4100.0)*.65+noise(rock/1700.0)*.35;
     float layers=noise(vec2(horizontal/7200.0,p.z/1400.0+noise(rock/6000.0)*.6));
-    vec3 color=mix(vec3(.15,.19,.19),vec3(.40,.38,.33),weather);
-    color*=.88+.20*layers;
+    vec3 color=mix(vec3(.17,.20,.20),vec3(.43,.39,.33),weather);
+    color*=.90+.18*layers;
     float diffuse=max(dot(normalize(n),uLightDirection),0.0);
-    color*=mix(vec3(.72,.79,.80),vec3(1.17,1.09,.95),diffuse);
+    color*=mix(vec3(.68,.77,.80),vec3(1.24,1.14,.99),diffuse);
     gl_FragColor=vec4(color,1.0);
    }`,
  });
