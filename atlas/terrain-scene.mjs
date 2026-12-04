@@ -155,7 +155,7 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
    }
    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
    vec3 ramp(float h){
-    vec3 low=vec3(.30,.37,.23),forest=vec3(.21,.33,.23),meadow=vec3(.39,.45,.28),stone=vec3(.49,.47,.41);
+    vec3 low=vec3(.25,.43,.22),forest=vec3(.16,.39,.20),meadow=vec3(.33,.51,.25),stone=vec3(.47,.53,.42);
     if(h<900.0)return mix(low,forest,smoothstep(140.0,900.0,h));
     if(h<2200.0)return mix(forest,meadow,smoothstep(1400.0,2200.0,h));
     return mix(meadow,stone,smoothstep(2200.0,3300.0,h));
@@ -173,11 +173,11 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
     float strata=noise(vUv*vec2(150.0,290.0));
     vec3 color=ramp(vElevation+(broadTint-.5)*240.0+(mottling-.5)*150.0);
     float rock=smoothstep(.26,.7,slope)*smoothstep(680.0,1750.0,vElevation);
-    color=mix(color,mix(vec3(.39,.36,.29),vec3(.62,.54,.42),strata),rock*.68);
+    color=mix(color,mix(vec3(.29,.39,.28),vec3(.55,.57,.42),strata),rock*.58);
     float snow=smoothstep(2800.0,3820.0,vElevation+(broadTint-.5)*520.0)*(.44+.56*abs(n.z));
     color=mix(color,vec3(.95,.94,.89),snow);
     color*=.90+broadTint*.18+mottling*.07+grain*.025;
-    vec3 surfaceLight=mix(vec3(.55,.65,.69),vec3(1.46,1.30,1.12),sunlight);
+    vec3 surfaceLight=mix(vec3(.53,.66,.54),vec3(1.32,1.46,1.14),sunlight);
     vec3 snowLight=mix(vec3(.60,.69,.74),vec3(1.26,1.23,1.15),sunlight);
     color*=mix(surfaceLight,snowLight,snow);
     float ridgeGlint=pow(incidence,4.0)*smoothstep(900.0,2600.0,vElevation)*(1.0-snow*.55);
@@ -185,9 +185,9 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
     color*=1.0+vTerrainFold*.24;
     float cloud=texture2D(uCloudMap,vCloudUv+uCloudShift).a*uClouds;
     color*=1.0-cloud*.18;
-    // The boundary mask provides a narrow warm edge where the surface meets the cut.
-    float rim=(1.0-smoothstep(.49,.85,inside))*(.12+.19*sunlight);
-    color=mix(color,vec3(.68,.57,.39),rim);
+    // A restrained emerald rim separates the republic from the grey regional terrain.
+    float rim=(1.0-smoothstep(.49,.85,inside))*(.16+.30*sunlight);
+    color=mix(color,vec3(.42,.68,.31),rim);
     gl_FragColor=vec4(pow(max(color,vec3(0.0)),vec3(.88)),1.0);
    }
   `,
