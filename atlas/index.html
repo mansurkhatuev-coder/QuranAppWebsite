@@ -6,6 +6,14 @@
  <meta name="theme-color" content="#081116">
  <link rel="manifest" href="/nek/manifest.webmanifest">
  <link rel="apple-touch-icon" href="/drewo/apple-touch-icon.png">
+ <style>
+  /* Keep the map visible as a relief poster while the interactive terrain starts. */
+  #map{background:var(--atlas-map-shade,#081116) url("./assets/relief-overview.webp") center/cover no-repeat}
+  #map .maplibregl-canvas-container{transition:opacity .5s ease}
+  body[data-map-status=loading] #map .maplibregl-canvas-container,
+  body[data-map-status=unavailable] #map .maplibregl-canvas-container{opacity:0;pointer-events:none}
+  @media(prefers-reduced-motion:reduce){#map .maplibregl-canvas-container{transition:none}}
+ </style>
  <script>
   try {
    const light = localStorage.getItem('drewo-color-scheme-v2') === 'light';
