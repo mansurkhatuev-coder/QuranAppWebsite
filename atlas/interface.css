@@ -493,3 +493,116 @@ html[data-color-scheme=light] .access-dialog :is(#login-error,.owner-message.is-
 @media (prefers-reduced-motion: no-preference) {
  .opening-dock, .view-menu, .access-dialog { transition: background-color 180ms ease, color 180ms ease; }
 }
+
+/* A softer, more cinematic frame for the live relief map. */
+.atlas-opening {
+ isolation: isolate;
+}
+
+.atlas-opening::before {
+ content: "";
+ position: absolute;
+ z-index: -1;
+ inset: -68px -88px -34px -64px;
+ pointer-events: none;
+ background: radial-gradient(ellipse at 29% 42%, #071014d9 0%, #071014a8 34%, #07101450 59%, transparent 79%);
+ filter: blur(14px);
+ opacity: .9;
+}
+
+body:not(.is-exploring) .atlas-opening .intro h1 {
+ letter-spacing: -.042em;
+ text-shadow: 0 2px 6px #050b0db8, 0 12px 32px #050b0d80;
+ text-wrap: balance;
+}
+
+.atlas-opening .intro h1 em {
+ color: #dfc894;
+}
+
+.atlas-opening .intro p {
+ text-shadow: 0 2px 12px #050b0db8;
+}
+
+.opening-dock {
+ gap: 7px;
+ padding: 10px;
+ border-color: color-mix(in srgb, var(--atlas-line) 82%, #e8d6ac 18%);
+ border-radius: 8px;
+ background: color-mix(in srgb, var(--atlas-panel) 92%, transparent);
+ box-shadow: 0 22px 52px #0005, inset 0 1px 0 #f3e8cd20;
+ backdrop-filter: blur(18px) saturate(.9);
+}
+
+.opening-dock button {
+ border-radius: 4px;
+}
+
+.opening-dock .opening-search {
+ border-color: #f0dfb37a;
+ background: linear-gradient(112deg, #e1ca95 0%, #d2b77f 54%, #c5a873 100%);
+ box-shadow: inset 0 1px 0 #fff4d2a8, 0 7px 17px #0003;
+ transition: filter .16s, border-color .16s, box-shadow .16s, transform .16s;
+}
+
+.opening-dock .opening-link {
+ border-color: color-mix(in srgb, var(--atlas-line) 82%, #e8d6ac 18%);
+ background: color-mix(in srgb, var(--atlas-bg) 62%, transparent);
+ backdrop-filter: blur(8px);
+}
+
+.opening-dock .opening-create {
+ border-top: 1px solid color-mix(in srgb, var(--atlas-line) 80%, #e8d6ac 20%);
+}
+
+.group-marker .atlas-marker-label {
+ padding: 1px 3px;
+ border: 0;
+ border-radius: 0;
+ background: transparent;
+ color: #e7e0cd;
+ text-shadow: 0 1px 3px #081116, 0 2px 9px #081116, 0 0 16px #081116cc;
+ box-shadow: none;
+}
+
+body:not(.is-exploring) .group-marker:focus-within .atlas-marker-label,
+body.is-exploring .group-marker:focus-within .atlas-marker-label,
+body.is-exploring .group-marker:hover .atlas-marker-label,
+.group-marker.is-preview .atlas-marker-label {
+ border-color: transparent;
+ background: transparent;
+ color: #fff3d4;
+ box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+ .opening-dock .opening-search:hover {
+  background: linear-gradient(112deg, #e1ca95 0%, #d2b77f 54%, #c5a873 100%);
+  filter: brightness(1.035);
+  box-shadow: inset 0 1px 0 #fff7dd, 0 10px 22px #0004;
+  transform: translateY(-1px);
+ }
+}
+
+.opening-dock .opening-search:active {
+ transform: translateY(1px);
+ filter: brightness(.97);
+ box-shadow: inset 0 1px 0 #fff0c8, 0 3px 8px #0003;
+}
+
+html[data-color-scheme=light] .opening-dock {
+ box-shadow: 0 18px 44px #27302a25, inset 0 1px 0 #ffffffc7;
+}
+
+@media (max-width: 899px) and (orientation: portrait) {
+ .atlas-opening::before {
+  inset: -24px -8px -20px;
+  background: linear-gradient(180deg, #0710148f 0%, #07101410 42%, transparent 70%, #07101440 100%);
+  filter: none;
+ }
+ .opening-dock { backdrop-filter: blur(14px) saturate(.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .opening-dock .opening-search { transition: none; }
+}

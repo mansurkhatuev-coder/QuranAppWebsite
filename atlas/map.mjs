@@ -1,9 +1,9 @@
 import {LngLatBounds,Map,setWorkerUrl} from './vendor/maplibre-gl.mjs';
 import {groups,sites} from './catalog.mjs';
-import {createCameraController,focusCenterAtAltitude} from './camera.mjs';
+import {createCameraController,focusCenterAtAltitude} from './camera.mjs?v=20261204-cinematic-1';
 import {createAtlasMarkers} from './markers.mjs?v=family-2';
-import {computeLayoutMode,computeOverviewCamera} from './viewport.mjs?v=20261201-relief-1';
-import {createTerrainSceneLayer} from './terrain-scene.mjs?v=20261201-relief-1';
+import {computeLayoutMode,computeOverviewCamera} from './viewport.mjs?v=20261204-cinematic-1';
+import {createTerrainSceneLayer} from './terrain-scene.mjs?v=20261204-cinematic-1';
 import {mercatorPosition,computeProjectedFit,sampleReliefElevation} from './relief.mjs';
 import {createAtlasStyle,addWorldContext,addCosmosBackground,addRegionalHydrology} from './map-style.mjs?v=20261201-relief-1';
 import {addCosmosOverlay} from './cosmos-overlay.mjs';
@@ -201,8 +201,12 @@ export async function createAtlas({onHome=()=>{},onGroup=()=>{},onSite=()=>{},on
   const manifestResponse=await fetch('./data/relief/manifest.json');
   if(!manifestResponse.ok)throw new Error(`Relief manifest returned HTTP ${manifestResponse.status}`);
   const loadedManifest=await manifestResponse.json();
-  // Keep one shared depth for the wall, underside, camera and marker projection.
-  reliefManifest={...loadedManifest,baseElevationMeters:Math.max(-1000,loadedManifest.baseElevationMeters??-1800)};
+  // Keep the visual relief expressive without making the region read as a slab.
+  reliefManifest={
+   ...loadedManifest,
+   heightExaggeration:2.45,
+   baseElevationMeters:Math.max(-600,loadedManifest.baseElevationMeters??-1800),
+  };
   const [heightsResponse,cellsResponse]=await Promise.all([
    fetch('./data/relief/heights.f32'),fetch('./data/relief/cells.u8')
   ]);

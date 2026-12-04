@@ -817,7 +817,7 @@ if(summaryEndpoint)fetch(summaryEndpoint,{method:'POST',headers:{'Content-Type':
 }).catch(()=>{});
 
 try{
- const {createAtlas}=await import('./map.mjs?v=20261201-relief-1');
+ const {createAtlas}=await import('./map.mjs?v=20261204-cinematic-1');
  atlas=await createAtlas({
   onHome:()=>route({type:'GO_HOME'},{replace:true}),
   onGroup:id=>openGroup(id),

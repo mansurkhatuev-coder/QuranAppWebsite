@@ -1,4 +1,4 @@
-const DEFAULT_PITCH=44;
+const DEFAULT_PITCH=38;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const centerArray=center=>typeof center?.toArray==='function'?center.toArray():[...center];
 
