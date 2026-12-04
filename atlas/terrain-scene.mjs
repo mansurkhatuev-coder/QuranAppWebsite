@@ -155,7 +155,7 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
    }
    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
    vec3 ramp(float h){
-    vec3 low=vec3(.27,.35,.21),forest=vec3(.19,.32,.21),meadow=vec3(.38,.43,.25),stone=vec3(.51,.48,.39);
+    vec3 low=vec3(.25,.31,.27),forest=vec3(.20,.29,.27),meadow=vec3(.34,.38,.32),stone=vec3(.46,.45,.42);
     if(h<900.0)return mix(low,forest,smoothstep(140.0,900.0,h));
     if(h<2200.0)return mix(forest,meadow,smoothstep(1400.0,2200.0,h));
     return mix(meadow,stone,smoothstep(2200.0,3300.0,h));
@@ -166,24 +166,25 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
     vec3 n=normalize(vNormal);
     float sunlight=smoothstep(.04,.96,dot(n,uLightDirection));
     float slope=1.0-abs(n.z);
-    float broadTint=noise(vUv*105.0);
-    float grain=noise(vUv*680.0);
-    float strata=noise(vUv*vec2(190.0,365.0));
-    vec3 color=ramp(vElevation+(broadTint-.5)*270.0);
+    float broadTint=noise(vUv*33.0);
+    float mottling=noise(vUv*130.0);
+    float grain=noise(vUv*640.0);
+    float strata=noise(vUv*vec2(150.0,290.0));
+    vec3 color=ramp(vElevation+(broadTint-.5)*240.0+(mottling-.5)*150.0);
     float rock=smoothstep(.26,.7,slope)*smoothstep(680.0,1750.0,vElevation);
-    color=mix(color,mix(vec3(.4,.36,.25),vec3(.62,.57,.44),strata),rock*.75);
+    color=mix(color,mix(vec3(.35,.34,.31),vec3(.57,.53,.45),strata),rock*.64);
     float snow=smoothstep(2800.0,3820.0,vElevation+(broadTint-.5)*520.0)*(.44+.56*abs(n.z));
-    color=mix(color,vec3(.94,.93,.87),snow);
-    color*=.87+broadTint*.19+grain*.08;
-    vec3 surfaceLight=mix(vec3(.47,.67,.67),vec3(1.43,1.23,.94),sunlight);
-    vec3 snowLight=mix(vec3(.55,.65,.69),vec3(1.23,1.19,1.08),sunlight);
+    color=mix(color,vec3(.89,.88,.84),snow);
+    color*=.87+broadTint*.20+mottling*.06+grain*.02;
+    vec3 surfaceLight=mix(vec3(.51,.61,.64),vec3(1.24,1.15,.99),sunlight);
+    vec3 snowLight=mix(vec3(.58,.65,.69),vec3(1.16,1.13,1.06),sunlight);
     color*=mix(surfaceLight,snowLight,snow);
-    color*=1.0+vTerrainFold*.29;
+    color*=1.0+vTerrainFold*.17;
     float cloud=texture2D(uCloudMap,vCloudUv+uCloudShift).a*uClouds;
-    color*=1.0-cloud*.20;
+    color*=1.0-cloud*.16;
     // The boundary mask provides a narrow warm edge where the surface meets the cut.
     float rim=(1.0-smoothstep(.49,.85,inside))*(.12+.19*sunlight);
-    color=mix(color,vec3(.7,.57,.34),rim);
+    color=mix(color,vec3(.62,.54,.40),rim);
     gl_FragColor=vec4(pow(max(color,vec3(0.0)),vec3(.88)),1.0);
    }
   `,
@@ -206,10 +207,10 @@ function makeCliffMaterial(manifest){
     vec2 rock=vec2(horizontal,p.z);
     float weather=noise(rock/4100.0)*.65+noise(rock/1700.0)*.35;
     float layers=noise(vec2(horizontal/7200.0,p.z/1400.0+noise(rock/6000.0)*.6));
-    vec3 color=mix(vec3(.12,.17,.15),vec3(.47,.40,.29),weather);
-    color*=.78+.38*layers;
+    vec3 color=mix(vec3(.15,.19,.19),vec3(.40,.38,.33),weather);
+    color*=.88+.20*layers;
     float diffuse=max(dot(normalize(n),uLightDirection),0.0);
-    color*=mix(vec3(.65,.77,.76),vec3(1.27,1.09,.84),diffuse);
+    color*=mix(vec3(.72,.79,.80),vec3(1.17,1.09,.95),diffuse);
     gl_FragColor=vec4(color,1.0);
    }`,
  });
