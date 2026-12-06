@@ -7,13 +7,13 @@
     },
     "rustore": {
       "url": "https://www.rustore.ru/catalog/app/com.sheyhmansur.quranapp",
-      "versionCode": 38,
-      "latestVersion": "1.0.26"
+      "versionCode": 43,
+      "latestVersion": "1.0.27"
     }
   },
   "ios": {
     "appStoreUrl": "https://apps.apple.com/app/id6782619598",
-    "buildNumber": 26,
+    "buildNumber": 53,
     "latestVersion": "1.0.26"
   },
   "messageRu": "Добавили трекер Рамадана, экран дуа и напоминания о Ляйлятуль-Кадр. Появились каталог хадисов, общий поиск и системная функция «Поделиться приложением». Улучшили чтение Мусхафа, пословную озвучку, настройки намаза, выбор города, часовой пояс, вибрацию и аудиоплеер.",
