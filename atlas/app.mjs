@@ -4,7 +4,7 @@ import {createInitialState,transition,restoreEntry,contextPanel} from './atlas-s
 import {settlements} from './settlements.mjs';
 import {rivers} from './rivers.mjs';
 import {createBottomSheet,getSheetStops} from './sheet.mjs';
-import {computeLayoutMode,measureViewport} from './viewport.mjs?v=20261204-cinematic-luminous-1';
+import {computeLayoutMode,measureViewport} from './viewport.mjs?v=cinema-2';
 import {completeAtlasEntrance} from './entry-motion.mjs';
 import {createWindAmbience} from './ambient-audio.mjs';
 
@@ -817,7 +817,7 @@ if(summaryEndpoint)fetch(summaryEndpoint,{method:'POST',headers:{'Content-Type':
 }).catch(()=>{});
 
 try{
- const {createAtlas}=await import('./map.mjs?v=20261204-cinematic-luminous-1');
+ const {createAtlas}=await import('./map.mjs?v=cinema-2');
  atlas=await createAtlas({
   onHome:()=>route({type:'GO_HOME'},{replace:true}),
   onGroup:id=>openGroup(id),

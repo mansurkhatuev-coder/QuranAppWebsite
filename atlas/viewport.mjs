@@ -7,7 +7,7 @@ export function computeLayoutMode({width,height}){
 export function computeOverviewCamera({width,height,terrainEnabled=true}){
  const mode=computeLayoutMode({width,height});
  const mobile=mode.panel==='bottom',shortLandscape=!mobile&&height<600;
- const pitch=terrainEnabled?Math.min(mobile?(height<600?32:38):shortLandscape?30:44,mode.pitchLimit):0;
+ const pitch=terrainEnabled?Math.min(mobile?(height<600?32:39):shortLandscape?32:49,mode.pitchLimit):0;
  return {pitch,fitPitch:0,centerOnBounds:true,zoomOffset:0,minZoom:4.7};
 }
 
