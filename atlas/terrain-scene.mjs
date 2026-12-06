@@ -155,7 +155,7 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
    }
    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
    vec3 ramp(float h){
-    vec3 low=vec3(.25,.43,.22),forest=vec3(.16,.39,.20),meadow=vec3(.33,.51,.25),stone=vec3(.47,.53,.42);
+    vec3 low=vec3(.28,.42,.18),forest=vec3(.17,.36,.15),meadow=vec3(.33,.49,.20),stone=vec3(.50,.50,.34);
     if(h<900.0)return mix(low,forest,smoothstep(140.0,900.0,h));
     if(h<2200.0)return mix(forest,meadow,smoothstep(1400.0,2200.0,h));
     return mix(meadow,stone,smoothstep(2200.0,3300.0,h));
@@ -171,18 +171,18 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
     float mottling=noise(vUv*130.0);
     float grain=noise(vUv*640.0);
     float strata=noise(vUv*vec2(150.0,290.0));
-    vec3 color=ramp(vElevation+(broadTint-.5)*240.0+(mottling-.5)*150.0);
+    vec3 color=ramp(vElevation+(broadTint-.5)*310.0+(mottling-.5)*180.0);
     float rock=smoothstep(.26,.7,slope)*smoothstep(680.0,1750.0,vElevation);
-    color=mix(color,mix(vec3(.29,.39,.28),vec3(.55,.57,.42),strata),rock*.58);
+    color=mix(color,mix(vec3(.32,.37,.23),vec3(.58,.49,.29),strata),rock*.62);
     float snow=smoothstep(2800.0,3820.0,vElevation+(broadTint-.5)*520.0)*(.44+.56*abs(n.z));
     color=mix(color,vec3(.95,.94,.89),snow);
-    color*=.90+broadTint*.18+mottling*.07+grain*.025;
-    vec3 surfaceLight=mix(vec3(.53,.66,.54),vec3(1.32,1.46,1.14),sunlight);
-    vec3 snowLight=mix(vec3(.60,.69,.74),vec3(1.26,1.23,1.15),sunlight);
+    color*=.86+broadTint*.24+mottling*.09+grain*.035;
+    vec3 surfaceLight=mix(vec3(.48,.62,.46),vec3(1.48,1.42,.96),sunlight);
+    vec3 snowLight=mix(vec3(.60,.69,.74),vec3(1.30,1.26,1.12),sunlight);
     color*=mix(surfaceLight,snowLight,snow);
     float ridgeGlint=pow(incidence,4.0)*smoothstep(900.0,2600.0,vElevation)*(1.0-snow*.55);
-    color*=1.0+ridgeGlint*.065;
-    color*=1.0+vTerrainFold*.24;
+    color*=1.0+ridgeGlint*.11;
+    color*=1.0+vTerrainFold*.30;
     float cloud=texture2D(uCloudMap,vCloudUv+uCloudShift).a*uClouds;
     color*=1.0-cloud*.18;
     // A restrained emerald rim separates the republic from the grey regional terrain.
