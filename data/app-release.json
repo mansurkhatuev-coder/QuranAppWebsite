@@ -1,9 +1,9 @@
 {
   "android": {
     "apk": {
-      "url": "https://github.com/mansurkhatuev-coder/QuranAppWebsite/releases/download/v1.0.26/app-release.apk",
-      "versionCode": 38,
-      "latestVersion": "1.0.26"
+      "url": "https://github.com/mansurkhatuev-coder/QuranAppWebsite/releases/download/v1.0.27/app-release.apk",
+      "versionCode": 43,
+      "latestVersion": "1.0.27"
     },
     "rustore": {
       "url": "https://www.rustore.ru/catalog/app/com.sheyhmansur.quranapp",
@@ -16,6 +16,6 @@
     "buildNumber": 26,
     "latestVersion": "1.0.26"
   },
-  "messageRu": "Улучшили расположение текста на первых страницах Мусхафа. Добавили диктовку с прогрессом и плавающим управлением. Улучшили плеер, повтор страницы и аята, панель чтеца и раздел Азкары.",
-  "messageEn": "Improved text layout on the opening Mushaf pages. Added dictation progress and floating controls. Improved the player, page and ayah repeat, reciter panel, and Azkar section."
+  "messageRu": "Добавили трекер Рамадана, экран дуа и напоминания о Ляйлятуль-Кадр. Появились каталог хадисов, общий поиск и системная функция «Поделиться приложением». Улучшили чтение Мусхафа, пословную озвучку, настройки намаза, выбор города, часовой пояс, вибрацию и аудиоплеер.",
+  "messageEn": "Added a Ramadan tracker, a dua screen, and Laylat al-Qadr reminders. Added a hadith catalog, global search, and system app sharing. Improved Mushaf reading, word-by-word recitation, prayer settings, city selection, time zone handling, haptics, and audio playback."
 }
