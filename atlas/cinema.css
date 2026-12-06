@@ -1,0 +1,190 @@
+/* Atlas typography and controls share the color of the relief plate. */
+.drewo-atlas {
+ --atlas-title: "Cormorant Garamond", Georgia, serif;
+ --atlas-film-ink: #080f13;
+ --atlas-film-paper: #f3ead6;
+ --atlas-film-brass: #d7bc89;
+}
+
+body.drewo-atlas .topbar {
+ background: color-mix(in srgb, var(--atlas-bg) 96%, transparent);
+ border-color: color-mix(in srgb, var(--atlas-muted) 24%, transparent);
+}
+
+.drewo-atlas .topbar .drewo-brand strong {
+ font: 600 30px/.85 var(--atlas-title);
+ letter-spacing: -.025em;
+}
+
+.drewo-atlas .topbar .drewo-brand small { font-size: 10px; }
+.drewo-atlas .drewo-product-switch {
+ gap: 8px;
+ padding: 0;
+ border: 0;
+ border-radius: 0;
+ background: none;
+}
+.drewo-atlas .drewo-product-switch > button {
+ min-height: 44px;
+ padding-inline: 8px;
+ border: 0;
+ border-bottom: 1px solid transparent;
+ background: none;
+ font-weight: 500;
+}
+.drewo-atlas .drewo-product-switch > [aria-current=page] {
+ border-color: var(--atlas-accent);
+ color: var(--atlas-text);
+}
+
+.drewo-atlas .atlas-shell .atlas-opening {
+ gap: clamp(20px, 3.8dvh, 38px);
+ width: min(335px, 36vw);
+}
+.drewo-atlas .atlas-opening::before { content: none; }
+.opening-eyebrow {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ color: var(--atlas-film-brass);
+ font: 600 11px/1.3 var(--atlas-body);
+ letter-spacing: .16em;
+ text-transform: uppercase;
+}
+.opening-eyebrow::before {
+ content: "";
+ width: 31px;
+ height: 1px;
+ background: currentColor;
+}
+body.drewo-atlas:not(.is-exploring) #opening-title {
+ margin: 20px 0 16px;
+ color: var(--atlas-film-paper);
+ font: 500 clamp(62px, min(8vw, 15dvh), 138px)/.79 var(--atlas-title);
+ letter-spacing: -.042em;
+}
+.drewo-atlas #opening-title em {
+ display: block;
+ color: inherit;
+ font-style: italic;
+ font-synthesis: style;
+}
+.drewo-atlas .atlas-opening .intro p {
+ max-width: 29ch;
+ color: var(--atlas-film-paper);
+ font: 500 clamp(17px, 1.65vw, 26px)/1.2 var(--atlas-title);
+}
+.drewo-atlas .atlas-shell .opening-dock {
+ width: min(100%, 300px);
+ margin: 0;
+ padding: 0;
+ gap: 8px;
+ border: 0;
+ background: none;
+ box-shadow: none;
+ backdrop-filter: none;
+}
+.drewo-atlas .opening-dock .opening-primary {
+ justify-content: space-between;
+ min-height: 55px;
+ padding-inline: 19px;
+ border: 1px solid #e8d1a0;
+ border-radius: 3px;
+ background: #d9c397;
+ color: #201b14;
+ font: 700 20px/1.1 var(--atlas-title);
+ box-shadow: 0 5px 24px #070d1170;
+}
+.drewo-atlas .opening-dock .opening-primary:hover { background: #ebd7af; }
+.opening-secondary {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 0 19px;
+}
+.drewo-atlas .opening-dock .opening-secondary > :is(button,a) {
+ display: inline-flex;
+ align-items: center;
+ min-height: 44px;
+ margin: 0;
+ padding: 0;
+ border: 0;
+ color: var(--atlas-film-paper);
+ font: 500 14px/1.2 var(--atlas-body);
+ text-decoration: none;
+ text-shadow: 0 1px 5px #080f13;
+}
+@media (hover: hover) and (pointer: fine) {
+ .opening-secondary > :is(button,a):hover {
+  color: #ffe4ad;
+  background-color: #e8c78814;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+ }
+}
+.opening-dock :is(button,a):focus-visible { outline: 2px solid #f3d9a3; outline-offset: 3px; }
+
+body.drewo-atlas:not(.is-exploring) .atlas-shell:not(.map-only) .map-vignette {
+ background:
+  linear-gradient(90deg, #080f13f2 0%, #080f13dc 13%, #080f1350 32%, transparent 52%),
+  linear-gradient(0deg, #080f13bd, transparent 26%, transparent 77%, #16232934);
+}
+.drewo-atlas .map-vignette::before {
+ background: radial-gradient(ellipse at 68% 32%, transparent 30%, #09121c38 74%, #09121c8c 100%);
+}
+.drewo-atlas :is(.camera-rail,.view-menu,.explorer) {
+ border-radius: 6px;
+}
+.drewo-atlas .camera-rail {
+ padding: 2px;
+ gap: 0;
+ border-color: var(--atlas-line);
+ box-shadow: 0 6px 24px #080f1366;
+}
+.drewo-atlas .camera-rail .icon-button { min-width: 44px; min-height: 44px; }
+.drewo-atlas .explorer .panel-kicker,
+.drewo-atlas .place-detail h2 { font-family: var(--atlas-title); }
+.drewo-atlas .city-marker .atlas-marker-label {
+ font-family: var(--atlas-title);
+ font-weight: 700;
+}
+.drewo-atlas .city-marker .atlas-marker-visual {
+ width: 6px;
+ height: 6px;
+ border-color: #e7dcc1;
+ border-radius: 50%;
+ background: #e7dcc1;
+ transform: translate(-50%,-50%);
+}
+
+@media (min-width: 900px) {
+ .drewo-atlas .atlas-shell .atlas-opening { inset-block: 70px 34px; }
+ .drewo-atlas .topbar { height: 66px; padding-inline: clamp(30px, 4vw, 70px); }
+ .drewo-atlas .topbar .main-nav { margin-inline: clamp(12px, 3vw, 56px) auto; }
+}
+
+@media (max-width: 899px) and (orientation: portrait) {
+ .drewo-atlas .atlas-shell .atlas-opening { width: auto; gap: 10px; }
+ body.drewo-atlas:not(.is-exploring) .atlas-opening .intro { padding-inline: 0; }
+ body.drewo-atlas:not(.is-exploring) .atlas-opening .intro #opening-title {
+  margin: 10px 0 8px;
+  font-size: clamp(49px, 12.5vw, 73px);
+  line-height: .9;
+ }
+ .drewo-atlas #opening-title em { display: inline; }
+ .opening-eyebrow { font-size: 9px; }
+ .opening-eyebrow::before { width: 20px; }
+ .drewo-atlas .atlas-shell .opening-dock { width: min(100%, 470px); }
+ .drewo-atlas .opening-dock .opening-primary { min-height: 48px; }
+ body.drewo-atlas:not(.is-exploring) .atlas-shell:not(.map-only) .map-vignette {
+  background: linear-gradient(180deg, #080f13f0 7%, #080f13b0 25%, transparent 49%, transparent 63%, #080f13f2 92%);
+ }
+ body.drewo-atlas:not(.is-exploring) .atlas-shell:not(.map-only) .camera-rail { bottom: calc(132px + var(--safe-inset-bottom)); }
+ body.drewo-atlas:not(.is-exploring) .atlas-shell:not(.map-only) .view-menu { bottom: calc(132px + var(--safe-inset-bottom)); }
+}
+
+@media (max-width: 899px) and (orientation: landscape) {
+ .drewo-atlas .atlas-shell .atlas-opening { gap: 8px; }
+ body.drewo-atlas:not(.is-exploring) #opening-title { margin: 8px 0; font-size: clamp(40px, 12dvh, 62px); }
+ .drewo-atlas .opening-dock .opening-primary { min-height: 44px; }
+}

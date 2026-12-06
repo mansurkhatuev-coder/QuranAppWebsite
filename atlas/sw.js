@@ -1,11 +1,11 @@
 // Only the public catalog shell is available offline. Invitations retain their query in the page.
-const cacheName = 'drewo-atlas-shell-v24';
+const cacheName = 'drewo-atlas-shell-v25';
 const shell = [
  './', '/nek/manifest.webmanifest', '/drewo/icon-192.png', '/drewo/icon-512.png', '/drewo/apple-touch-icon.png',
- './style.css?v=20261204-cinematic-luminous-1', './opening.css?v=20261204-cinematic-luminous-1', './interface.css?v=20261204-cinematic-luminous-1', './vendor/maplibre-gl.css',
+ './style.css?v=20261204-cinematic-luminous-1', './opening.css?v=20261204-cinematic-luminous-1', './interface.css?v=20261204-cinematic-luminous-1', './vendor/maplibre-gl.css', './cinema.css?v=cinema-2',
  './assets/cormorant.css', './assets/source-sans.css', './assets/relief-overview.webp',
- './access.js?v=20261201-shell-1', './owner-account.mjs?v=20261201-shell-1', './app.mjs?v=20261204-cinematic-luminous-1', './map.mjs?v=20261204-cinematic-luminous-1', './camera.mjs?v=20261204-cinematic-luminous-1', './atlas-state.mjs?v=f3463c6',
- './viewport.mjs?v=20261204-cinematic-luminous-1', './terrain-scene.mjs?v=20261204-cinematic-luminous-1', './map-style.mjs?v=20261201-relief-1', './markers.mjs?v=family-2',
+ './access.js?v=20261201-shell-1', './owner-account.mjs?v=20261201-shell-1', './app.mjs?v=cinema-2', './map.mjs?v=cinema-2', './camera.mjs?v=20261204-cinematic-luminous-1', './atlas-state.mjs?v=f3463c6',
+ './viewport.mjs?v=cinema-2', './terrain-scene.mjs?v=cinema-2', './map-style.mjs?v=cinema-2', './markers.mjs?v=family-2',
  './vendor/maplibre-gl.mjs', './vendor/maplibre-gl-worker.mjs', './vendor/three.core.js', './vendor/three.module.js',
  './catalog.mjs', './media.mjs', './relief.mjs', './cosmos-overlay.mjs', './world-view.mjs', './world-decoration.mjs', './world-raster.mjs', './zoom-focus.mjs', './scene-details.mjs', './atmosphere.mjs', './waterways.mjs', './rivers.mjs',
  './settlements.mjs', './sheet.mjs', './entry-motion.mjs', './ambient-audio.mjs',

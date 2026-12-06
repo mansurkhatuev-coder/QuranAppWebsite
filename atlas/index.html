@@ -31,6 +31,7 @@
  <link rel="stylesheet" href="./interface.css?v=20261204-cinematic-luminous-1">
   <link rel="stylesheet" href="/assets/drewo-motion.css?v=20261127-4">
   <link rel="stylesheet" href="/assets/drewo-shell.css?v=20261202-topographic-4">
+ <link rel="stylesheet" href="./cinema.css?v=cinema-2">
 </head>
 <body class="drewo-atlas" data-atlas-entrance="pending">
  <svg class="svg-defs" aria-hidden="true"><defs>
@@ -78,17 +79,18 @@
 
   <section class="atlas-opening" aria-labelledby="opening-title">
    <div class="intro" id="intro">
-    <h1 id="opening-title">Атлас <em>происхождения</em></h1>
-    <p>Соберите семейное древо и найдите родные места.</p>
+    <span class="opening-eyebrow">Атлас происхождения</span>
+    <h1 id="opening-title">Земля <em>предков</em></h1>
+    <p>Найдите родные места в Чечне и соберите историю своей семьи.</p>
    </div>
    <nav class="opening-dock" id="overview-group-dock" aria-label="Семейное древо и атлас">
-    <button class="opening-search" id="create-tree" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Создать древо</button>
-    <div class="opening-catalogs">
-     <button class="opening-link" id="atlas-login" type="button"><svg aria-hidden="true"><use href="#i-branch"/></svg>Войти</button>
-     <a class="opening-link" href="/drewo-reklama/">Посмотреть демо</a>
+    <button class="opening-primary" id="opening-roots" data-tab="roots" type="button">Исследовать карту <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    <div class="opening-secondary">
+     <button id="create-tree" type="button">Создать древо</button>
+     <button id="atlas-login" type="button">Войти</button>
+     <a href="/drewo-reklama/">Демо</a>
     </div>
-    <button class="opening-create" id="opening-roots" data-tab="roots" type="button"><svg aria-hidden="true"><use href="#i-map"/></svg>Исследовать атлас</button>
-      </nav>
+   </nav>
   </section>
 
   <aside class="explorer" id="explorer" aria-label="Каталог происхождения">
@@ -250,6 +252,6 @@
  <script defer src="/trees/supabase-config.js"></script>
  <script defer src="/nek/nek.js?v=11"></script>
  <script type="module" src="./access.js?v=20261201-shell-1"></script>
- <script type="module" src="./app.mjs?v=20261204-cinematic-luminous-1"></script>
+ <script type="module" src="./app.mjs?v=cinema-2"></script>
 </body>
 </html>
