@@ -1,5 +1,5 @@
 // Only the public catalog shell is available offline. Invitations retain their query in the page.
-const cacheName = 'drewo-atlas-shell-v26';
+const cacheName = 'drewo-atlas-shell-v27';
 const shell = [
  './', '/nek/manifest.webmanifest', '/drewo/icon-192.png', '/drewo/icon-512.png', '/drewo/apple-touch-icon.png',
  './style.css?v=20261204-cinematic-luminous-1', './opening.css?v=return-1', './interface.css?v=return-1', './vendor/maplibre-gl.css', './cinema.css?v=return-1',
