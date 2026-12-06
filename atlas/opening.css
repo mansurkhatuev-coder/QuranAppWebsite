@@ -183,11 +183,7 @@ body.is-exploring .feature-card{display:none}
 .city-content{padding-top:34px}.city-content .context-create-tree{margin-top:30px}
 .city-source{display:inline-flex;align-items:center;gap:5px;margin-top:24px;color:var(--atlas-accent);font-size:14px}
 .city-source svg{width:14px;height:14px;flex:none}
-.return-chechnya{display:none;position:absolute;z-index:14;top:96px;right:32px;min-height:44px;padding:12px 20px;border:1px solid var(--atlas-line);border-radius:24px;background:var(--atlas-panel);color:var(--atlas-text);box-shadow:0 8px 26px #0004;font:500 14px var(--atlas-body);cursor:pointer;align-items:center;gap:8px}
-.return-chechnya svg{width:16px;height:16px}
-body[data-atlas-entrance=revealed]:is([data-world-view=world],[data-world-view=transition],[data-world-view=caucasus]) .return-chechnya{display:flex}
 body[data-atlas-entrance=revealed]:is([data-world-view=world],[data-world-view=transition]) #overview-group-dock{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
-.return-chechnya:focus-visible{outline:2px solid #e6c584;outline-offset:3px}
 .city-marker .atlas-marker-label,body.is-exploring .city-marker .atlas-marker-label{left:14px;top:-9px;color:var(--atlas-map-ink);font-size:18px;opacity:1;text-shadow:0 1px 3px #081116,0 1px 8px #081116}
 .city-marker[data-marker-id=grozny] .atlas-marker-label{font-size:22px}
 .city-marker .atlas-marker-label::before,.city-marker .atlas-marker-label::after{display:none}
@@ -208,12 +204,6 @@ body[data-atlas-entrance=revealed]:is([data-world-view=world],[data-world-view=t
 .context-create-tree:focus-visible{outline:2px solid var(--atlas-accent);outline-offset:4px}
 
 .teip-filter{display:grid;gap:7px;margin:8px 0 14px;font:500 12px var(--atlas-body);color:var(--atlas-muted)}.teip-filter input{min-height:40px;width:100%;padding:9px 12px;border:1px solid var(--atlas-line);border-radius:6px;background:var(--atlas-bg);color:var(--atlas-text);font:14px var(--atlas-body)}.teip-filter input:focus-visible{outline:2px solid #d1b97c;outline-offset:2px}.catalog-filter-empty{padding:16px;color:var(--atlas-muted);font-size:14px}
-
-@media(max-width:899px){
- body[data-world-view=caucasus] .return-chechnya{display:none}
- body:is([data-world-view=world],[data-world-view=transition]) .return-chechnya{top:auto;right:calc(64px + var(--safe-inset-right));bottom:calc(40px + var(--safe-inset-bottom));min-height:38px;padding:8px 12px;font-size:11px}
-}
-
 
 /* One coordinated first arrival: the geography fades in without changing map coordinates. */
 #map .maplibregl-canvas{opacity:1;filter:none;transition:opacity .92s cubic-bezier(.2,.72,.22,1),filter 1.08s cubic-bezier(.2,.72,.22,1)}

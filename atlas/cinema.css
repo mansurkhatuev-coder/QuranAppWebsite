@@ -142,6 +142,35 @@ body.drewo-atlas:not(.is-exploring) .atlas-shell:not(.map-only) .map-vignette {
  box-shadow: 0 6px 24px #080f1366;
 }
 .drewo-atlas .camera-rail .icon-button { min-width: 44px; min-height: 44px; }
+
+body.drewo-atlas .return-chechnya {
+ display: none;
+ position: absolute;
+ z-index: 14;
+ inset: calc(80px + var(--safe-inset-top)) calc(clamp(16px, 3vw, 44px) + var(--safe-inset-right)) auto auto;
+ align-items: center;
+ gap: 8px;
+ min-height: 44px;
+ padding: 8px 12px;
+ border: 1px solid var(--atlas-line);
+ border-radius: 6px;
+ background: var(--atlas-panel);
+ color: var(--atlas-text);
+ box-shadow: 0 6px 24px #080f1366;
+ font: 600 13px/1.2 var(--atlas-body);
+}
+.return-chechnya svg { width: 16px; height: 16px; flex: none; color: var(--atlas-accent); }
+body[data-atlas-entrance=revealed]:is([data-world-view=world],[data-world-view=transition]) .return-chechnya { display: inline-flex; }
+@media (min-width: 900px) {
+ body[data-atlas-entrance=revealed][data-world-view=caucasus] .return-chechnya { display: inline-flex; }
+}
+@media (max-width: 899px) and (min-height: 501px) {
+ body.drewo-atlas .return-chechnya { top: calc(110px + var(--safe-inset-top)); }
+}
+@media (hover: hover) and (pointer: fine) {
+ .return-chechnya:hover { background: var(--drewo-hover); border-color: var(--atlas-accent); }
+}
+
 .drewo-atlas .explorer .panel-kicker,
 .drewo-atlas .place-detail h2 { font-family: var(--atlas-title); }
 .drewo-atlas .city-marker .atlas-marker-label {
