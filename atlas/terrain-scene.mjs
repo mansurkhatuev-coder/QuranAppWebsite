@@ -174,6 +174,8 @@ function makeSurfaceMaterial(maskTexture,cloudTexture){
     vec3 color=ramp(vElevation+(broadTint-.5)*310.0+(mottling-.5)*180.0);
     float rock=smoothstep(.26,.7,slope)*smoothstep(680.0,1750.0,vElevation);
     color=mix(color,mix(vec3(.32,.37,.23),vec3(.58,.49,.29),strata),rock*.62);
+    float warmRidge=rock*smoothstep(.22,.82,incidence);
+    color=mix(color,vec3(.80,.62,.34),warmRidge*.34);
     float snow=smoothstep(2800.0,3820.0,vElevation+(broadTint-.5)*520.0)*(.44+.56*abs(n.z));
     color=mix(color,vec3(.95,.94,.89),snow);
     color*=.86+broadTint*.24+mottling*.09+grain*.035;
