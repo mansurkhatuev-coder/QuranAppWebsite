@@ -633,17 +633,12 @@ body:not(.is-exploring) .map-vignette {
 }
 
 @media (max-width: 899px) and (orientation: portrait) {
- body[data-atlas-entrance=revealed] .return-chechnya {
-  top: calc(96px + var(--safe-inset-top));
-  right: calc(14px + var(--safe-inset-right));
-  min-height: 40px;
-  padding: 8px 12px;
-  font-size: 12px;
- }
-
  body[data-atlas-entrance=revealed]:is([data-world-view=world],[data-world-view=transition],[data-world-view=caucasus]) .atlas-opening {
   top: calc(146px + var(--safe-inset-top));
   transition: top .24s cubic-bezier(.2,.72,.22,1);
+ }
+ body[data-atlas-entrance=revealed]:is([data-world-view=world],[data-world-view=transition]) .atlas-opening {
+  top: calc(164px + var(--safe-inset-top));
  }
 }
 
