@@ -14,7 +14,7 @@
   "ios": {
     "appStoreUrl": "https://apps.apple.com/app/id6782619598",
     "buildNumber": 53,
-    "latestVersion": "1.0.26"
+    "latestVersion": "1.0.27"
   },
   "messageRu": "Добавили трекер Рамадана, экран дуа и напоминания о Ляйлятуль-Кадр. Появились каталог хадисов, общий поиск и системная функция «Поделиться приложением». Улучшили чтение Мусхафа, пословную озвучку, настройки намаза, выбор города, часовой пояс, вибрацию и аудиоплеер.",
   "messageEn": "Added a Ramadan tracker, a dua screen, and Laylat al-Qadr reminders. Added a hadith catalog, global search, and system app sharing. Improved Mushaf reading, word-by-word recitation, prayer settings, city selection, time zone handling, haptics, and audio playback."
