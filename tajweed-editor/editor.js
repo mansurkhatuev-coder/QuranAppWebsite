@@ -59,6 +59,10 @@
     addTitle: $("addDocTitle"),
     addTemplate: $("addDocTemplate"),
     addTemplateField: $("addTemplateField"),
+    transferDialog: $("transferMarkupDialog"),
+    transferForm: $("transferMarkupForm"),
+    transferTarget: $("transferTargetSelect"),
+    transferPreview: $("transferPreview"),
     publishDialog: $("publishDialog"),
     publishForm: $("publishForm"),
     publishList: $("publishList"),
@@ -75,6 +79,7 @@
   const future = [];
   let saveTimer = null;
   let pendingPublishSelection = null;
+  let pendingMarkupTransfer = null;
   /** Per-doc: true after «Предложить цвета» — next press clears marks. */
   const suggestToggleByDoc = new Map();
 
@@ -1192,6 +1197,145 @@
     }
   }
 
+  function hasVisualMarksInRange(marks, start, end) {
+    return (Array.isArray(marks) ? marks : []).some((mark) =>
+      hasVisibleMarkup(mark) && mark.start < end && mark.end > start,
+    );
+  }
+
+  function hasVisibleMarkup(mark) {
+    return Boolean((Array.isArray(mark?.rules) && mark.rules.length) || mark?.accent || mark?.hidden);
+  }
+
+  function renderMarkupTransferPreview() {
+    if (!pendingMarkupTransfer || !globalThis.TajweedMarkupTransfer) return;
+    const target = library.docs.find((item) => item.id === els.transferTarget.value);
+    if (!target) {
+      els.transferPreview.textContent = "Выберите документ назначения.";
+      $("btnApplyTransfer").disabled = true;
+      return;
+    }
+    const result = globalThis.TajweedMarkupTransfer.analyze(
+      pendingMarkupTransfer.source.transliteration,
+      pendingMarkupTransfer.source.marks,
+      target.transliteration,
+      pendingMarkupTransfer.sourceRange,
+    );
+    const markupSkipped = result.skippedMarkedWords
+      ? `<p class="transfer-warning">Не удалось точно перенести разметку для ${result.skippedMarkedWords} слов: длина написания отличается.</p>`
+      : "";
+    const noMatches = result.matchedWords
+      ? ""
+      : `<p class="transfer-warning">Совпадающих слов для переноса не найдено.</p>`;
+    const samples = result.markedWordSamples.length
+      ? `<p>Примеры размеченных слов: ${escapeHtml(result.markedWordSamples.join(" · "))}${result.markedWords > result.markedWordSamples.length ? " …" : ""}</p>`
+      : "";
+    els.transferPreview.innerHTML = `
+      <p><strong>${result.markedWords} размеченных слов</strong> можно перенести.</p>
+      <p>Совпадений всего: ${result.matchedWords} из ${result.sourceWords} слов.</p>
+      ${samples}${markupSkipped}${noMatches}
+    `;
+    $("btnApplyTransfer").disabled = result.markedWords < 1;
+  }
+
+  function openMarkupTransfer() {
+    if (!globalThis.TajweedMarkupTransfer) {
+      alert("Модуль переноса разметки не загружен.");
+      return;
+    }
+    if (!doc.transliteration.trim() || !hasVisualMarksInRange(doc.marks, 0, doc.transliteration.length)) {
+      alert("В текущем документе нет цветной разметки для переноса.");
+      return;
+    }
+
+    const selectedHasMarks = selection && hasVisualMarksInRange(doc.marks, selection.start, selection.end);
+    const sourceRange = selectedHasMarks
+      ? { start: selection.start, end: selection.end }
+      : { start: 0, end: doc.transliteration.length };
+    const source = normalizeDoc(doc);
+    const candidates = library.docs.filter((item) =>
+      item.id
+      && item.id !== doc.id
+      && item.id !== library.activeId
+      && String(item.transliteration || "").trim(),
+    ).map((item) => ({
+      item,
+      analysis: globalThis.TajweedMarkupTransfer.analyze(
+        source.transliteration,
+        source.marks,
+        item.transliteration,
+        sourceRange,
+      ),
+    })).sort((a, b) =>
+      b.analysis.markedWords - a.analysis.markedWords
+      || b.analysis.matchedWords - a.analysis.matchedWords,
+    );
+
+    if (!candidates.length) {
+      alert("В библиотеке нет другого документа с транслитерацией.");
+      return;
+    }
+    pendingMarkupTransfer = { source, sourceRange };
+    const sourceText = selectedHasMarks
+      ? doc.transliteration.slice(sourceRange.start, sourceRange.end)
+      : doc.transliteration;
+    const sourceShort = sourceText.length > 90 ? `${sourceText.slice(0, 87)}…` : sourceText;
+    $("transferSourceHint").textContent = selectedHasMarks
+      ? `Источник: «${doc.title || doc.id}», выделенный фрагмент «${sourceShort}».`
+      : `Источник: «${doc.title || doc.id}», вся транслитерация.`;
+    els.transferTarget.innerHTML = candidates.map(({ item, analysis }) => {
+      const label = `${item.title || item.id} · ${analysis.markedWords} размеч. слов`;
+      return `<option value="${escapeHtml(item.id)}">${escapeHtml(label)}</option>`;
+    }).join("");
+    els.transferTarget.value = candidates[0].item.id;
+    renderMarkupTransferPreview();
+    els.transferDialog.showModal();
+  }
+
+  function applyMarkupTransfer() {
+    if (!pendingMarkupTransfer) return;
+    const targetId = els.transferTarget.value;
+    const selectedTarget = library.docs.find((item) => item.id === targetId);
+    if (!selectedTarget) return;
+    const result = globalThis.TajweedMarkupTransfer.transfer(
+      pendingMarkupTransfer.source.transliteration,
+      pendingMarkupTransfer.source.marks,
+      selectedTarget.transliteration,
+      selectedTarget.marks,
+      pendingMarkupTransfer.sourceRange,
+    );
+    if (result.markedWords < 1) {
+      alert("В выбранном документе не найдено безопасных совпадений с разметкой.");
+      renderMarkupTransferPreview();
+      return;
+    }
+
+    commitCurrentToLibrary();
+    clearTimeout(saveTimer);
+    const target = library.docs.find((item) => item.id === targetId);
+    if (!target) return;
+    library.activeId = targetId;
+    doc = normalizeDoc(target);
+    history.length = 0;
+    future.length = 0;
+    selection = null;
+    activeMarkIndex = -1;
+    pushHistory();
+    doc.marks = result.marks
+      .map((mark) => clampMark(mark, doc.transliteration.length))
+      .filter(Boolean);
+    doc.updatedAt = nowIso();
+    syncForm();
+    renderDocSelect();
+    renderAll();
+    scheduleSave();
+    pendingMarkupTransfer = null;
+    els.transferDialog.close("ok");
+    const skipped = result.skippedMarkedWords ? ` · пропущено ${result.skippedMarkedWords}` : "";
+    els.saveStatus.textContent = `Разметка перенесена · ${result.markedWords} слов${skipped}`;
+    els.saveStatus.classList.add("ok");
+  }
+
   function createDocFromAddDialog() {
     const mode = (els.addForm.querySelector('input[name="addMode"]:checked') || {}).value || "empty";
     const title = String(els.addTitle.value || "").trim() || "Новый азкар";
@@ -1275,6 +1419,15 @@
       els.saveStatus.classList.add("ok");
     });
     $("btnNew").addEventListener("click", () => openAddDialog({ mode: "empty" }));
+    $("btnTransferMarkup").addEventListener("click", openMarkupTransfer);
+    els.transferTarget.addEventListener("change", renderMarkupTransferPreview);
+    els.transferForm.addEventListener("submit", (e) => {
+      if (e.submitter && e.submitter.value === "ok") {
+        e.preventDefault();
+        applyMarkupTransfer();
+      }
+    });
+    els.transferDialog.addEventListener("close", () => { pendingMarkupTransfer = null; });
     if ($("btnDuplicate")) {
       $("btnDuplicate").addEventListener("click", () => openAddDialog({ mode: "duplicate" }));
     }
@@ -1414,6 +1567,7 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (els.transferDialog.open) return;
       const tag = (e.target && e.target.tagName) || "";
       const typing = tag === "INPUT" || tag === "TEXTAREA" || e.target.isContentEditable;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {

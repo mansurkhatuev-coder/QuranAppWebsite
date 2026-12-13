@@ -26,7 +26,7 @@ body {
   background: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
-button, input, textarea { font: inherit; color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 ::selection { background: rgba(47, 143, 116, 0.35); }
 
@@ -277,6 +277,7 @@ button { cursor: pointer; }
 }
 .meta-field input,
 .meta-field textarea,
+.meta-field select,
 #plainText {
   width: 100%;
   border: 1px solid var(--line-strong);
@@ -288,6 +289,7 @@ button { cursor: pointer; }
 }
 .meta-field input:focus,
 .meta-field textarea:focus,
+.meta-field select:focus,
 #plainText:focus {
   border-color: rgba(47, 143, 116, 0.7);
   box-shadow: 0 0 0 3px rgba(47, 143, 116, 0.16);
@@ -989,6 +991,41 @@ kbd {
   font-size: 0.88rem;
   line-height: 1.45;
 }
+.transfer-card {
+  display: grid;
+  gap: 0.75rem;
+  width: min(520px, calc(100vw - 2rem));
+}
+.transfer-card .hint { margin: 0; }
+.transfer-card select {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  outline: none;
+  background: rgba(8, 14, 12, 0.75);
+  color: var(--text);
+  cursor: pointer;
+}
+.transfer-card select:focus {
+  border-color: rgba(47, 143, 116, 0.7);
+  box-shadow: 0 0 0 3px rgba(47, 143, 116, 0.16);
+}
+.transfer-preview {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.transfer-preview p { margin: 0; }
+.transfer-preview p + p { margin-top: 0.25rem; }
+.transfer-preview strong { color: #a9dec4; }
+.transfer-preview .transfer-warning { color: #e8c982; }
+.transfer-note { font-size: 0.76rem; }
+.transfer-card .modal-actions { margin-top: 0; }
 .add-mode {
   border: 1px solid var(--line);
   border-radius: 12px;
