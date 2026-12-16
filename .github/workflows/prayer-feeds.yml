@@ -1,0 +1,70 @@
+name: Check annual prayer calendars
+
+on:
+  schedule:
+    - cron: '15 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: annual-prayer-calendars
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      batch: ${{ steps.collect.outputs.batch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/prayer-feeds/
+            /data/prayer-feeds/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate stored calendars and look for missing years
+        id: collect
+        run: node --experimental-strip-types .github/prayer-feeds/check.mjs
+      - name: Report overdue or invalid calendars
+        if: steps.collect.outputs.alerts != '0'
+        run: |
+          echo "::error::Prayer calendars need attention. See the run summary for cities and years."
+          exit 1
+
+  publish:
+    needs: check
+    if: "!cancelled() && needs.check.outputs.batch != '' && github.ref == 'refs/heads/main'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/prayer-feeds/
+            /data/prayer-feeds/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Revalidate and add only missing calendars
+        env:
+          CALENDARS: ${{ needs.check.outputs.batch }}
+        run: |
+          node --experimental-strip-types --input-type=module -e "import { publish } from './.github/prayer-feeds/calendars.mjs'; publish(process.env.CALENDARS)"
+      - name: Commit one batch for the existing scheduled Pages deployment
+        run: |
+          git add -- data/prayer-feeds/
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add verified annual prayer calendars'
+          git push origin HEAD:main
