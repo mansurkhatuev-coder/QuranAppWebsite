@@ -1,6 +1,10 @@
 (function initSiteAnalytics() {
   if (typeof LINKS === 'undefined') return;
 
+  var libraryPage = document.currentScript && document.currentScript.hasAttribute('data-library');
+  if (libraryPage && (location.origin !== LINKS.siteUrl ||
+      navigator.globalPrivacyControl === true || navigator.doNotTrack === '1')) return;
+
   var counterId = parseInt(LINKS.yandexMetrikaId, 10);
   var shareGoal = LINKS.yandexMetrikaGoal || 'share_site';
 
@@ -28,11 +32,11 @@
 
     window.ym(counterId, 'init', {
       ssr: true,
-      webvisor: true,
-      clickmap: true,
+      webvisor: !libraryPage,
+      clickmap: !libraryPage,
       ecommerce: 'dataLayer',
       referrer: document.referrer,
-      url: location.href,
+      url: libraryPage ? location.origin + location.pathname : location.href,
       accurateTrackBounce: true,
       trackLinks: true,
     });

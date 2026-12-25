@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пример подключения · Коран и Азкары</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:760px;padding:4vh 20px;font:17px/1.6 "Segoe UI",sans-serif;background:#faf9f5;color:#142e2b}
+h1,h2{line-height:1.15;letter-spacing:-.03em}p{margin:10px 0 20px}button,input{font:inherit}
+input{max-width:100%;padding:12px;border:1px solid #c9d8d0;background:white;border-radius:8px}article{padding:18px 0;border-bottom:1px solid #c9d8d0}
+p:lang(ar){font:30px/1.85 "Times New Roman",serif;margin:8px 0}
+a{color:#09594e}code{overflow-wrap:anywhere}pre{padding:15px;overflow:auto;background:#112c2b;color:white;border-radius:8px}
+</style>
+<h1>Проверьте файлы на своём компьютере</h1>
+<p>Нажмите «Выбрать файлы» и откройте один или несколько файлов JSON из папки <b>data</b>. Ниже появятся первые записи. Файлы остаются на вашем устройстве.</p>
+<input aria-label="Выбрать файлы JSON" type="file" accept=".json" multiple>
+<div id="result" aria-live="polite"></div>
+<h2>Как добавить данные на сайт</h2>
+<p>Перенесите папку <code>data</code> рядом с главной страницей сайта. Этот пример выводит первый аят. Запустите страницу через веб-сервер.</p>
+<pre><code>&lt;p id="verse" lang="ar" dir="rtl"&gt;&lt;/p&gt;
+&lt;a href="https://tanzil.net/"&gt;Tanzil Project&lt;/a&gt;
+&lt;script type="module"&gt;
+  const text = await fetch("./data/quran.json").then(r =&gt; r.json());
+  document.querySelector("#verse").textContent = text.ayahs["1:1"];
+&lt;/script&gt;</code></pre>
+<h2>Как добавить шрифты</h2>
+<p>Скопируйте папку <code>fonts</code> рядом с вашим CSS. Сохраните файлы OFL.txt для каждого семейства. Пример для Kitab</p>
+<pre>@font-face {
+  font-family: Kitab;
+  src: url("./fonts/Kitab/Kitab-Regular.ttf");
+}
+[lang="ar"] { font-family: Kitab, serif; line-height: 1.9; }</pre>
+<h2>Источники и условия</h2>
+<p>Текст Корана — <a href="https://tanzil.net/">Tanzil Project</a>. Сохраняйте его без изменений со ссылкой на источник и уведомлением copyright.</p>
+<p>Азкары содержат ссылки на источники. Сохраните их и предупреждения о транскрипции. У имени № 89 проверьте перевод до использования.</p>
+<script>
+const result = document.getElementById('result');
+function line(parent, value, arabic = false) {
+  const p = document.createElement('p');
+  if (arabic) { p.lang = 'ar'; p.dir = 'rtl'; }
+  p.textContent = value;
+  parent.append(p);
+}
+document.querySelector('input').onchange = async event => {
+  result.replaceChildren();
+  for (const file of event.target.files) {
+    const section = document.createElement('article');
+    const title = document.createElement('b');
+    title.textContent = file.name;
+    section.append(title);
+    result.append(section);
+    try {
+      const data = JSON.parse(await file.text());
+      if (data.ayahs || data['1:1']) {
+        for (const k of ['1:1','1:2','1:3']) line(section,(data.ayahs || data)[k], !!data.ayahs);
+      } else if (data.sections) {
+        const a = data.sections.short_morning.items[0];
+        line(section,a.title);
+        line(section,a.text,true);
+      } else if (Array.isArray(data)) {
+        for (const row of data.slice(0,3)) {
+          if (row.page) line(section,'Страница '+row.page+' · '+row.start_sura+':'+row.start_ayah+' — '+row.end_sura+':'+row.end_ayah);
+          else {
+            line(section,row.arabic || row.name,true);
+            line(section,row.russianName || row.transliteration+' · '+row.meaning);
+          }
+        }
+      } else line(section,'Выберите файл из папки data.');
+    } catch { line(section,'Проверьте формат файла. Для примера нужен JSON из папки data.'); }
+  }
+};
+</script>
+</html>

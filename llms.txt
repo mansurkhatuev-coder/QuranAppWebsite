@@ -1,0 +1,26 @@
+# Коран и Азкары — Waydean
+
+> Бесплатное приложение для чтения Корана и азкаров. Раздел для разработчиков содержит готовые файлы JSON и шрифты для сайтов и мобильных приложений. Основной язык сайта — русский.
+
+## Разработчикам
+
+- [Каталог материалов](https://waydean.ru/developers/): скачать данные, посмотреть примеры и условия использования.
+- [Документация в Markdown](https://waydean.ru/developers/README.md): поля JSON, версии, примеры и источники.
+- [Машиночитаемый каталог](https://waydean.ru/developers/files/catalog.json): прямые URL, размеры, версии и образцы.
+- [Архив для приложения](https://waydean.ru/developers/files/waydean.zip): пять файлов JSON, шрифты с лицензиями, пример HTML, цветные азкары и промпт.
+- [Промпт для создания приложения](https://waydean.ru/developers/prompt.txt): задание для агента на русском языке.
+
+## Данные
+
+- [Коран в JSON](https://waydean.ru/developers/files/quran.json): 6 236 аятов, арабский текст Tanzil Uthmani 1.1. Сохраните текст без изменений, уведомление copyright и ссылку на Tanzil.
+- [Азкары и дуа](https://waydean.ru/developers/files/azkar.json): арабский текст, транскрипция с таджвидом, переводы, повторы и источники.
+- [Читать азкары с цветной разметкой](https://waydean.ru/developers/azkar.html): утренний и вечерний наборы, поиск по тексту.
+- [Имена Аллаха](https://waydean.ru/developers/files/names.json): 99 имён и отдельная запись с номером 0. Учитывайте предупреждение review.
+- [Справочник сур](https://waydean.ru/developers/files/suras.json): 114 сур.
+- [Страницы мусхафа](https://waydean.ru/developers/files/pages.json): диапазоны аятов на 604 страницах.
+- [Арабские шрифты](https://waydean.ru/developers/files/fonts.zip): 10 TTF, условия SIL OFL в архиве.
+
+## Приложение
+
+- [Главная страница и ссылки на магазины](https://waydean.ru/)
+- [Поддержка](https://waydean.ru/support.html)

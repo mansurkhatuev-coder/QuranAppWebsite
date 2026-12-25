@@ -1,0 +1,2 @@
+files/*.json -text
+files/*.zip binary

@@ -1,7 +1,9 @@
 User-agent: *
-Allow: /
 Disallow: /admin/
+Disallow: /admin-v2/
 Disallow: /trees/
 Disallow: /t/
+Allow: /developers/
+Allow: /
 
 Sitemap: https://waydean.ru/sitemap.xml

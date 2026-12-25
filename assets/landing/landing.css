@@ -5200,3 +5200,59 @@ body > footer {
     margin-inline: -10px;
   }
 }
+
+.mast nav .nav-developers {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0 15px;
+  min-height:40px;
+  border:1px solid var(--hair);
+  border-radius:24px;
+  color:var(--gold);
+  background:var(--lift);
+  font-weight:550;
+  white-space:nowrap;
+}
+.mast nav .nav-developers:hover,
+.mast nav .nav-developers:focus-visible {
+  border-color:currentColor;
+  background:var(--lift);
+}
+@media (max-width:1260px) {
+  .mast .help {display:none}
+  .mast nav {gap:16px}
+}
+@media (max-width:1080px) {
+  .mast .about {display:none}
+}
+@media (max-width:960px) {
+  .mast nav .navBook {display:none}
+  .mast nav {gap:10px}
+  .mast nav .nav-developers {font-size:13px; padding:0 11px}
+}
+@media (max-width:700px) {
+  .mast .quick-share span {display:none}
+  .mast .quick-share svg {display:block}
+  .mast .quick-share {width:34px}
+  .mast,.mast nav {gap:6px}
+}
+@media (max-width:535px) {
+  .mast .nav-projects-link {display:none}
+  .mast nav .nav-developers {font-size:12px;padding:0 9px;min-height:36px}
+}
+@media (max-width:410px) {
+  .mast .mini svg {display:none}
+  .mast .mini {padding-inline:8px}
+  .mast .quick-share {width:28px}
+  .mast .switchApp {scale:.74;margin-inline:-10px}
+  .mast,.mast nav {gap:4px}
+}
+@media (max-width:365px) {
+  .mast .brand {width:26px}
+  .mast .brand svg {width:25px}
+  .mast .switchApp {scale:.64;margin-inline:-15px}
+  .mast .quick-share {width:24px}
+  .mast nav .nav-developers {font-size:11.5px;padding:0 6px}
+  .mast .mini {font-size:11.5px;padding-inline:6px}
+}
