@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const read = file => readFileSync(file, 'utf8').replaceAll('\r','');
@@ -40,7 +41,8 @@ if (op === 'inspect') process.exit(0);
 if (!['migrate','verify'].includes(op) || flags.prosecdef) throw Error('Unexpected dashboard');
 const file = 'scripts/activity-dashboard.sql';
 if (op === 'migrate' && !matches(file)) {
-  if (!previous) throw Error('Unexpected dashboard revision');
+  const groupedVersion = createHash('sha256').update(normalize(prosrc)).digest('hex') === '0d27d68eea01fe5cd2664f912cab498580e78f4fc883f480b4bda0c8a86fbf88';
+  if (!previous && !groupedVersion) throw Error('Unexpected dashboard revision');
   await query(read(file));
 }
 if (!matches(file) && op === 'verify') throw Error('Unexpected dashboard revision');
