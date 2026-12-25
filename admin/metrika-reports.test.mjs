@@ -51,3 +51,29 @@ test('errors and absent metrics never produce zeros', async () => {
   }
   await assert.rejects(reports(async () => Response.json({})).report('totals', {}, ''), /format/);
 });
+
+test('source report uses its own totals and only the visit column per traffic source', async () => {
+  const api = reports(async url => {
+    assert.equal(url.searchParams.get('attribution'), 'cross_device_last_significant');
+    assert.equal(url.searchParams.get('include_undefined'), 'false');
+    return Response.json({totals:[16,19,30,42.33], data:[
+      {dimensions:[{name:'Прямые заходы'}], metrics:[10,13,16,50]},
+      {dimensions:[{name:'Поиск'}], metrics:[6,6,14,30]},
+    ]});
+  });
+  const result = await api.report('sources', api.dates(7), '');
+  assert.equal(result.totals[1], 19);
+  assert.equal(result.rows[0][1], 13);
+  assert.equal(result.rows[0].length, 2);
+});
+
+test('site-wide downloads include store links without exposing query parameters', async () => {
+  const api = reports(async url => {
+    assert.equal(url.searchParams.has('filters'), false);
+    return Response.json({totals:[1,1],data:[{
+      dimensions:[{name:'https://example.com/releases/v1/app.apk?query=ignored'}], metrics:[1,1],
+    }]});
+  });
+  const result = await api.report('downloads', api.dates(7), '');
+  assert.equal(result.rows[0][0], 'v1/app.apk');
+});

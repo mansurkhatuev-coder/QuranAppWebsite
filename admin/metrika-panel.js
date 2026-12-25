@@ -12,7 +12,7 @@
   const clientId = '5f76d1b8ea8a482c817bec74f88324d5';
   const origin = 'https://waydean.ru';
   const redirect = origin + '/admin/metrika-return.html';
-  const fmt = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
+  const fmt = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
   const number = value => value == null ? '—' : fmt.format(value);
   let token = '';
   let pending;
@@ -49,7 +49,7 @@
     parent.append(group);
   }
 
-  function breakdown(parent, title, labels, data) {
+  function breakdown(parent, title, labels, data, showTotals = false) {
     const section = el('div', undefined, 'ym-list');
     section.append(el('h4', title));
     parent.append(section);
@@ -63,6 +63,10 @@
       const row = body.insertRow();
       row.append(el('td', label));
       for (const value of values) row.append(el('td', number(value)));
+    }
+    if (showTotals) {
+      const footer = table.createTFoot().insertRow();
+      footer.append(el('th', 'Итого'), ...data.totals.map(value => el('th', number(value))));
     }
     section.append(table);
     if (data.partial) section.append(el('p', 'Показаны первые 100 строк.'));
@@ -100,11 +104,20 @@
       (sampled ? ' · часть данных рассчитана по выборке' : '') +
       (busy ? ' · лимит запросов Яндекса, повторите позже' :
         failed ? ' · есть ошибки загрузки, попробуйте обновить' : '');
-    if (data.totals) cards(results, ['Посетители', 'Визиты', 'Просмотры', 'Отказы'], data.totals.totals);
+    const metrics = ['Посетители', 'Визиты', 'Просмотры', 'Отказы'];
+    results.append(el('h3', 'Посещаемость'));
+    if (data.totals) cards(results, metrics, data.totals.totals);
     else results.append(el('p', 'Не удалось получить общие показатели сайта.'));
-    breakdown(results, 'Источники переходов', ['Источник', 'Визиты'], data.sources);
+    results.append(el('h3', 'Обзор по источникам трафика'));
+    results.append(el('p', 'Последний значимый переход с учётом разных устройств. Яндекс исключает из этого отчёта визиты без определённого источника.'));
+    if (data.sources) cards(results, metrics, data.sources.totals);
+    const site = el('div', undefined, 'ym-columns');
+    breakdown(site, 'Источники переходов', ['Источник', 'Визиты'], data.sources);
+    breakdown(site, 'Все загрузки с сайта', ['Файл', 'Клики', 'Люди'], data.downloads, true);
+    results.append(site);
     results.append(el('h3', 'Библиотека для разработчиков'));
-    if (data.files) cards(results, ['Скачивания файлов', 'Посетители со скачиванием'], data.files.totals);
+    results.append(el('p', 'Здесь учитываются только файлы из раздела «Разработчикам». Они входят в общее число загрузок с сайта.'));
+    if (data.files) cards(results, ['Скачивания в библиотеке', 'Посетители со скачиванием'], data.files.totals);
     const columns = el('div', undefined, 'ym-columns');
     breakdown(columns, 'Загрузки файлов', ['Файл', 'Клики', 'Люди'], data.files);
     breakdown(columns, 'Действия в библиотеке', ['Действие', 'Визиты', 'Люди'], data.actions);

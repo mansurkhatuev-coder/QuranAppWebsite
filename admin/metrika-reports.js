@@ -1,9 +1,17 @@
 (function (global) {
   'use strict';
   const COUNTER = '110287110';
+  const traffic = 'ym:s:users,ym:s:visits,ym:s:pageviews,ym:s:bounceRate';
   const formats = {
-    totals: { metrics: 'ym:s:users,ym:s:visits,ym:s:pageviews,ym:s:bounceRate' },
-    sources: { dimensions: 'ym:s:lastTrafficSource', metrics: 'ym:s:visits', sort: '-ym:s:visits' },
+    totals: { metrics: traffic },
+    // Match the default Overview widget: last significant source across devices.
+    sources: {
+      dimensions: 'ym:s:<attribution>TrafficSource', attribution: 'cross_device_last_significant',
+      metrics: traffic, sort: '-ym:s:visits', include_undefined: 'false',
+    },
+    downloads: {
+      dimensions: 'ym:dl:downloadURL', metrics: 'ym:dl:downloads,ym:dl:users', sort: '-ym:dl:downloads',
+    },
     files: {
       dimensions: 'ym:dl:downloadURL', metrics: 'ym:dl:downloads,ym:dl:users',
       filters: "ym:dl:downloadURL=@'/developers/files/'", sort: '-ym:dl:downloads',
@@ -44,6 +52,14 @@
       if (name === 'actions') {
         if (first !== 'library' || !labels.has(second)) continue;
         label = labels.get(second);
+      }
+      if (name === 'sources') {
+        rows.push([label, row.metrics[1]]);
+        continue;
+      }
+      if (name === 'downloads') {
+        const path = new URL(first, 'https://waydean.ru').pathname;
+        label = path.split('/').slice(-2).join('/') || 'Файл';
       }
       if (name === 'files') {
         const path = new URL(first, 'https://waydean.ru').pathname;
