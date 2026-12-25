@@ -2401,8 +2401,7 @@ dialog .label {
   animation: none;
 }
 .frame.lite .land,
-.frame.lite .device,
-.frame.lite .vault {
+.frame.lite .device {
   transform: none !important;
 }
 .frame.lite .horizon:not(.on) {
