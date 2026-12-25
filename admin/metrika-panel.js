@@ -8,23 +8,16 @@
   const results = find('results');
   const connect = find('connect');
   const stop = find('stop');
-  const setup = find('setup');
-  const client = find('client');
-  const key = 'waydean-metrika-public-client-v1';
+  // Public OAuth client identifier for Waydean. PKCE does not use a client secret.
+  const clientId = '5f76d1b8ea8a482c817bec74f88324d5';
   const origin = 'https://waydean.ru';
   const redirect = origin + '/admin/metrika-return.html';
-  const validID = id => /^[a-f0-9]{32}$/i.test(id);
   const fmt = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
   const number = value => value == null ? '—' : fmt.format(value);
   let token = '';
   let pending;
   let controller;
   let expiry;
-  try {
-    const saved = localStorage.getItem(key);
-    if (validID(saved)) client.value = saved;
-  } catch { /* Optional, only the public ID is saved. */ }
-  setup.open = !client.value;
 
   const el = (tag, text, cls) => {
     const item = document.createElement(tag);
@@ -41,8 +34,7 @@
     connect.hidden = false;
     stop.hidden = true;
     connect.disabled = false;
-    setup.hidden = false;
-    status.textContent = message || 'Войдите через Яндекс с доступом к счётчику № 110287110.';
+    status.textContent = message || 'Подключите отчёты счётчика № 110287110. Только чтение.';
   }
 
   function cards(parent, labels, values) {
@@ -124,13 +116,6 @@
   const random = () => encode(crypto.getRandomValues(new Uint8Array(32)));
 
   async function authorize() {
-    const id = client.value.trim();
-    if (!validID(id)) {
-      setup.open = true;
-      status.textContent = 'Для первого подключения укажите публичный ClientID приложения Яндекса.';
-      client.focus();
-      return;
-    }
     if (location.origin !== origin || !window.BroadcastChannel) {
       status.textContent = 'Для подключения откройте админку на waydean.ru в современном браузере.';
       return;
@@ -154,8 +139,6 @@
     connect.disabled = true;
     stop.hidden = false;
     stop.textContent = 'Отменить';
-    setup.open = false;
-    setup.hidden = true;
     status.textContent = 'Подтвердите чтение отчётов в окне Яндекса.';
     channel.onmessage = async ({ data }) => {
       if (data?.state !== state || pending !== close) return;
@@ -166,31 +149,30 @@
         const response = await fetch('https://oauth.yandex.ru/token', {
           method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error',
           referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(20000),
-          body: new URLSearchParams({ grant_type: 'authorization_code', client_id: id,
+          body: new URLSearchParams({ grant_type: 'authorization_code', client_id: clientId,
             code: data.code, code_verifier: verifier }),
         });
         if (!response.ok) throw Error();
         const auth = await response.json();
         if (pending !== close) return;
         if (!auth.access_token || (auth.scope && auth.scope.trim() !== 'metrika:read')) {
-          return reset('Выберите приложение с единственным правом metrika:read.');
+          return reset('Яндекс не подтвердил доступ только на чтение. Отчёты не загружены.');
         }
         close();
         token = auth.access_token;
-        try { localStorage.setItem(key, id); } catch { /* The session still works. */ }
         expiry = setTimeout(() => reset('Войдите через Яндекс ещё раз.'),
           Math.min(Number(auth.expires_in) || 28800, 28800) * 1000);
         connect.hidden = true;
         stop.textContent = 'Завершить сеанс';
         await load();
       } catch {
-        if (pending === close) reset('Вход не завершён. Проверьте ClientID и адрес возврата в Яндексе.');
+        if (pending === close) reset('Не удалось завершить вход через Яндекс. Повторите попытку.');
       }
     };
     const challenge = encode(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
     if (pending !== close) return;
     const url = new URL('https://oauth.yandex.ru/authorize');
-    url.search = new URLSearchParams({ response_type: 'code', client_id: id,
+    url.search = new URLSearchParams({ response_type: 'code', client_id: clientId,
       redirect_uri: redirect, scope: 'metrika:read', state, code_challenge: challenge,
       code_challenge_method: 'S256', force_confirm: 'yes' });
     popup.location.replace(url.href);

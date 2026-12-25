@@ -15,7 +15,7 @@
     <title>Админка — Коран и Азкары</title>
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="./admin.css?v=25" />
-  <link rel="stylesheet" href="./metrika.css?v=1">
+  <link rel="stylesheet" href="./metrika.css?v=2">
 </head>
   <body class="admin-body">
     <div id="admin-pwa-banner" class="admin-pwa-banner" hidden>
@@ -319,19 +319,9 @@
             </div>
           </div>
           <div id="ym-results"></div>
-          <details id="ym-setup">
-            <summary>Первое подключение</summary>
-            <ol>
-              <li>Откройте <a href="https://oauth.yandex.ru/" target="_blank" rel="noopener noreferrer">Яндекс OAuth ↗</a>. Выберите приложение для доступа к API с единственным правом «Чтение статистики» (metrika:read).</li>
-              <li>В настройках веб-сервиса укажите Redirect URI <code>https://waydean.ru/admin/metrika-return.html</code></li>
-              <li>Введите публичный ClientID и нажмите «Войти через Яндекс». Выберите аккаунт с доступом к счётчику № 110287110.</li>
-            </ol>
-            <label for="ym-client">ClientID приложения</label><br>
-            <input id="ym-client" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="32 символа">
-            <p>Браузер запомнит публичный идентификатор. Секретный ключ и токен вводить не нужно. Доступ к отчётам действует до перезагрузки вкладки или выхода, максимум 8 часов.</p>
-          </details>
           <details>
-            <summary>Как читать отчёты · Библиотека для разработчиков</summary>
+            <summary>Как читать отчёты сайта и библиотеки</summary>
+            <p>Войдите через Яндекс с доступом к счётчику № 110287110. Приложение «Waydean — аналитика сайта» запрашивает только чтение данных Метрики. Сеанс действует до выхода или перезагрузки вкладки, максимум 8 часов.</p>
             <p>Период выбирается вверху раздела. Даты считаются по Москве, вся история сайта начинается в июне 2026 года. Посетители сайта учитываются отдельно от установок приложения. Один человек может скачать несколько файлов за один визит.</p>
             <p><a href="https://metrika.yandex.ru/stat/downloads?id=110287110" target="_blank" rel="noopener noreferrer">Загрузки файлов ↗</a> · <a href="https://metrika.yandex.ru/stat/user_vars?id=110287110" target="_blank" rel="noopener noreferrer">Параметры визитов ↗</a></p>
             <p>В «Загрузках файлов» выберите путь /developers/files/. Сравните попытки скачать ZIP и отдельные JSON, количество посетителей и динамику по дням. Клик не гарантирует сохранение на диск.</p>
@@ -525,6 +515,6 @@
     <script src="./admin.js?v=26"></script>
     <script src="./admin-pwa.js?v=2"></script>
   <script src="./metrika-reports.js?v=1"></script>
-<script src="./metrika-panel.js?v=1"></script>
+<script src="./metrika-panel.js?v=2"></script>
 </body>
 </html>
