@@ -1,13 +1,10 @@
-<!DOCTYPE html>
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Коран и Азкары — чтение Корана с переводами, аудио, азкары и время намаза. Без рекламы. Скачайте для Android и iOS."
-    />
-    <meta name="robots" content="index, follow" />
+<!doctype html>
+<html data-app="dark" data-start="site" lang="ru" data-scene="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Читайте и слушайте Коран, узнавайте время намаза и читайте утренние и вечерние азкары. Бесплатно и без рекламы.">
+<meta name="robots" content="index, follow" />
     <meta name="googlebot" content="index, follow" />
     <link rel="canonical" href="https://waydean.ru/" />
     <meta property="og:type" content="website" />
@@ -27,7 +24,7 @@
       content="Чтение Корана с переводами, аудио, азкары и время намаза. Без рекламы."
     />
     <meta name="twitter:image" content="https://waydean.ru/assets/icon.png" />
-    <meta name="theme-color" content="#0B0F13" />
+    <meta name="theme-color" content="#121311" />
     <title>Коран и Азкары — Коран, Азкары и Намаз в одном приложении</title>
     <script type="application/ld+json">
       {
@@ -51,603 +48,243 @@
         }
       }
     </script>
-    <link rel="icon" href="assets/icon.png" type="image/png" />
+    <link rel="icon" href="assets/landing/icon.webp" type="image/webp">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml" />
-    <link rel="preload" href="assets/icon.png" as="image" type="image/png" fetchpriority="high" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Manrope:wght@400;600;700&family=Amiri&display=swap"
-    />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="app-mockup.css" />
+
+    <link rel="preload" href="assets/landing/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/landing/fajr.webp" as="image" type="image/webp">
+    <link rel="stylesheet" href="assets/landing/landing.css">
+    <noscript><style>.story{height:auto}.frame{position:relative}.watch,.next,.switchApp,.floating,.navBook,.steps,.share-link,.projects-grid,.nav-projects-link+.help{display:none!important}.intro,.device,.phone{animation:none!important;opacity:1}.mast .mini{margin-left:auto}.horizon.on{opacity:1!important}</style></noscript>
   </head>
-  <body>
-    <!-- Preloader -->
-    <div class="preloader" id="preloader" aria-hidden="true">
-      <img class="preloader-logo" src="assets/icon.png" width="88" height="88" alt="" />
+<body>
+<svg class="library" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 3.5v13m-5.8-5.6 5.8 5.8 5.8-5.8M4 17v2a1.8 1.8 0 0 0 1.8 1.8h12.4A1.8 1.8 0 0 0 20 19v-2"/></symbol>
+ <symbol id="away" viewBox="0 0 24 24"><path d="M5 19 18.5 5.5M6 5.5h12.5V18"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M7.5 4.8 Q7.5 3.4 8.8 4.1L21 11.25q1.25.75 0 1.5L8.8 19.9q-1.3.7-1.3-.7z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="star" viewBox="0 0 32 32"><path d="M16 0q1 15 16 16-15 1-16 16Q15 17 0 16 15 15 16 0Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="dawn" viewBox="0 0 32 32"><path d="M2 21h28M6 25h20m-16 4h12M9 21a7 7 0 0 1 14 0M16 5v4M5 10l3 3m16 0 3-3M2 16.3l3 .9m22 0 3-.9"/></symbol>
+ <symbol id="noon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7"/><path d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2.2 2.2m15.6 15.6L26 26M6 26l2.2-2.2M23.8 8.2 26 6"/></symbol>
+ <symbol id="dusk" viewBox="0 0 32 32"><path d="M16 4a12 12 0 1 0 12 15A11 11 0 0 1 16 4Z"/><path d="M23 3q.6 5 5 5-4.4.4-5 5-.4-4.6-5-5 4.6 0 5-5Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+ <symbol id="emblem" viewBox="0 0 56 66">
+  <path d="M4 49V28C4 22 8 18 13 17 13 13 15 10 20 8 24 6 26 4 28 1 30 4 32 6 36 8 41 10 43 13 43 17 48 18 52 22 52 28V49" stroke-width="2.1"/>
+  <path d="M28 52Q22 45 9 44L13 31Q23 32 28 39 33 32 43 31L47 44Q34 45 28 52ZM28 39v13M9 48l19 8 17 7m2-15L11 63" stroke-width="2.1"/>
+  <path d="M28 12Q29 23 35 24 29 24 28 34 27 24 21 24 27 23 28 12" stroke="none" fill="currentColor"/>
+ </symbol>
+ <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.3 1c.1 1.4-.5 2.8-1.4 3.8-.9 1.1-2.4 1.8-3.7 1.7-.2-1.4.6-2.9 1.4-3.8C14.6 1.6 16 1 17.3 1Zm3.5 16.3c-.5 1.2-.8 1.8-1.4 2.7-1 1.5-2.1 3-3.8 3-1.5 0-2-1-3.9-1s-2.5 1-3.9 1c-1.6.1-2.9-1.7-3.9-3.2C1 15.5.7 10.4 3.1 8c1.8-1.9 4.7-2.3 7.1-1.2.7.3 1.4.7 2 .7.5 0 1.3-.4 2.2-.7 2.3-.9 4.9-.7 6.7 1.6-3.7 2.2-3.1 7.4-.3 8.9Z"/></symbol>
+ <symbol id="google" viewBox="0 0 24 24"><path d="M3 2.5v19L21 12ZM3.5 3l12 12.1M3.5 21l12-12.1" stroke-width="1.7"/></symbol>
+</defs></svg>
+<a class="skip" href="#details">Перейти к возможностям</a>
+<main>
+<section class="story" id="story" aria-label="Один день с приложением">
+ <div class="frame">
+ <div class="land" aria-hidden="true">
+  <div class="horizon on" data-when="0"><img alt="" src="assets/landing/fajr.webp" fetchpriority="high"></div>
+  <div class="horizon" data-when="1"><img alt="" src="assets/landing/asr.webp"></div>
+  <div class="horizon" data-when="2"><img alt="" src="assets/landing/isha.webp"></div>
+  <div class="shade"></div>
+ </div>
+ <canvas id="sky" aria-hidden="true"></canvas><header class="mast wrap">
+  <a class="brand" href="#story" aria-label="Коран и Азкары, в начало"><svg aria-hidden="true"><use href="#emblem"/></svg></a>
+  <nav aria-label="Навигация">
+   <a class="about" href="#details">О приложении</a>
+   <button class="navBook" data-read type="button"><svg aria-hidden="true"><use href="#fmBook"/></svg>Читать суру</button>
+   <a class="nav-projects-link" href="projects.html">Проекты</a>
+   <a class="help" href="support.html" target="_blank" rel="noopener">Поддержка<svg aria-hidden="true"><use href="#away"/></svg></a>
+   <button class="share-link quick-share" aria-label="Поделиться" title="Поделиться" type="button" data-action="share"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span>Поделиться</span></button>
+   <button type="button" class="switchApp" role="switch" aria-label="Тёмная тема" aria-checked="true"><span class="sunrail"><svg class="icoSun" aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7.5" stroke="none" fill="currentColor"/><path d="M16 1.8v3.7" transform="rotate(0 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(45 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(90 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(135 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(180 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(225 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(270 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(315 16 16)" stroke-width="1.7"/></svg><svg class="icoMoon" aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M17 3.8A12.6 12.6 0 1 0 28.5 19.8A10.7 10.7 0 0 1 17 3.8Z M22.5 4.9Q23 9.3 26.84 10Q23 10.6 22.5 15.1Q22 10.6 18.16 10Q22 9.3 22.5 4.9Z"/></svg><svg viewBox="0 0 8 20" aria-hidden="true" class="dotStar"><circle cx="4" cy="2" r=".9"/><path d="M4 6.2Q4.35 9.5 7.23 10Q4.35 10.5 4 13.8Q3.65 10.5 .77 10Q3.65 9.5 4 6.2Z"/><circle cx="4" cy="18" r=".9"/></svg><span class="sunthumb"><svg class="icoSun" aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7.5" stroke="none" fill="currentColor"/><path d="M16 1.8v3.7" transform="rotate(0 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(45 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(90 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(135 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(180 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(225 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(270 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(315 16 16)" stroke-width="1.7"/></svg><svg class="icoMoon" aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M17 3.8A12.6 12.6 0 1 0 28.5 19.8A10.7 10.7 0 0 1 17 3.8Z M22.5 4.9Q23 9.3 26.84 10Q23 10.6 22.5 15.1Q22 10.6 18.16 10Q22 9.3 22.5 4.9Z"/></svg></span></span></button>
+   <a class="mini" data-install href="#download">Скачать<svg aria-hidden="true"><use href="#down"/></svg></a>
+  </nav>
+ </header>
+ <div class="focus wrap">
+  <div class="editorial">
+   <div class="headings intro">
+    <article data-when="0" class="copy on">
+     <h1>Коран<br>и Азкары</h1><p>Суру можно слушать целиком или по&nbsp;аятам. Перевод есть на&nbsp;русском и&nbsp;чеченском.</p>
+    </article>
+    <article data-when="1" class="copy" aria-hidden="true">
+     <h2>Время<br>намаза</h2><p>На главном экране видно, сколько осталось до&nbsp;следующего намаза.</p>
+    </article>
+    <article data-when="2" class="copy" aria-hidden="true">
+     <h2>Азкары<br>и тасбих</h2><p>Утренние и&nbsp;вечерние азкары со&nbsp;счётчиком. Нажмите «+», чтобы сдвинуть бусину.</p>
+    </article>
+   </div>
+   <div class="actions intro">
+    <a class="gold" data-install href="#download"><svg aria-hidden="true"><use href="#down"/></svg>Скачать бесплатно</a>
+    <button class="watch" id="watch" aria-label="Смотреть обзор за 15 секунд">
+     <span class="disc"><svg class="track" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" pathLength="1"/></svg><svg class="watchicon" aria-hidden="true"><use href="#play"/></svg></span>
+     <span class="verb">Обзор · 15 с</span>
+    </button>
+   </div>
+   <p class="platform intro">Для iPhone и Android. Без рекламы.</p>
+  </div>
+  <div class="show">
+   <div class="vault" aria-hidden="true">
+    <div class="aura"></div>
+    <svg class="arch" viewBox="0 0 540 760" fill="none">
+     <defs>
+      <linearGradient id="veil" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffe4ab" stop-opacity=".24"/><stop offset=".55" stop-color="#edbb64" stop-opacity=".08"/><stop offset="1" stop-color="#f6c46e" stop-opacity="0"/></linearGradient>
+      <linearGradient id="foil" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffe9ae"/><stop offset=".18" stop-color="#c88a40"/><stop offset=".42" stop-color="#fff5c3"/><stop offset=".7" stop-color="#d69748" stop-opacity=".65"/><stop offset="1" stop-color="#e7ac61" stop-opacity="0"/></linearGradient>
+      <radialGradient id="tipgold"><stop stop-color="#ffffde"/><stop offset=".13" stop-color="#ffd17a" stop-opacity=".72"/><stop offset=".46" stop-color="#efa038" stop-opacity=".2"/><stop offset="1" stop-color="#e8a345" stop-opacity="0"/></radialGradient>
+      <path id="edge" pathLength="1" d="M35 747V291C35 220 70 179 133 165C133 121 162 89 203 71C241 54 256 46 270 19"/>
+      <pattern id="stars" width="56" height="56" patternUnits="userSpaceOnUse"><path stroke="#fdd79c" stroke-width=".75" d="M28 4 35 11H45V21L52 28 45 35V45H35L28 52 21 45H11V35L4 28 11 21V11H21Z M0 0 11 11M56 0 45 11M56 56 45 45M11 45 0 56M0 28H4M52 28H56M28 0V4M28 52V56"/></pattern>
+      <linearGradient id="fadeArch" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1"/></linearGradient>
+      <mask id="band"><rect width="540" height="760" fill="url(#fadeArch)"/></mask>
+
+     </defs>
+     <path fill="url(#veil)" d="M35 747V291C35 220 70 179 133 165C133 121 162 89 203 71C241 54 256 46 270 19C284 46 299 54 337 71C378 89 407 121 407 165C470 179 505 220 505 291V747Z"/>
+     <g>
+       <use href="#edge" stroke="url(#foil)" stroke-width="1.15" opacity=".44" transform="translate(-12.15 -3) scale(1.045 1.006)"/>
+       <use href="#edge" stroke="url(#foil)" stroke-width=".8" opacity=".7" transform="translate(9.45 15.5) scale(.965 .98)"/>
+       <use href="#edge" stroke="url(#foil)" stroke-width="1.05" opacity=".28" transform="translate(36.45 47) scale(.865 .94)"/>
+       <use href="#edge" stroke="url(#stars)" stroke-width="22" opacity=".48" transform="translate(22.95 31) scale(.915 .96)" mask="url(#band)"/>
+       <path pathLength="1" d="M35 747V291C35 220 70 179 133 165C133 121 162 89 203 71C241 54 256 46 270 19" stroke="url(#foil)" stroke-width="2.1" class="draw"/>
+       <circle cx="35" cy="347" r="4" fill="#ffe5a6"/>
+       <path d="m35 326 7 21-7 21-7-21Z" stroke="#f6d092" stroke-width="1.25" fill="#a786453d"/>
+       <g class="traveller">
+        <circle r="49" fill="url(#tipgold)"/>
+        <path d="M0-29Q1-1 21 0 1 1 0 29-1 1-21 0-1-1 0-29" fill="#fff9d9"/>
+       </g></g><g transform="translate(540 0) scale(-1 1)">
+       <use href="#edge" stroke="url(#foil)" stroke-width="1.15" opacity=".44" transform="translate(-12.15 -3) scale(1.045 1.006)"/>
+       <use href="#edge" stroke="url(#foil)" stroke-width=".8" opacity=".7" transform="translate(9.45 15.5) scale(.965 .98)"/>
+       <use href="#edge" stroke="url(#foil)" stroke-width="1.05" opacity=".28" transform="translate(36.45 47) scale(.865 .94)"/>
+       <use href="#edge" stroke="url(#stars)" stroke-width="22" opacity=".48" transform="translate(22.95 31) scale(.915 .96)" mask="url(#band)"/>
+       <path pathLength="1" d="M35 747V291C35 220 70 179 133 165C133 121 162 89 203 71C241 54 256 46 270 19" stroke="url(#foil)" stroke-width="2.1" class="draw"/>
+       <circle cx="35" cy="347" r="4" fill="#ffe5a6"/>
+       <path d="m35 326 7 21-7 21-7-21Z" stroke="#f6d092" stroke-width="1.25" fill="#a786453d"/>
+       <g class="traveller">
+        <circle r="49" fill="url(#tipgold)"/>
+        <path d="M0-29Q1-1 21 0 1 1 0 29-1 1-21 0-1-1 0-29" fill="#fff9d9"/>
+       </g></g>
+     <g class="spark" transform="translate(270 19)">
+      <circle r="70" fill="url(#tipgold)"/>
+      <path d="M0-24Q2-2 39 0 2 2 0 26-2 2-39 0-2-2 0-24" fill="#fff5ca"/>
+      <path d="M-104 0Q0-.9 104 0 0 .9-104 0" fill="#fff5bf"/>
+     </g>
+    </svg>
+    <div class="dust"></div>
+   </div>
+   <div class="device">
+    <div class="phone">
+     <b class="side"></b><b class="side right"></b>
+     <div class="glass">
+      <img class="screen on" data-when="0" alt="Мусхаф в тёмной теме, страница с сурой Аль-Фатиха" src="assets/landing/reading.webp" fetchpriority="high">
+      <img class="screen" data-when="1" aria-hidden="true" alt="Время до следующего намаза на главной странице" src="assets/landing/prayer.webp">
+      <img class="screen" data-when="2" aria-hidden="true" alt="Утренние и вечерние азкары в приложении" src="assets/landing/remembrance.webp">
+      <div class="pocket" role="img" aria-label="Пример светлого оформления приложения">
+  <div class="pbtop"><b>17:46</b><svg viewBox="0 0 46 12"><path d="M1 10V8m3 2V6m3 4V4m3 6V2" stroke-width="2"/><path d="M15 4Q20 0 25 4m-8 2q3-2.7 6 0m-4 2h2"/><rect x="30" y="2" width="13" height="8" rx="2"/><path fill="currentColor" d="M32 4h7v4h-7zM45 5v2"/></svg></div>
+  <div class="pscene qpage">
+   <div class="pbar"><i>i</i>Коран<svg><use href="#fmDay"/></svg></div>
+   <div class="paper-card"><div class="surahname" lang="ar">سُورَةُ ٱلْفَاتِحَةِ</div><div class="psalms" dir="rtl" role="group" aria-label="Аяты суры Аль-Фатиха">
+
+       <div class="psalm"><span class="pword" lang="ar" dir="rtl"><span class="pw">بِسْمِ</span> <span class="pw">ٱللَّهِ</span> <span class="pw">ٱلرَّحْمَـٰنِ</span> <span class="pw">ٱلرَّحِيمِ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>١</b></span></span></div>
+<div class="psalm"><span class="pword" lang="ar" dir="rtl"><span class="pw">ٱلْحَمْدُ</span> <span class="pw">لِلَّهِ</span> <span class="pw">رَبِّ</span> <span class="pw">ٱلْعَـٰلَمِينَ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٢</b></span></span></div>
+<div class="psalm"><span class="pword" lang="ar" dir="rtl"><span class="pw">ٱلرَّحْمَـٰنِ</span> <span class="pw">ٱلرَّحِيمِ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٣</b></span></span></div>
+<div class="psalm"><span class="pword" lang="ar" dir="rtl"><span class="pw">مَـٰلِكِ</span> <span class="pw">يَوْمِ</span> <span class="pw">ٱلدِّينِ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٤</b></span></span></div>
+<div class="psalm"><span class="pword" lang="ar" dir="rtl"><span class="pw">إِيَّاكَ</span> <span class="pw">نَعْبُدُ</span> <span class="pw">وَإِيَّاكَ</span> <span class="pw">نَسْتَعِينُ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٥</b></span></span></div>
+<div class="psalm"><span class="pword" lang="ar" dir="rtl"><span class="pw">ٱهْدِنَا</span> <span class="pw">ٱلصِّرَٰطَ</span> <span class="pw">ٱلْمُسْتَقِيمَ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٦</b></span></span></div>
+<div class="psalm"><span class="pword" lang="ar" dir="rtl"><span class="pw">صِرَٰطَ</span> <span class="pw">ٱلَّذِينَ</span> <span class="pw">أَنْعَمْتَ</span> <span class="pw">عَلَيْهِمْ</span> <span class="pw">غَيْرِ</span> <span class="pw">ٱلْمَغْضُوبِ</span> <span class="pw">عَلَيْهِمْ</span> <span class="pw">وَلَا</span> <span class="pw">ٱلضَّآلِّينَ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٧</b></span></span></div>
+      </div></div>
+   <div class="pageno">1</div>
+  </div>
+  <div class="pscene pprayer">
+   <div class="pbar">Грозный, Россия<svg><use href="#fmDay"/></svg></div>
+   <div class="prepray"><p>Воистину, за каждой тягостью наступает облегчение.</p><small>Раскрытие · 94:5</small></div>
+   <div class="ptile"><svg><use href="#noon"/></svg><b>Аср</b><strong>1:58:54</strong><small>Магриб · 19:46</small><i></i></div>
+   <div class="ptile"><b>Хиджра-календарь</b><small>Сегодня</small><strong class="date">13 мухаррама 1448 г. х.</strong><small>воскресенье, 28 июня</small></div>
+  </div>
+  <div class="pscene pazkar">
+   <div class="pbar">Азкары<svg><use href="#fmDay"/></svg></div>
+   <div class="ptile"><b>Ежедневная практика</b><small>Прогресс</small><strong>0%</strong><i></i><small>Осталось 2 из 2</small></div>
+   <div class="pduo"><div class="ptile"><svg><use href="#dawn"/></svg>Утренние<br>азкары<small>0 / 23</small></div><div class="ptile"><svg><use href="#dusk"/></svg>Вечерние<br>азкары<small>0 / 32</small></div></div>
+   <div class="ptile"><b>Мой набор</b><small>Соберите свой набор для чтения</small></div>
+  </div>
+  <div class="ptabs"><span><svg viewBox="0 0 24 24"><path d="M2 12 12 2l10 10M5 10v11h5v-6h4v6h5V10"/></svg>Главная</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5v7l5 3"/></svg>Намаз</span><span><svg><use href="#fmBook"/></svg>Коран</span><span><svg><use href="#dusk"/></svg>Азкары</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M8 3h8l.5 3 3.5.3 2 6-2.6 2 1 4-5.7 3.6L12 20l-3.3 1.8-5.6-3.3 1.3-4L1.5 12l2-6 4-.3Z"/></svg>Настройки</span></div>
+ </div>
+
+<span class="island" aria-hidden="true"></span>
+     </div>
     </div>
+   </div>
+<div class="floating">
+ <div class="recital">
+  <button type="button" class="listen" aria-label="Слушать суру Аль-Фатиха" aria-pressed="false">
+   <span class="listen-icon">
+    <svg aria-hidden="true"><use href="#play"/></svg>
+    <svg class="timeRing" aria-hidden="true" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" pathLength="1"/></svg>
+   </span>
+   <span class="record"><strong>Аль-Фатиха</strong><small>Мишари Аль-Афаси</small></span>
+   <span class="wave" aria-hidden="true"></span>
+  </button>
+  <button type="button" class="openbook" data-read aria-label="Открыть суру Аль-Фатиха с переводом" title="Открыть суру с переводом"><svg aria-hidden="true"><use href="#fmBook"/></svg><span>Читать</span></button>
+  <audio id="audio" preload="none" crossorigin="anonymous"></audio>
+ </div>
+ <div class="tasbih">
+  <button class="add" type="button" aria-label="Счётчик тасбиха, добавить один">
+   <span class="listen-icon"><svg aria-hidden="true"><use href="#plus"/></svg></span>
+   <span class="record"><small>Тасбих</small><strong id="value" aria-live="polite">0</strong></span>
+  </button>
+  <button class="reset" type="button" aria-label="Обнулить счётчик" title="Обнулить счётчик"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 9a8 8 0 1 1 .3 7M4.6 3.5V9h5.5"/></svg></button>
+ </div>
+</div>
 
-    <!-- Living background -->
-    <div class="bg-stage" aria-hidden="true">
-      <div class="bg-mesh"></div>
-      <div class="bg-rays"></div>
-      <canvas id="particles"></canvas>
-      <div class="bg-noise"></div>
-    </div>
-
-    <!-- Nav -->
-    <nav class="nav">
-      <a class="nav-brand" href="#">
-        <img src="assets/icon.png" width="34" height="34" alt="" />
-        Коран и Азкары
-      </a>
-      <a class="nav-projects-link" href="projects.html">Проекты</a>
-      <a class="nav-cta" href="#download">Скачать</a>
-    </nav>
-
-    <!-- HERO -->
-    <header class="hero">
-      <div class="hero-halo" aria-hidden="true"></div>
-      <div class="hero-inner container">
-        <img
-          class="hero-icon"
-          src="assets/icon.png"
-          width="84"
-          height="84"
-          alt="Иконка приложения Коран и Азкары"
-          data-stage="1"
-        />
-        <h1 class="hero-title" data-stage="2">
-          Коран, Азкары и Намаз<br />в одном приложении
-        </h1>
-        <p class="hero-sub" data-stage="3">
-          Чтение, прослушивание, время намаза и ежедневные поминания —
-          без рекламы и лишнего.
-        </p>
-        <div class="download-cta" data-stage="4">
-          <div class="download-primary-actions">
-            <a
-              id="btn-appstore"
-              class="btn btn-gold btn-stack btn-disabled"
-              aria-disabled="true"
-              data-link="appstore"
-              data-magnetic
-              data-ripple
-            >
-              <span class="btn-label">Скачать на iPhone</span>
-              <span class="btn-sub">App Store</span>
-            </a>
-            <a
-              class="btn btn-gold btn-stack btn-disabled"
-              data-link="googleplay"
-              aria-disabled="true"
-              data-magnetic
-              data-ripple
-            >
-              <span class="btn-label">Скачать на Android</span>
-              <span class="btn-sub">Google Play</span>
-            </a>
-          </div>
-          <div
-            id="hero-android-panel"
-            class="download-android-panel"
-            role="region"
-            aria-label="Другие способы скачивания для Android"
-          >
-            <p class="download-android-heading">Другие способы для Android</p>
-            <div class="download-android-options">
-              <a
-                id="btn-rustore"
-                class="btn btn-equal btn-stack btn-download-secondary btn-disabled"
-                data-link="rustore"
-                aria-disabled="true"
-                data-magnetic
-                data-ripple
-              >
-                <span class="btn-label">RuStore</span>
-                <span class="btn-sub">магазин приложений</span>
-              </a>
-              <a
-                id="btn-apk"
-                class="btn btn-equal btn-stack btn-download-secondary btn-disabled"
-                data-link="apk"
-                aria-disabled="true"
-                data-magnetic
-                data-ripple
-              >
-                <span class="btn-label">APK-файл</span>
-                <span class="btn-sub">прямая установка</span>
-              </a>
-            </div>
-            <p class="download-android-note">
-              При установке файла разрешите установку из неизвестных источников в настройках Android.
-            </p>
-          </div>
-          <div class="download-share">
-            <button type="button" class="btn btn-ghost btn-share" data-action="share" data-magnetic data-ripple>
-              <svg class="btn-share-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"
-                />
-              </svg>
-              Поделиться
-            </button>
-          </div>
-        </div>
-        <p class="hero-note" data-stage="5">Бесплатно · Android · iOS</p>
-      </div>
-      <div class="hero-scroll-hint" aria-hidden="true"></div>
-    </header>
-
-    <main>
-      <!-- FEATURES -->
-      <section class="section">
-        <div class="container">
-          <div class="center reveal">
-            <span class="section-label">Возможности</span>
-            <h2 class="section-title">Всё необходимое — в одном месте</h2>
-            <p class="section-sub">
-              Спокойный интерфейс без отвлекающих элементов. Только Коран,
-              поминания и молитва.
-            </p>
-          </div>
-
-          <div class="features-grid">
-            <article class="feature-card reveal" style="--d: 0s" data-tilt>
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              </div>
-              <h3>Коран и мусхаф</h3>
-              <p>Чтение по сурам и страницам мусхафа с автоматическим продолжением с места остановки.</p>
-            </article>
-
-            <article class="feature-card reveal" style="--d: 0.07s" data-tilt>
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6 6 7-13"/></svg>
-              </div>
-              <h3>Переводы и тафсир</h3>
-              <p>Кулиев, чеченские переводы Ибрагимова и Магомедова, тафсир ас-Саади — рядом с аятом.</p>
-            </article>
-
-            <article class="feature-card reveal" style="--d: 0.14s" data-tilt>
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-              </div>
-              <h3>Режим прослушивания</h3>
-              <p>Слои: арабский, перевод и тафсир — по очереди, с офлайн-пакетами чтецов и фоновым воспроизведением.</p>
-            </article>
-
-            <article class="feature-card reveal" style="--d: 0.21s" data-tilt>
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l3 2"/></svg>
-              </div>
-              <h3>Азкары</h3>
-              <p>67 поминаний: утренние и вечерние азкары со счётчиком и прогрессом на день.</p>
-            </article>
-
-            <article class="feature-card reveal" style="--d: 0.28s" data-tilt>
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
-              </div>
-              <h3>Намаз и кибла</h3>
-              <p>Расписание пяти молитв по городу и компас киблы — прямо с главного экрана.</p>
-            </article>
-
-            <article class="feature-card reveal" style="--d: 0.35s" data-tilt>
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7-6.3-4.6L5.7 21l2.3-7-6-4.6h7.6z"/></svg>
-              </div>
-              <h3>Хатм и 99 имён</h3>
-              <p>Прогресс чтения Корана, дневная цель, аят дня и имена Аллаха — на одной главной.</p>
-            </article>
-
-            <article class="feature-card reveal" style="--d: 0.42s" data-tilt>
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h8"/><path d="M12 8v8"/><path d="M7 4h10a4 4 0 0 1 4 4v12H3V8a4 4 0 0 1 4-4z"/></svg>
-              </div>
-              <h3>Дуа</h3>
-              <p>Дуа на главной, напоминания вечером, дуа при дожде и в последний час пятницы.</p>
-            </article>
-
-            <article class="feature-card reveal" style="--d: 0.49s" data-tilt>
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 17V11"/><path d="M12 17V7"/><path d="M16 17v-4"/></svg>
-              </div>
-              <h3>Активность</h3>
-              <p>Статистика чтения: страницы за неделю, месяц и год, лучший день и цель на сегодня.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- QURAN EXPERIENCE -->
-      <section class="section">
-        <div class="container">
-          <div class="quran-copy center reveal">
-            <span class="section-label">Чтение</span>
-            <h2 class="section-title">Постраничный мусхаф</h2>
-            <p class="section-sub">
-              604 страницы, шрифт Kitab и цветовая разметка таджвида — в светлой и тёмной теме.
-            </p>
-          </div>
-
-          <div class="mushaf-phones">
-            <div class="reveal" style="--d: 0s">
-              <span class="mushaf-phones-label">Светлая тема · Мусхаф</span>
-              <div class="phone phone--shot">
-                <div class="phone-screen">
-                  <img
-                    class="phone-shot"
-                    src="assets/mushaf-light.png"
-                    alt="Мусхаф в светлой теме — страница 2"
-                    width="1170"
-                    height="2532"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="reveal" style="--d: 0.12s">
-              <span class="mushaf-phones-label">Тёмная тема · Мусхаф</span>
-              <div class="phone phone--shot">
-                <div class="phone-screen">
-                  <img
-                    class="phone-shot"
-                    src="assets/mushaf-dark.png"
-                    alt="Мусхаф в тёмной теме — сура Аль-Фатиха"
-                    width="1170"
-                    height="2532"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <ul class="check-list check-list--center reveal" style="--d: 0.2s">
-            <li><strong>Переводы</strong> — Кулиев, чеченские Ибрагимов и Магомедов</li>
-            <li><strong>Хатм</strong> — прогресс чтения и дневная цель на главной</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- AZKAR EXPERIENCE -->
-      <section class="section azkar">
-        <div class="container">
-          <div class="azkar-inner reveal">
-            <span class="section-label">Поминание</span>
-            <p class="azkar-calligraphy">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ</p>
-            <p class="azkar-translation">
-              «Пречист Аллах и хвала Ему, пречист Аллах Великий»
-            </p>
-            <p class="azkar-source">67 азкаров · утро и вечер · счётчик повторений</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- APP SHOWCASE -->
-      <section class="section">
-        <div class="container showcase-layout">
-          <div class="reveal">
-            <span class="section-label">Приложение</span>
-            <h2 class="section-title">Один экран — одно намерение</h2>
-            <p class="section-sub">
-              Каждый раздел сделан так, чтобы ничего не отвлекало от главного:
-              чтения, поминания и молитвы.
-            </p>
-            <ul class="check-list">
-              <li><strong>Главная</strong> — намаз, хатм, прослушивание и азкары</li>
-              <li><strong>Прослушивание</strong> — арабский, перевод и тафсир по слоям</li>
-              <li><strong>Намаз</strong> — пять молитв и компас киблы</li>
-            </ul>
-          </div>
-
-          <div class="showcase-stage reveal" style="--d: 0.15s" id="showcase-stage">
-            <div class="showcase-glow" aria-hidden="true"></div>
-            <div class="phone" id="showcase-phone">
-              <div class="phone-screen app-screen app-screen--showcase">
-                <!-- HOME -->
-                <div class="app-pane is-active" data-pane="0">
-                  <header class="app-topbar">
-                    <span class="app-topbar-spacer"></span>
-                    <h2 class="app-topbar-title">Главная</h2>
-                    <span class="app-topbar-toggle" aria-hidden="true">🌙</span>
-                  </header>
-                  <div class="app-body-scroll">
-                    <div class="app-card">
-                      <div class="app-card-header">
-                        <svg class="app-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10l8-5 8 5v10"/><path d="M9 20v-6h6v6"/></svg>
-                        <h3 class="app-card-title">До асра</h3>
-                      </div>
-                      <p class="app-card-sub">Грозный</p>
-                      <p class="app-stat">1:12:34</p>
-                      <div class="app-progress"><i style="width: 62%"></i></div>
-                      <p class="app-stat-label">в 16:48</p>
-                    </div>
-                    <div class="app-card">
-                      <div class="app-card-header">
-                        <svg class="app-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                        <h3 class="app-card-title">Прогресс чтения Корана</h3>
-                      </div>
-                      <p class="app-stat">42%</p>
-                      <div class="app-progress"><i style="width: 42%"></i></div>
-                      <p class="app-stat-label">254 из 604 стр.</p>
-                    </div>
-                    <div class="app-card">
-                      <div class="app-card-header">
-                        <svg class="app-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14a4 4 0 0 1 4-4h1"/><path d="M4 18v-2a4 4 0 0 1 4-4h1"/><path d="M20 10a4 4 0 0 0-4-4h-1"/><path d="M20 14v2a4 4 0 0 1-4 4h-1"/></svg>
-                        <h3 class="app-card-title">Прослушивание</h3>
-                      </div>
-                      <p class="app-card-sub">Арабский · Сура 2</p>
-                      <p class="app-stat">18%</p>
-                      <div class="app-progress"><i style="width: 18%"></i></div>
-                    </div>
-                    <div class="app-card">
-                      <div class="app-card-header">
-                        <svg class="app-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--app-azkar)"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/></svg>
-                        <h3 class="app-card-title">Азкары</h3>
-                      </div>
-                      <p class="app-stat app-stat--green">68%</p>
-                      <div class="app-progress app-progress--green"><i style="width: 68%"></i></div>
-                      <p class="app-stat-label">утро и вечер</p>
-                    </div>
-                  </div>
-                  <nav class="app-tabbar" aria-hidden="true">
-                    <div class="app-tabbar-shell">
-                      <div class="app-tab is-active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></div>
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Намаз</span></div>
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h9a2 2 0 0 1 2 2v13l-5-3-5 3V6a2 2 0 0 0-2-2z"/></svg><span>Коран</span></div>
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/></svg><span>Азкары</span></div>
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg><span>Ещё</span></div>
-                    </div>
-                  </nav>
-                </div>
-                <!-- LISTENING -->
-                <div class="app-pane" data-pane="1">
-                  <header class="app-topbar">
-                    <span class="app-topbar-spacer">←</span>
-                    <h2 class="app-topbar-title">Прослушивание</h2>
-                    <span class="app-topbar-toggle" aria-hidden="true">🌙</span>
-                  </header>
-                  <div class="app-body">
-                    <p class="app-card-sub">Сура 36 · Йа Син</p>
-                    <div class="app-layer-row">
-                      <span class="app-layer-chip is-active">Арабский</span>
-                      <span class="app-layer-chip">Перевод</span>
-                      <span class="app-layer-chip">Тафсир</span>
-                    </div>
-                    <p class="app-arabic">يسٓ ۝ وَالْقُرْآنِ الْحَكِيمِ</p>
-                    <div class="app-playback">
-                      <div class="app-play-btn" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                      </div>
-                      <div class="app-play-meta">Араб + перевод<br />Аят 1 / 83</div>
-                    </div>
-                    <div class="app-progress"><i style="width: 12%"></i></div>
-                    <p class="app-stat-label">312 из 6236 аятов</p>
-                  </div>
-                  <nav class="app-tabbar" aria-hidden="true">
-                    <div class="app-tabbar-shell">
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></div>
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Намаз</span></div>
-                      <div class="app-tab is-active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h9a2 2 0 0 1 2 2v13l-5-3-5 3V6a2 2 0 0 0-2-2z"/></svg><span>Коран</span></div>
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/></svg><span>Азкары</span></div>
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg><span>Ещё</span></div>
-                    </div>
-                  </nav>
-                </div>
-                <!-- NAMAZ -->
-                <div class="app-pane" data-pane="2">
-                  <header class="app-topbar">
-                    <span class="app-topbar-spacer"></span>
-                    <h2 class="app-topbar-title">Намаз</h2>
-                    <span class="app-topbar-toggle" aria-hidden="true">🌙</span>
-                  </header>
-                  <div class="app-body">
-                    <p class="app-city">Грозный · сегодня</p>
-                    <div class="app-prayer-list">
-                      <div class="app-prayer-row"><span class="app-prayer-name">Фаджр</span><span class="app-prayer-time">04:02</span></div>
-                      <div class="app-prayer-row"><span class="app-prayer-name">Восход</span><span class="app-prayer-time">05:28</span></div>
-                      <div class="app-prayer-row"><span class="app-prayer-name">Зухр</span><span class="app-prayer-time">12:31</span></div>
-                      <div class="app-prayer-row is-next"><span class="app-prayer-name">Аср</span><span class="app-prayer-time">16:48</span></div>
-                      <div class="app-prayer-row"><span class="app-prayer-name">Магриб</span><span class="app-prayer-time">20:14</span></div>
-                      <div class="app-prayer-row"><span class="app-prayer-name">Иша</span><span class="app-prayer-time">21:52</span></div>
-                    </div>
-                    <div class="app-qibla-btn">
-                      <span>Компас киблы</span>
-                      <strong>218° → Кааба</strong>
-                    </div>
-                  </div>
-                  <nav class="app-tabbar" aria-hidden="true">
-                    <div class="app-tabbar-shell">
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></div>
-                      <div class="app-tab is-active"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#183629" stroke-width="2"/></svg><span>Намаз</span></div>
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h9a2 2 0 0 1 2 2v13l-5-3-5 3V6a2 2 0 0 0-2-2z"/></svg><span>Коран</span></div>
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/></svg><span>Азкары</span></div>
-                      <div class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg><span>Ещё</span></div>
-                    </div>
-                  </nav>
-                </div>
-              </div>
-            </div>
-            <div class="showcase-dots" role="tablist" aria-label="Экраны приложения">
-              <button type="button" class="is-active" aria-label="Главный экран"></button>
-              <button type="button" aria-label="Режим прослушивания"></button>
-              <button type="button" aria-label="Экран намаза"></button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- STATISTICS -->
-      <section class="section section--compact">
-        <div class="container">
-          <div class="stats-grid">
-            <div class="stat-card reveal" style="--d: 0s">
-              <div class="stat-value" data-count="114">0</div>
-              <div class="stat-label">Сур Корана</div>
-            </div>
-            <div class="stat-card reveal" style="--d: 0.08s">
-              <div class="stat-value" data-count="6236">0</div>
-              <div class="stat-label">Аятов</div>
-            </div>
-            <div class="stat-card reveal" style="--d: 0.16s">
-              <div class="stat-value" data-count="67">0</div>
-              <div class="stat-label">Азкаров</div>
-            </div>
-            <div class="stat-card reveal" style="--d: 0.24s">
-              <div class="stat-value" data-count="99">0</div>
-              <div class="stat-label">Имён Аллаха</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TRUST -->
-      <section class="section">
-        <div class="container">
-          <div class="center reveal">
-            <span class="section-label">Принципы</span>
-            <h2 class="section-title">Сделано с уважением к вам</h2>
-          </div>
-          <div class="trust-grid">
-            <div class="trust-card reveal" style="--d: 0s">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg>
-              </div>
-              <div class="trust-card-body">
-                <h3>Без рекламы</h3>
-                <p>Никаких баннеров — только Коран, азкары и намаз.</p>
-              </div>
-            </div>
-            <div class="trust-card reveal" style="--d: 0.08s">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-              </div>
-              <div class="trust-card-body">
-                <h3>Офлайн доступ</h3>
-                <p>Тексты, переводы и скачанные аудио-пакеты чтецов.</p>
-              </div>
-            </div>
-            <div class="trust-card reveal" style="--d: 0.16s">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              </div>
-              <div class="trust-card-body">
-                <h3>Быстрая работа</h3>
-                <p>Данные на устройстве — интернет нужен только для загрузки нового контента.</p>
-              </div>
-            </div>
-            <div class="trust-card reveal" style="--d: 0.24s">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              </div>
-              <div class="trust-card-body">
-                <h3>Конфиденциальность</h3>
-                <p>Без аккаунта. Прогресс и настройки — только на телефоне.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- DOWNLOAD CTA -->
-      <section class="section" id="download">
-        <div class="container">
-          <div class="cta-panel reveal">
-            <span class="section-label">Скачать</span>
-            <h2 class="section-title">Начните сегодня</h2>
-            <p class="section-sub">
-              Бесплатно для Android и iOS.
-            </p>
-            <div class="download-cta">
-              <div class="download-primary-actions">
-                <a
-                  class="btn btn-gold btn-stack btn-disabled"
-                  data-link="appstore"
-                  aria-disabled="true"
-                  data-magnetic
-                  data-ripple
-                >
-                  <span class="btn-label">Скачать на iPhone</span>
-                  <span class="btn-sub">App Store</span>
-                </a>
-                <a
-                  class="btn btn-gold btn-stack btn-disabled"
-                  data-link="googleplay"
-                  aria-disabled="true"
-                  data-magnetic
-                  data-ripple
-                >
-                  <span class="btn-label">Скачать на Android</span>
-                  <span class="btn-sub">Google Play</span>
-                </a>
-              </div>
-              <div
-                id="cta-android-panel"
-                class="download-android-panel"
-                role="region"
-                aria-label="Другие способы скачивания для Android"
-              >
-                <p class="download-android-heading">Другие способы для Android</p>
-                <div class="download-android-options">
-                  <a
-                    class="btn btn-equal btn-stack btn-download-secondary btn-disabled"
-                    data-link="rustore"
-                    aria-disabled="true"
-                    data-magnetic
-                    data-ripple
-                  >
-                    <span class="btn-label">RuStore</span>
-                    <span class="btn-sub">магазин приложений</span>
-                  </a>
-                  <a
-                    class="btn btn-equal btn-stack btn-download-secondary btn-disabled"
-                    data-link="apk"
-                    aria-disabled="true"
-                    data-magnetic
-                    data-ripple
-                  >
-                    <span class="btn-label">APK-файл</span>
-                    <span class="btn-sub">прямая установка</span>
-                  </a>
-                </div>
-                <p class="download-android-note">
-                  При установке файла разрешите установку из неизвестных источников в настройках Android.
-                </p>
-              </div>
-              <div class="download-share">
-                <button type="button" class="btn btn-ghost btn-share" data-action="share" data-magnetic data-ripple>
-                  <svg class="btn-share-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      fill="currentColor"
-                      d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"
-                    />
-                  </svg>
-                  Поделиться
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section other-projects" aria-labelledby="projects-title">
-        <div class="container">
-          <div class="center reveal">
-            <span class="section-label">Проекты автора</span>
-            <h2 class="section-title" id="projects-title">Другие проекты</h2>
-            <p class="section-sub">Ещё несколько идей и полезных сервисов автора.</p>
-          </div>
-
-          <div class="projects-grid">
-            <a class="project-card reveal" data-project-link="drewo" aria-label="Открыть Древо в новой вкладке">
+  </div>
+ </div>
+ <div class="rail wrap">
+  <div role="group" aria-label="Разделы приложения" class="steps">
+   <button data-go="0" aria-pressed="true"><svg aria-hidden="true"><use href="#dawn"/></svg><span>Коран</span></button>
+   <span class="line"><i></i></span>
+   <button data-go="1" aria-pressed="false"><svg aria-hidden="true"><use href="#noon"/></svg><span>Намаз</span></button>
+   <span class="line"><i></i></span>
+   <button data-go="2" aria-pressed="false"><svg aria-hidden="true"><use href="#dusk"/></svg><span>Азкары</span></button>
+  </div>
+  <button class="next" aria-label="Следующий раздел"><span>Листайте ниже</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+ </div>
+ <div class="sr" role="status" aria-live="polite"></div>
+ </div>
+</section>
+<section class="more" id="details" aria-labelledby="more-title">
+ <div class="wrap features">
+  <div>
+   <h2 id="more-title">О приложении</h2>
+  </div>
+  <div class="faq"><details open><summary>Как посмотреть перевод аята?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Удерживайте палец на аяте. Откроется окно с переводом и тафсиром. На русском доступен перевод Кулиева, на чеченском можно выбрать перевод Ибрагимова или Магомедова.</p></details>
+<details><summary>Как слушать в дороге без интернета?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>В настройках выберите чтеца и заранее скачайте его записи. Потом их можно слушать без интернета, в том числе с выключенным экраном.</p></details>
+<details><summary>Можно повторять один аят?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Да. В плеере нажмите на значок повтора один раз, чтобы повторять страницу, и ещё раз для повтора аята.</p></details>
+<details><summary>Где найти утренние и вечерние азкары?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Внизу экрана откройте «Азкары». Там есть отдельные наборы для утра и вечера. Часто читаемые зикры можно добавить в свой набор.</p></details></div>
+ </div>
+</section>
+<section class="install" id="download" aria-labelledby="dl-title">
+ <div class="wrap end">
+  <div class="endcopy">
+   <a class="brand" href="#story"><svg aria-hidden="true"><use href="#emblem"/></svg>Коран и Азкары</a>
+   <h2 id="dl-title">Скачать</h2>
+   <p>Бесплатно для iPhone и Android. Без рекламы.</p>
+   <button class="share-link" type="button" data-action="share"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>Поделиться</button>
+  </div>
+  <div id="options">
+   <div class="shops">
+    <a id="btn-appstore" data-link="appstore" href="https://apps.apple.com/app/id6782619598" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#apple"/></svg><span><small>Для iPhone</small>App Store</span><svg aria-hidden="true"><use href="#away"/></svg></a>
+    <a id="btn-googleplay" data-link="googleplay" href="https://play.google.com/store/apps/details?id=com.sheyhmansur.quranapp" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#google"/></svg><span><small>Для Android</small>Google Play</span><svg aria-hidden="true"><use href="#away"/></svg></a>
+    <a id="btn-rustore" data-link="rustore" href="https://www.rustore.ru/catalog/app/com.sheyhmansur.quranapp" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#down"/></svg><span><small>Для Android</small>RuStore</span><svg aria-hidden="true"><use href="#away"/></svg></a>
+    <details class="apk"><summary>Установить через APK<svg aria-hidden="true"><use href="#plus"/></svg></summary>
+     <p>Для Android, если нет доступа к магазину приложений.</p>
+     <a class="apklink" id="btn-apk" data-link="apk" href="https://github.com/mansurkhatuev-coder/QuranAppWebsite/releases/download/v1.0.27/app-release.apk" download rel="noopener noreferrer">Скачать APK <svg aria-hidden="true"><use href="#down"/></svg></a>
+    </details>
+   </div>
+   <div class="scan"><svg class="qr" viewBox="0 0 37 37" role="img" aria-label="QR-код страницы загрузки на waydean.ru" shape-rendering="crispEdges"><rect width="100%" height="100%" rx="2" fill="#fff"/><path d="M4 4h1v1h-1ZM5 4h1v1h-1ZM6 4h1v1h-1ZM7 4h1v1h-1ZM8 4h1v1h-1ZM9 4h1v1h-1ZM10 4h1v1h-1ZM12 4h1v1h-1ZM13 4h1v1h-1ZM14 4h1v1h-1ZM19 4h1v1h-1ZM20 4h1v1h-1ZM21 4h1v1h-1ZM26 4h1v1h-1ZM27 4h1v1h-1ZM28 4h1v1h-1ZM29 4h1v1h-1ZM30 4h1v1h-1ZM31 4h1v1h-1ZM32 4h1v1h-1ZM4 5h1v1h-1ZM10 5h1v1h-1ZM12 5h1v1h-1ZM14 5h1v1h-1ZM15 5h1v1h-1ZM16 5h1v1h-1ZM20 5h1v1h-1ZM21 5h1v1h-1ZM23 5h1v1h-1ZM26 5h1v1h-1ZM32 5h1v1h-1ZM4 6h1v1h-1ZM6 6h1v1h-1ZM7 6h1v1h-1ZM8 6h1v1h-1ZM10 6h1v1h-1ZM12 6h1v1h-1ZM13 6h1v1h-1ZM15 6h1v1h-1ZM19 6h1v1h-1ZM20 6h1v1h-1ZM24 6h1v1h-1ZM26 6h1v1h-1ZM28 6h1v1h-1ZM29 6h1v1h-1ZM30 6h1v1h-1ZM32 6h1v1h-1ZM4 7h1v1h-1ZM6 7h1v1h-1ZM7 7h1v1h-1ZM8 7h1v1h-1ZM10 7h1v1h-1ZM13 7h1v1h-1ZM14 7h1v1h-1ZM16 7h1v1h-1ZM20 7h1v1h-1ZM21 7h1v1h-1ZM23 7h1v1h-1ZM24 7h1v1h-1ZM26 7h1v1h-1ZM28 7h1v1h-1ZM29 7h1v1h-1ZM30 7h1v1h-1ZM32 7h1v1h-1ZM4 8h1v1h-1ZM6 8h1v1h-1ZM7 8h1v1h-1ZM8 8h1v1h-1ZM10 8h1v1h-1ZM12 8h1v1h-1ZM14 8h1v1h-1ZM15 8h1v1h-1ZM18 8h1v1h-1ZM19 8h1v1h-1ZM20 8h1v1h-1ZM22 8h1v1h-1ZM23 8h1v1h-1ZM26 8h1v1h-1ZM28 8h1v1h-1ZM29 8h1v1h-1ZM30 8h1v1h-1ZM32 8h1v1h-1ZM4 9h1v1h-1ZM10 9h1v1h-1ZM14 9h1v1h-1ZM19 9h1v1h-1ZM20 9h1v1h-1ZM26 9h1v1h-1ZM32 9h1v1h-1ZM4 10h1v1h-1ZM5 10h1v1h-1ZM6 10h1v1h-1ZM7 10h1v1h-1ZM8 10h1v1h-1ZM9 10h1v1h-1ZM10 10h1v1h-1ZM12 10h1v1h-1ZM14 10h1v1h-1ZM16 10h1v1h-1ZM18 10h1v1h-1ZM20 10h1v1h-1ZM22 10h1v1h-1ZM24 10h1v1h-1ZM26 10h1v1h-1ZM27 10h1v1h-1ZM28 10h1v1h-1ZM29 10h1v1h-1ZM30 10h1v1h-1ZM31 10h1v1h-1ZM32 10h1v1h-1ZM15 11h1v1h-1ZM16 11h1v1h-1ZM17 11h1v1h-1ZM19 11h1v1h-1ZM20 11h1v1h-1ZM22 11h1v1h-1ZM23 11h1v1h-1ZM4 12h1v1h-1ZM7 12h1v1h-1ZM8 12h1v1h-1ZM9 12h1v1h-1ZM10 12h1v1h-1ZM11 12h1v1h-1ZM12 12h1v1h-1ZM13 12h1v1h-1ZM14 12h1v1h-1ZM16 12h1v1h-1ZM17 12h1v1h-1ZM21 12h1v1h-1ZM23 12h1v1h-1ZM25 12h1v1h-1ZM28 12h1v1h-1ZM30 12h1v1h-1ZM31 12h1v1h-1ZM32 12h1v1h-1ZM4 13h1v1h-1ZM5 13h1v1h-1ZM6 13h1v1h-1ZM8 13h1v1h-1ZM9 13h1v1h-1ZM11 13h1v1h-1ZM13 13h1v1h-1ZM15 13h1v1h-1ZM16 13h1v1h-1ZM17 13h1v1h-1ZM20 13h1v1h-1ZM21 13h1v1h-1ZM22 13h1v1h-1ZM23 13h1v1h-1ZM27 13h1v1h-1ZM28 13h1v1h-1ZM30 13h1v1h-1ZM31 13h1v1h-1ZM10 14h1v1h-1ZM14 14h1v1h-1ZM15 14h1v1h-1ZM17 14h1v1h-1ZM19 14h1v1h-1ZM20 14h1v1h-1ZM21 14h1v1h-1ZM27 14h1v1h-1ZM28 14h1v1h-1ZM30 14h1v1h-1ZM5 15h1v1h-1ZM6 15h1v1h-1ZM9 15h1v1h-1ZM15 15h1v1h-1ZM17 15h1v1h-1ZM20 15h1v1h-1ZM21 15h1v1h-1ZM22 15h1v1h-1ZM23 15h1v1h-1ZM25 15h1v1h-1ZM26 15h1v1h-1ZM28 15h1v1h-1ZM29 15h1v1h-1ZM32 15h1v1h-1ZM4 16h1v1h-1ZM7 16h1v1h-1ZM8 16h1v1h-1ZM10 16h1v1h-1ZM15 16h1v1h-1ZM16 16h1v1h-1ZM17 16h1v1h-1ZM19 16h1v1h-1ZM20 16h1v1h-1ZM23 16h1v1h-1ZM24 16h1v1h-1ZM26 16h1v1h-1ZM27 16h1v1h-1ZM32 16h1v1h-1ZM4 17h1v1h-1ZM6 17h1v1h-1ZM8 17h1v1h-1ZM9 17h1v1h-1ZM11 17h1v1h-1ZM13 17h1v1h-1ZM14 17h1v1h-1ZM15 17h1v1h-1ZM16 17h1v1h-1ZM17 17h1v1h-1ZM18 17h1v1h-1ZM20 17h1v1h-1ZM21 17h1v1h-1ZM22 17h1v1h-1ZM24 17h1v1h-1ZM26 17h1v1h-1ZM27 17h1v1h-1ZM28 17h1v1h-1ZM29 17h1v1h-1ZM30 17h1v1h-1ZM31 17h1v1h-1ZM32 17h1v1h-1ZM4 18h1v1h-1ZM5 18h1v1h-1ZM6 18h1v1h-1ZM7 18h1v1h-1ZM9 18h1v1h-1ZM10 18h1v1h-1ZM12 18h1v1h-1ZM13 18h1v1h-1ZM14 18h1v1h-1ZM15 18h1v1h-1ZM16 18h1v1h-1ZM17 18h1v1h-1ZM20 18h1v1h-1ZM21 18h1v1h-1ZM23 18h1v1h-1ZM24 18h1v1h-1ZM25 18h1v1h-1ZM26 18h1v1h-1ZM27 18h1v1h-1ZM28 18h1v1h-1ZM30 18h1v1h-1ZM32 18h1v1h-1ZM6 19h1v1h-1ZM8 19h1v1h-1ZM9 19h1v1h-1ZM11 19h1v1h-1ZM13 19h1v1h-1ZM14 19h1v1h-1ZM16 19h1v1h-1ZM19 19h1v1h-1ZM23 19h1v1h-1ZM25 19h1v1h-1ZM26 19h1v1h-1ZM30 19h1v1h-1ZM32 19h1v1h-1ZM4 20h1v1h-1ZM8 20h1v1h-1ZM10 20h1v1h-1ZM12 20h1v1h-1ZM14 20h1v1h-1ZM16 20h1v1h-1ZM18 20h1v1h-1ZM20 20h1v1h-1ZM23 20h1v1h-1ZM24 20h1v1h-1ZM29 20h1v1h-1ZM4 21h1v1h-1ZM5 21h1v1h-1ZM7 21h1v1h-1ZM8 21h1v1h-1ZM9 21h1v1h-1ZM13 21h1v1h-1ZM15 21h1v1h-1ZM16 21h1v1h-1ZM17 21h1v1h-1ZM18 21h1v1h-1ZM20 21h1v1h-1ZM21 21h1v1h-1ZM22 21h1v1h-1ZM23 21h1v1h-1ZM28 21h1v1h-1ZM30 21h1v1h-1ZM31 21h1v1h-1ZM4 22h1v1h-1ZM5 22h1v1h-1ZM7 22h1v1h-1ZM8 22h1v1h-1ZM10 22h1v1h-1ZM11 22h1v1h-1ZM14 22h1v1h-1ZM15 22h1v1h-1ZM16 22h1v1h-1ZM19 22h1v1h-1ZM21 22h1v1h-1ZM22 22h1v1h-1ZM23 22h1v1h-1ZM28 22h1v1h-1ZM29 22h1v1h-1ZM32 22h1v1h-1ZM4 23h1v1h-1ZM5 23h1v1h-1ZM6 23h1v1h-1ZM8 23h1v1h-1ZM13 23h1v1h-1ZM16 23h1v1h-1ZM18 23h1v1h-1ZM23 23h1v1h-1ZM26 23h1v1h-1ZM28 23h1v1h-1ZM29 23h1v1h-1ZM30 23h1v1h-1ZM4 24h1v1h-1ZM5 24h1v1h-1ZM9 24h1v1h-1ZM10 24h1v1h-1ZM11 24h1v1h-1ZM13 24h1v1h-1ZM14 24h1v1h-1ZM15 24h1v1h-1ZM16 24h1v1h-1ZM17 24h1v1h-1ZM18 24h1v1h-1ZM19 24h1v1h-1ZM20 24h1v1h-1ZM21 24h1v1h-1ZM23 24h1v1h-1ZM24 24h1v1h-1ZM25 24h1v1h-1ZM26 24h1v1h-1ZM27 24h1v1h-1ZM28 24h1v1h-1ZM29 24h1v1h-1ZM30 24h1v1h-1ZM31 24h1v1h-1ZM12 25h1v1h-1ZM15 25h1v1h-1ZM16 25h1v1h-1ZM18 25h1v1h-1ZM22 25h1v1h-1ZM23 25h1v1h-1ZM24 25h1v1h-1ZM28 25h1v1h-1ZM29 25h1v1h-1ZM4 26h1v1h-1ZM5 26h1v1h-1ZM6 26h1v1h-1ZM7 26h1v1h-1ZM8 26h1v1h-1ZM9 26h1v1h-1ZM10 26h1v1h-1ZM12 26h1v1h-1ZM13 26h1v1h-1ZM16 26h1v1h-1ZM18 26h1v1h-1ZM21 26h1v1h-1ZM23 26h1v1h-1ZM24 26h1v1h-1ZM26 26h1v1h-1ZM28 26h1v1h-1ZM29 26h1v1h-1ZM4 27h1v1h-1ZM10 27h1v1h-1ZM12 27h1v1h-1ZM13 27h1v1h-1ZM15 27h1v1h-1ZM16 27h1v1h-1ZM18 27h1v1h-1ZM19 27h1v1h-1ZM21 27h1v1h-1ZM22 27h1v1h-1ZM23 27h1v1h-1ZM24 27h1v1h-1ZM28 27h1v1h-1ZM32 27h1v1h-1ZM4 28h1v1h-1ZM6 28h1v1h-1ZM7 28h1v1h-1ZM8 28h1v1h-1ZM10 28h1v1h-1ZM12 28h1v1h-1ZM14 28h1v1h-1ZM16 28h1v1h-1ZM17 28h1v1h-1ZM18 28h1v1h-1ZM21 28h1v1h-1ZM22 28h1v1h-1ZM23 28h1v1h-1ZM24 28h1v1h-1ZM25 28h1v1h-1ZM26 28h1v1h-1ZM27 28h1v1h-1ZM28 28h1v1h-1ZM29 28h1v1h-1ZM4 29h1v1h-1ZM6 29h1v1h-1ZM7 29h1v1h-1ZM8 29h1v1h-1ZM10 29h1v1h-1ZM12 29h1v1h-1ZM15 29h1v1h-1ZM21 29h1v1h-1ZM22 29h1v1h-1ZM23 29h1v1h-1ZM31 29h1v1h-1ZM4 30h1v1h-1ZM6 30h1v1h-1ZM7 30h1v1h-1ZM8 30h1v1h-1ZM10 30h1v1h-1ZM13 30h1v1h-1ZM14 30h1v1h-1ZM16 30h1v1h-1ZM17 30h1v1h-1ZM18 30h1v1h-1ZM19 30h1v1h-1ZM21 30h1v1h-1ZM23 30h1v1h-1ZM25 30h1v1h-1ZM27 30h1v1h-1ZM28 30h1v1h-1ZM30 30h1v1h-1ZM31 30h1v1h-1ZM32 30h1v1h-1ZM4 31h1v1h-1ZM10 31h1v1h-1ZM13 31h1v1h-1ZM14 31h1v1h-1ZM17 31h1v1h-1ZM20 31h1v1h-1ZM21 31h1v1h-1ZM22 31h1v1h-1ZM23 31h1v1h-1ZM25 31h1v1h-1ZM27 31h1v1h-1ZM29 31h1v1h-1ZM30 31h1v1h-1ZM32 31h1v1h-1ZM4 32h1v1h-1ZM5 32h1v1h-1ZM6 32h1v1h-1ZM7 32h1v1h-1ZM8 32h1v1h-1ZM9 32h1v1h-1ZM10 32h1v1h-1ZM12 32h1v1h-1ZM15 32h1v1h-1ZM17 32h1v1h-1ZM19 32h1v1h-1ZM21 32h1v1h-1ZM23 32h1v1h-1ZM24 32h1v1h-1ZM25 32h1v1h-1ZM26 32h1v1h-1ZM28 32h1v1h-1ZM29 32h1v1h-1Z" fill="#071511"/></svg><p>Откройте страницу загрузки с помощью камеры телефона</p></div>
+  </div>
+ </div>
+</section>
+<section class="other-projects" aria-labelledby="projects-title">
+ <div class="wrap"><div class="project-heading">
+<h2 id="projects-title">Другие проекты</h2><a class="projects-all" href="projects.html">Смотреть все проекты <svg aria-hidden="true"><use href="#away"/></svg></a>
+</div>
+<div class="projects-grid">
+            <a class="project-card" data-project-link="drewo" aria-label="Открыть Древо в новой вкладке">
               <span class="project-card__visual" aria-hidden="true">
                 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5 15 17h6L11 29h10v13h6V29h10L27 17h6L24 5Z" /></svg>
               </span>
@@ -658,7 +295,7 @@
               <span class="project-card__arrow" aria-hidden="true">↗</span>
             </a>
 
-            <a class="project-card reveal" data-project-link="khatuevSite" aria-label="Открыть сайт Хатуева в новой вкладке">
+            <a class="project-card" data-project-link="khatuevSite" aria-label="Открыть сайт Хатуева в новой вкладке">
               <span class="project-card__visual" aria-hidden="true">
                 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9" width="34" height="30" rx="5" /><path d="M7 17h34M15 13h.01M20 13h.01M14 25h20M14 31h13" /></svg>
               </span>
@@ -669,7 +306,7 @@
               <span class="project-card__arrow" aria-hidden="true">↗</span>
             </a>
 
-            <a class="project-card reveal" data-project-link="mansGame" aria-label="Открыть Man's Game в новой вкладке">
+            <a class="project-card" data-project-link="mansGame" aria-label="Открыть Man's Game в новой вкладке">
               <span class="project-card__visual" aria-hidden="true">
                 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 16h18c5 0 8 4 9 11l1 5c.6 4-3.7 6.5-6.7 3.8L29 30H19l-7.3 5.8C8.7 38.5 4.4 36 5 32l1-5c1-7 4-11 9-11Z" /><path d="M14 24h8M18 20v8M31 23h.01M36 27h.01" /></svg>
               </span>
@@ -680,7 +317,7 @@
               <span class="project-card__arrow" aria-hidden="true">↗</span>
             </a>
 
-            <a class="project-card reveal" data-project-link="halalInstallments" aria-label="Открыть сервис халяльной рассрочки в новой вкладке">
+            <a class="project-card" data-project-link="halalInstallments" aria-label="Открыть сервис халяльной рассрочки в новой вкладке">
               <span class="project-card__visual" aria-hidden="true">
                 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10" width="34" height="28" rx="5" /><path d="M7 19h34M14 28h10M31 28h.01M14 33h6" /></svg>
               </span>
@@ -690,39 +327,96 @@
               </span>
               <span class="project-card__arrow" aria-hidden="true">↗</span>
             </a>
-          </div>
-          <div class="projects-more">
-            <a class="projects-more__link" href="projects.html">
-              <span>Смотреть все проекты</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="container">
-        <nav class="footer-links" aria-label="Дополнительные страницы">
-          <a href="privacy.html">Политика конфиденциальности</a>
-          <a href="support.html">Поддержка</a>
-          <a href="admin/">Админка</a>
-        </nav>
-        <p>© <span id="copyright-year"></span> Коран и Азкары</p>
+          </div></div>
+</section>
+</main>
+<footer><div class="wrap"><a href="#story" class="up">В начало <svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="privacy.html" target="_blank" rel="noopener">Конфиденциальность</a><a href="support.html" target="_blank" rel="noopener">Поддержка</a><a href="projects.html" target="_blank" rel="noopener">Другие проекты</a><a href="admin/">Админка</a><span class="copyright">© <span id="copyright-year"></span> Коран и Азкары</span></div></footer>
+<svg class="library" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="fmGold" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="#885328"/><stop offset=".14" stop-color="#e2bb67"/><stop offset=".31" stop-color="#fff3ba"/><stop offset=".5" stop-color="#b47b30"/><stop offset=".76" stop-color="#f9d782"/><stop offset="1" stop-color="#a27328"/></linearGradient><linearGradient id="fmMatte" x1="0" x2=".95" y1="0" y2=".5"><stop stop-color="#956127"/><stop offset=".25" stop-color="#d0a44c"/><stop offset=".49" stop-color="#ae7626"/><stop offset=".75" stop-color="#e4bd6d"/><stop offset="1" stop-color="#b77e2c"/></linearGradient><g id="fmPetal"><path d="M-5 0Q-1-8 9-4L14 0L9 4Q-1 8-5 0Z" fill="#916431" stroke="#f4d28a" stroke-width="1"/><path d="M-2 0L6 -1.6L11 0L6 1.6Z" fill="#f3c271"/></g><g id="fmRosette"><path d="M50,0L34.184,14.159L35.355,35.355L14.159,34.184L0,50L-14.159,34.184L-35.355,35.355L-34.184,14.159L-50,0L-34.184,-14.159L-35.355,-35.355L-14.159,-34.184L0,-50L14.159,-34.184L35.355,-35.355L34.184,-14.159Z" fill="#67451f" stroke="#c29848" stroke-width="2"/><path d="M46,0L31.412,13.011L32.527,32.527L13.011,31.412L0,46L-13.011,31.412L-32.527,32.527L-31.412,13.011L-46,0L-31.412,-13.011L-32.527,-32.527L-13.011,-31.412L0,-46L13.011,-31.412L32.527,-32.527L31.412,-13.011Z" fill="#402918" stroke="#fbe8b6" stroke-width="1.6"/><use href="#fmPetal" transform="translate(28,0) rotate(0) scale(1.08)"/><use href="#fmPetal" transform="translate(19.799,19.799) rotate(45) scale(1.08)"/><use href="#fmPetal" transform="translate(0,28) rotate(90) scale(1.08)"/><use href="#fmPetal" transform="translate(-19.799,19.799) rotate(135) scale(1.08)"/><use href="#fmPetal" transform="translate(-28,0) rotate(180) scale(1.08)"/><use href="#fmPetal" transform="translate(-19.799,-19.799) rotate(225) scale(1.08)"/><use href="#fmPetal" transform="translate(0,-28) rotate(270) scale(1.08)"/><use href="#fmPetal" transform="translate(19.799,-19.799) rotate(315) scale(1.08)"/><use href="#fmPetal" transform="translate(23.097,9.567) rotate(22.5) scale(0.75)"/><use href="#fmPetal" transform="translate(9.567,23.097) rotate(67.5) scale(0.75)"/><use href="#fmPetal" transform="translate(-9.567,23.097) rotate(112.5) scale(0.75)"/><use href="#fmPetal" transform="translate(-23.097,9.567) rotate(157.5) scale(0.75)"/><use href="#fmPetal" transform="translate(-23.097,-9.567) rotate(202.5) scale(0.75)"/><use href="#fmPetal" transform="translate(-9.567,-23.097) rotate(247.5) scale(0.75)"/><use href="#fmPetal" transform="translate(9.567,-23.097) rotate(292.5) scale(0.75)"/><use href="#fmPetal" transform="translate(23.097,-9.567) rotate(337.5) scale(0.75)"/><path d="M20,0L12.01,4.975L14.142,14.142L4.975,12.01L0,20L-4.975,12.01L-14.142,14.142L-12.01,4.975L-20,0L-12.01,-4.975L-14.142,-14.142L-4.975,-12.01L0,-20L4.975,-12.01L14.142,-14.142L12.01,-4.975Z" fill="#ebc47a"/><path d="M12.934,5.358L6.364,6.364L5.358,12.934L0,9L-5.358,12.934L-6.364,6.364L-12.934,5.358L-9,0L-12.934,-5.358L-6.364,-6.364L-5.358,-12.934L0,-9L5.358,-12.934L6.364,-6.364L12.934,-5.358L9,0Z" fill="#422a12"/><circle r="5" fill="#e1ae5e"/></g><g id="fmSeal"><path d="M63,32L57.114,38.729L58.847,47.5L50.385,50.385L47.5,58.847L38.729,57.114L32,63L25.271,57.114L16.5,58.847L13.615,50.385L5.153,47.5L6.886,38.729L1,32L6.886,25.271L5.153,16.5L13.615,13.615L16.5,5.153L25.271,6.886L32,1L38.729,6.886L47.5,5.153L50.385,13.615L58.847,16.5L57.114,25.271Z" fill="#b88737" stroke="#a56821" stroke-width=".75"/><path d="M60.8,32L55.569,38.315L56.942,46.4L49.253,49.253L46.4,56.942L38.315,55.569L32,60.8L25.685,55.569L17.6,56.942L14.747,49.253L7.058,46.4L8.431,38.315L3.2,32L8.431,25.685L7.058,17.6L14.747,14.747L17.6,7.058L25.685,8.431L32,3.2L38.315,8.431L46.4,7.058L49.253,14.747L56.942,17.6L55.569,25.685Z" fill="#ffefbf"/><circle cx="32" cy="32" r="22.2" fill="var(--numfill,#fffbef)" stroke="#b4802a" stroke-width="2"/></g><pattern id="fmNet" x="0" y="0" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#f5ce75" stroke-width=".76"><path d="M54,28L46.385,35.615L46.385,46.385L35.615,46.385L28,54L20.385,46.385L9.615,46.385L9.615,35.615L2,28L9.615,20.385L9.615,9.615L20.385,9.615L28,2L35.615,9.615L46.385,9.615L46.385,20.385ZM0 0L56 56M56 0L0 56M28 0L56 28L28 56L0 28Z"/><rect x="10" y="10" width="36" height="36"/><path d="M40,28L35.853,31.253L36.485,36.485L31.253,35.853L28,40L24.747,35.853L19.515,36.485L20.147,31.253L16,28L20.147,24.747L19.515,19.515L24.747,20.147L28,16L31.253,20.147L36.485,19.515L35.853,24.747Z" fill="#312014"/></g><circle cx="28" cy="28" r="2" fill="#efc177"/></pattern><g id="fmCorner"><path d="M0 0H82Q69 0 62 12L49 12L41 20L30 20L20 30V41L12 49V62Q0 69 0 82Z" fill="#573b1d" stroke="#bc974e" stroke-width="1.2"/><path d="M6 57L6 6H57M11 41V11H41M0 70L8 62M70 0L62 8" stroke="#cfac5f" stroke-width=".92" fill="none"/><use href="#fmRosette" transform="translate(17 17) scale(0.34)"/><use href="#fmRosette" transform="translate(8 41) scale(0.14)"/><use href="#fmRosette" transform="translate(41 8) scale(0.14)"/><path fill="#c89b48" d="M38,33L34.697,34.697L33,38L31.303,34.697L28,33L31.303,31.303L33,28L34.697,31.303Z"/><path d="M0 89Q4 74 16 66V51L24 42V32L32 24H42L51 16H66Q74 4 89 0" fill="none" stroke="#bf8e3f" stroke-width="1.15"/></g><g id="fmEdge"><path d="M-75 0H75M-43 0L-30 6H30L43 0" stroke="#bc9241" fill="none" stroke-width="1"/><use href="#fmRosette" transform="translate(0 1) scale(0.26)"/><use href="#fmRosette" transform="translate(21 1) scale(0.12)"/><use href="#fmRosette" transform="translate(-21 1) scale(0.12)"/><path fill="#b67e27" d="M44,0L41.358,1.358L40,4L38.642,1.358L36,0L38.642,-1.358L40,-4L41.358,-1.358Z"/><path fill="#b67e27" d="M-36,0L-38.642,1.358L-40,4L-41.358,1.358L-44,0L-41.358,-1.358L-40,-4L-38.642,-1.358Z"/></g><g id="fmSpandrel"><path d="M1 1H136L117 12L108 35L117 58L136 69H1Z" fill="#432c13"/><path d="M1 1H136L117 12L108 35L117 58L136 69H1Z" fill="url(#fmNet)" opacity=".34"/><path d="M0 1H135L117 12L108 35L117 58L135 69H0M0 5H119L113 10L104 35L113 60L119 65H0" stroke="#d4aa60" stroke-width="1.5" fill="none"/><use href="#fmRosette" transform="translate(55 35) scale(0.58)"/><use href="#fmRosette" transform="translate(18 35) scale(0.28)"/><use href="#fmRosette" transform="translate(91 35) scale(0.28)"/><use href="#fmRosette" transform="translate(27 12) scale(0.14)"/><use href="#fmRosette" transform="translate(83 12) scale(0.14)"/><use href="#fmRosette" transform="translate(27 58) scale(0.14)"/><use href="#fmRosette" transform="translate(83 58) scale(0.14)"/></g>
+<symbol id="fmDay" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7.5" stroke="none" fill="currentColor"/><path d="M16 1.8v3.7" transform="rotate(0 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(45 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(90 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(135 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(180 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(225 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(270 16 16)" stroke-width="1.7"/><path d="M16 1.8v3.7" transform="rotate(315 16 16)" stroke-width="1.7"/></symbol>
+<symbol id="fmBook" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 4.7v14c3-.9 7-.7 10 1.3 3-2 7-2.2 10-1.3v-14C19 4 15 4 12 6Zm0 0v14"/></symbol>
+<symbol id="fmPrev" viewBox="0 0 24 24"><path d="M5 5v14"/><path d="M19 5.2v13.6c0 .7-.7 1-1.3.6L8.3 13q-1.2-1 0-2l9.4-6.4c.6-.4 1.3-.1 1.3.6Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="fmBlind" viewBox="0 0 24 24"><path d="M3 3l18 18m-12-16a13 13 0 0 1 3-.38c5.25 0 8.5 4.4 10 7.38a17 17 0 0 1-3.1 4.3M5.2 7.2A18 18 0 0 0 2 12c1.5 3 4.75 7.38 10 7.38 1.6 0 3.05-.41 4.3-1.11M9.6 9.6a3.4 3.4 0 0 0 4.8 4.8"/></symbol>
+<symbol id="fmLoop" viewBox="0 0 24 24"><path d="m15 2 3 3-3 3M9 22l-3-3 3-3M18 5H8a5 5 0 0 0-5 5v3m3 6h10a5 5 0 0 0 5-5v-3m-10.5.2 1.8-1.5v5"/></symbol>
+<symbol id="fmCheck" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</defs></svg>
+<section id="folio" role="dialog" aria-modal="true" aria-label="Сура Аль-Фатиха с переводом" tabindex="-1" hidden>
+ <div class="room" aria-hidden="true"><div class="trellis"></div><div class="sunray"></div><div class="flecks"></div></div>
+ <header class="foliohead">
+  <button type="button" class="leave"><svg aria-hidden="true"><use href="#arrow"/></svg>К приложению</button>
+  <div class="foliobrand"><svg aria-hidden="true"><use href="#emblem"/></svg><span>Коран и Азкары</span></div>
+  <div class="paperTools"><button type="button" class="tonePick" aria-expanded="false" aria-label="Тема страницы" title="Тема страницы" aria-controls="toneOptions"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path fill="currentColor" stroke="none" d="M12 3.3v17.4A8.7 8.7 0 0 0 12 3.3Z"/></svg><span></span></button><div id="toneOptions" role="group" aria-label="Тема страницы" hidden><button type="button" class="tone" data-tone="classic" style="--sample:#fffdf7"><i></i>Классическая светлая<svg aria-hidden="true"><use href="#fmCheck"/></svg></button><button type="button" class="tone" data-tone="warm" style="--sample:#f2e7d2"><i></i>Тёплая светлая<svg aria-hidden="true"><use href="#fmCheck"/></svg></button><button type="button" class="tone" data-tone="night" style="--sample:#151d19"><i></i>Ночная<svg aria-hidden="true"><use href="#fmCheck"/></svg></button><button type="button" class="tone" data-tone="soft" style="--sample:#F4F5EE"><i></i>Мягкая светлая<svg aria-hidden="true"><use href="#fmCheck"/></svg></button></div><button class="getapp" type="button">Скачать<svg aria-hidden="true"><use href="#down"/></svg></button></div>
+ </header>
+ <div class="study">
+  <div class="desk">
+   <div class="spread">
+    <div class="spine" aria-hidden="true"></div><div class="ribbon" aria-hidden="true"></div>
+    <div class="baseleft" aria-hidden="true"></div>
+    <div class="page left">
+     <svg class="leaf-edge" aria-hidden="true" viewBox="0 0 500 620" preserveAspectRatio="none"><g fill="none" stroke="url(#fmMatte)"><rect x="16" y="16" width="468" height="588" stroke-width="1.1"/><rect x="20" y="20" width="460" height="580" stroke-width="2.7"/><rect x="25" y="25" width="450" height="570" stroke-width=".94"/><rect x="30" y="30" width="440" height="560" stroke-width=".53"/></g><use href="#fmCorner" transform="translate(21 21) scale(1 1)"/><use href="#fmCorner" transform="translate(21 599) scale(1 -1)"/><use href="#fmCorner" transform="translate(479 21) scale(-1 1)"/><use href="#fmCorner" transform="translate(479 599) scale(-1 -1)"/><use href="#fmEdge" transform="translate(250 21)"/><use href="#fmEdge" transform="translate(250 599) scale(1 -1)"/><use href="#fmEdge" transform="translate(21 310) rotate(-90)"/><use href="#fmEdge" transform="translate(479 310) rotate(90)"/></svg>
+     <div class="pagehead"><svg aria-hidden="true" class="hd-art" viewBox="0 0 440 70" preserveAspectRatio="none"><path fill="#f4e3b9" d="M0 0H440V70H0Z"/><use href="#fmSpandrel" /><use href="#fmSpandrel" transform="translate(440 0) scale(-1 1)"/><rect fill="none" stroke="url(#fmMatte)" stroke-width="1.8" x="1" y="1" width="438" height="68"/><path d="M120 35L125 18L141 6H299L315 18L320 35L315 52L299 64H141L125 52Z" fill="#fff6df" stroke="#b78a42" stroke-width="1.2"/></svg><h2>Аль-Фатиха</h2></div>
+     <div class="trans">
+      <div class="langpick" role="group" aria-label="Язык перевода">
+       <button type="button" data-lng="ru" aria-pressed="true">Русский</button>
+       <button type="button" data-lng="ce" lang="ce" aria-label="Нохчийн, чеченский" aria-pressed="false">Нохчийн</button>
       </div>
-    </footer>
+      <div class="translation" aria-live="polite" aria-atomic="true">
+       <div class="tref"><i></i><span id="refno">Аят 1 из 7</span><i></i></div>
+       <p id="meaning" lang="ru"></p>
+       <div class="credit" id="translator"></div>
+      </div>
+      <div class="learn">
+       <button type="button" class="recall" aria-pressed="false"><svg aria-hidden="true"><use href="#fmBlind"/></svg><span>По памяти</span></button>
+       <button type="button" class="expose" hidden>Открыть слово</button>
+       <p class="tip">Выберите аят на соседней странице</p>
+      </div>
+     </div>
+    </div>
+    <div class="hinge">
+     <div class="backright" aria-hidden="true"></div>
+     <div class="page right">
+      <svg class="leaf-edge" aria-hidden="true" viewBox="0 0 500 620" preserveAspectRatio="none"><g fill="none" stroke="url(#fmMatte)"><rect x="16" y="16" width="468" height="588" stroke-width="1.1"/><rect x="20" y="20" width="460" height="580" stroke-width="2.7"/><rect x="25" y="25" width="450" height="570" stroke-width=".94"/><rect x="30" y="30" width="440" height="560" stroke-width=".53"/></g><use href="#fmCorner" transform="translate(21 21) scale(1 1)"/><use href="#fmCorner" transform="translate(21 599) scale(1 -1)"/><use href="#fmCorner" transform="translate(479 21) scale(-1 1)"/><use href="#fmCorner" transform="translate(479 599) scale(-1 -1)"/><use href="#fmEdge" transform="translate(250 21)"/><use href="#fmEdge" transform="translate(250 599) scale(1 -1)"/><use href="#fmEdge" transform="translate(21 310) rotate(-90)"/><use href="#fmEdge" transform="translate(479 310) rotate(90)"/></svg>
+      <div class="pagehead"><svg aria-hidden="true" class="hd-art" viewBox="0 0 440 70" preserveAspectRatio="none"><path fill="#f4e3b9" d="M0 0H440V70H0Z"/><use href="#fmSpandrel" /><use href="#fmSpandrel" transform="translate(440 0) scale(-1 1)"/><rect fill="none" stroke="url(#fmMatte)" stroke-width="1.8" x="1" y="1" width="438" height="68"/><path d="M120 35L125 18L141 6H299L315 18L320 35L315 52L299 64H141L125 52Z" fill="#fff6df" stroke="#b78a42" stroke-width="1.2"/></svg><h2 lang="ar" dir="rtl">سُورَةُ ٱلْفَاتِحَةِ</h2></div>
+      <div class="verses" dir="rtl" role="group" aria-label="Аяты суры Аль-Фатиха">
+       <span class="litrow" aria-hidden="true"></span>
+       <button type="button" class="verse" data-verse="1" aria-pressed="true"><span class="words" lang="ar" dir="rtl"><span class="aw">بِسْمِ</span> <span class="aw">ٱللَّهِ</span> <span class="aw">ٱلرَّحْمَـٰنِ</span> <span class="aw">ٱلرَّحِيمِ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>١</b></span></span></button>
+<button type="button" class="verse" data-verse="2" aria-pressed="false"><span class="words" lang="ar" dir="rtl"><span class="aw">ٱلْحَمْدُ</span> <span class="aw">لِلَّهِ</span> <span class="aw">رَبِّ</span> <span class="aw">ٱلْعَـٰلَمِينَ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٢</b></span></span></button>
+<button type="button" class="verse" data-verse="3" aria-pressed="false"><span class="words" lang="ar" dir="rtl"><span class="aw">ٱلرَّحْمَـٰنِ</span> <span class="aw">ٱلرَّحِيمِ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٣</b></span></span></button>
+<button type="button" class="verse" data-verse="4" aria-pressed="false"><span class="words" lang="ar" dir="rtl"><span class="aw">مَـٰلِكِ</span> <span class="aw">يَوْمِ</span> <span class="aw">ٱلدِّينِ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٤</b></span></span></button>
+<button type="button" class="verse" data-verse="5" aria-pressed="false"><span class="words" lang="ar" dir="rtl"><span class="aw">إِيَّاكَ</span> <span class="aw">نَعْبُدُ</span> <span class="aw">وَإِيَّاكَ</span> <span class="aw">نَسْتَعِينُ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٥</b></span></span></button>
+<button type="button" class="verse" data-verse="6" aria-pressed="false"><span class="words" lang="ar" dir="rtl"><span class="aw">ٱهْدِنَا</span> <span class="aw">ٱلصِّرَٰطَ</span> <span class="aw">ٱلْمُسْتَقِيمَ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٦</b></span></span></button>
+<button type="button" class="verse" data-verse="7" aria-pressed="false"><span class="words" lang="ar" dir="rtl"><span class="aw">صِرَٰطَ</span> <span class="aw">ٱلَّذِينَ</span> <span class="aw">أَنْعَمْتَ</span> <span class="aw">عَلَيْهِمْ</span> <span class="aw">غَيْرِ</span> <span class="aw">ٱلْمَغْضُوبِ</span> <span class="aw">عَلَيْهِمْ</span> <span class="aw">وَلَا</span> <span class="aw">ٱلضَّآلِّينَ</span> <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#fmSeal"/></svg><b>٧</b></span></span></button>
+      </div>
+     </div>
+     <div class="folioCover" aria-hidden="true"><svg class="folio-face" aria-hidden="true" viewBox="0 0 500 620" preserveAspectRatio="none"><rect x="23" y="23" width="454" height="574" fill="url(#fmNet)" opacity=".26"/><rect x="20" y="20" width="460" height="580" stroke="url(#fmGold)" fill="none" stroke-width="3"/><rect x="13" y="13" width="474" height="594" fill="none" stroke="url(#fmGold)" stroke-width=".75"/><rect x="32" y="32" width="436" height="556" fill="none" stroke="url(#fmGold)" stroke-width="1.4"/><use href="#fmCorner" transform="translate(21 21) scale(1.67 1.67)"/><use href="#fmCorner" transform="translate(21 599) scale(1.67 -1.67)"/><use href="#fmCorner" transform="translate(479 21) scale(-1.67 1.67)"/><use href="#fmCorner" transform="translate(479 599) scale(-1.67 -1.67)"/><g transform="translate(250 310)"><path d="M0-253L10-220L0-192L-10-220ZM0 253L10 220L0 192L-10 220Z" stroke="#ffda8b" fill="none"/><path d="M192,0L159.868,31.8L177.385,73.475L135.53,90.558L135.765,135.765L90.558,135.53L73.475,177.385L31.8,159.868L0,192L-31.8,159.868L-73.475,177.385L-90.558,135.53L-135.765,135.765L-135.53,90.558L-177.385,73.475L-159.868,31.8L-192,0L-159.868,-31.8L-177.385,-73.475L-135.53,-90.558L-135.765,-135.765L-90.558,-135.53L-73.475,-177.385L-31.8,-159.868L0,-192L31.8,-159.868L73.475,-177.385L90.558,-135.53L135.765,-135.765L135.53,-90.558L177.385,-73.475L159.868,-31.8Z" fill="#715127" stroke="url(#fmGold)" stroke-width="4"/><path d="M184,0L154.964,30.824L169.994,70.414L131.372,87.78L130.108,130.108L87.78,131.372L70.414,169.994L30.824,154.964L0,184L-30.824,154.964L-70.414,169.994L-87.78,131.372L-130.108,130.108L-131.372,87.78L-169.994,70.414L-154.964,30.824L-184,0L-154.964,-30.824L-169.994,-70.414L-131.372,-87.78L-130.108,-130.108L-87.78,-131.372L-70.414,-169.994L-30.824,-154.964L0,-184L30.824,-154.964L70.414,-169.994L87.78,-131.372L130.108,-130.108L131.372,-87.78L169.994,-70.414L154.964,-30.824Z" fill="#352618" stroke="url(#fmGold)" stroke-width="1.4"/><g transform="rotate(0)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(22.5)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(45)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(67.5)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(90)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(112.5)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(135)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(157.5)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(180)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(202.5)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(225)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(247.5)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(270)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(292.5)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(315)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><g transform="rotate(337.5)"><use href="#fmRosette" transform="translate(0 -148) scale(0.52)"/><path fill="#ffd289" d="M5,-177L1.697,-175.303L0,-172L-1.697,-175.303L-5,-177L-1.697,-178.697L0,-182L1.697,-178.697Z"/></g><use href="#fmPetal" transform="translate(140.252,27.898) rotate(11.25) scale(1)"/><use href="#fmPetal" transform="translate(118.9,79.447) rotate(33.75) scale(1)"/><use href="#fmPetal" transform="translate(79.447,118.9) rotate(56.25) scale(1)"/><use href="#fmPetal" transform="translate(27.898,140.252) rotate(78.75) scale(1)"/><use href="#fmPetal" transform="translate(-27.898,140.252) rotate(101.25) scale(1)"/><use href="#fmPetal" transform="translate(-79.447,118.9) rotate(123.75) scale(1)"/><use href="#fmPetal" transform="translate(-118.9,79.447) rotate(146.25) scale(1)"/><use href="#fmPetal" transform="translate(-140.252,27.898) rotate(168.75) scale(1)"/><use href="#fmPetal" transform="translate(-140.252,-27.898) rotate(191.25) scale(1)"/><use href="#fmPetal" transform="translate(-118.9,-79.447) rotate(213.75) scale(1)"/><use href="#fmPetal" transform="translate(-79.447,-118.9) rotate(236.25) scale(1)"/><use href="#fmPetal" transform="translate(-27.898,-140.252) rotate(258.75) scale(1)"/><use href="#fmPetal" transform="translate(27.898,-140.252) rotate(281.25) scale(1)"/><use href="#fmPetal" transform="translate(79.447,-118.9) rotate(303.75) scale(1)"/><use href="#fmPetal" transform="translate(118.9,-79.447) rotate(326.25) scale(1)"/><use href="#fmPetal" transform="translate(140.252,-27.898) rotate(348.75) scale(1)"/><circle r="121" fill="#241b10" stroke="url(#fmGold)" stroke-width="2"/><circle r="115" fill="none" stroke="#cc9842" stroke-width="1" stroke-dasharray="2 3"/><path d="M110,0L85.921,35.59L77.782,77.782L35.59,85.921L0,110L-35.59,85.921L-77.782,77.782L-85.921,35.59L-110,0L-85.921,-35.59L-77.782,-77.782L-35.59,-85.921L0,-110L35.59,-85.921L77.782,-77.782L85.921,-35.59Z" fill="#322719" stroke="url(#fmGold)" stroke-width="2"/><use href="#emblem" x="-54" y="-62" width="108" height="127" color="#f4cb85" stroke="url(#fmGold)" fill="none"/></g><use href="#fmRosette" transform="translate(250 91) scale(0.42)"/><use href="#fmRosette" transform="translate(250 529) scale(0.42)"/></svg><div class="foil"></div></div>
+    </div>
+    <div class="both-edges" aria-hidden="true"><svg class="leaf-edge" aria-hidden="true" viewBox="0 0 500 620" preserveAspectRatio="none"><g fill="none" stroke="url(#fmMatte)"><rect x="16" y="16" width="468" height="588" stroke-width="1.1"/><rect x="20" y="20" width="460" height="580" stroke-width="2.7"/><rect x="25" y="25" width="450" height="570" stroke-width=".94"/><rect x="30" y="30" width="440" height="560" stroke-width=".53"/></g><use href="#fmCorner" transform="translate(21 21) scale(1 1)"/><use href="#fmCorner" transform="translate(21 599) scale(1 -1)"/><use href="#fmCorner" transform="translate(479 21) scale(-1 1)"/><use href="#fmCorner" transform="translate(479 599) scale(-1 -1)"/><use href="#fmEdge" transform="translate(250 21)"/><use href="#fmEdge" transform="translate(250 599) scale(1 -1)"/><use href="#fmEdge" transform="translate(21 310) rotate(-90)"/><use href="#fmEdge" transform="translate(479 310) rotate(90)"/></svg></div>
+   </div>
+  </div>
+ </div>
+ <footer class="foliobar">
+  <button type="button" class="reciter"><strong id="actionText">Слушать суру</strong><span>Мишари Аль-Афаси</span></button>
+  <div class="playrow">
+   <button type="button" class="move prev" aria-label="Предыдущий аят"><svg aria-hidden="true"><use href="#fmPrev"/></svg></button>
+   <button type="button" class="fplay" aria-label="Слушать суру" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><svg class="clockring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" pathLength="1"/></svg></button>
+   <button type="button" class="move nextone" aria-label="Следующий аят"><svg aria-hidden="true"><use href="#fmPrev"/></svg></button>
+  </div>
+  <button type="button" class="loopone" aria-pressed="false" aria-label="Повторять выбранный аят"><svg aria-hidden="true"><use href="#fmLoop"/></svg><span>Повтор аята</span></button>
+  <audio class="verseAudio" preload="none"></audio>
+ </footer>
+ <p class="sr" id="readingStatus" role="status" aria-live="polite"></p>
+</section>
 
-    <script src="links.js" defer></script>
-    <script src="site.js" defer></script>
-    <script src="analytics.js" defer></script>
-    <script src="landing.js" defer></script>
-    <noscript
-      ><div>
-        <img
-          src="https://mc.yandex.ru/watch/110287110"
-          style="position: absolute; left: -9999px"
-          alt=""
-        /></div
-    ></noscript>
-  </body>
+<dialog id="downloadDialog" aria-labelledby="choice">
+ <form method="dialog"><button class="close" aria-label="Закрыть" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+ <div class="label"><svg aria-hidden="true"><use href="#emblem"/></svg>Коран и Азкары</div>
+ <h2 id="choice">Скачать приложение</h2>
+ <p>Бесплатно и без рекламы</p>
+ <div class="choices"></div>
+</dialog>
+<script defer src="links.js"></script>
+<script defer src="assets/landing/motion.js"></script>
+<script defer src="site.js"></script>
+<script defer src="analytics.js"></script>
+</body>
 </html>
