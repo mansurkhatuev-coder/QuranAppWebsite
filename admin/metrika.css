@@ -1,0 +1,26 @@
+#analytics-library { padding: clamp(14px, 2vw, 24px); scroll-margin-top: 114px; min-width: 0; font-size: 14px; line-height: 1.55; }
+#analytics-library [hidden] { display: none !important; }
+#analytics-library :is(h2,h3,h4,p) { margin: 0; }
+#analytics-library :is(p,li,.ym-cards span,th) { color: var(--muted, #a3a9ae); font-size: 13px; }
+#analytics-library .ym-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+#analytics-library .ym-head :is(h2,h3) { font-size: 18px; margin-bottom: 4px; }
+#analytics-library :is(button,input) { font: inherit; border-radius: 9px; padding: 9px 14px; min-height: 42px; }
+#analytics-library button { border: 1px solid var(--line,#444); color: inherit; background: transparent; cursor: pointer; }
+#analytics-library #ym-connect { background: var(--gold,#e0c185); color: #141412; font-weight: 650; border: 0; }
+#analytics-library #ym-connect:disabled { opacity: .65; }
+#analytics-library input { color: inherit; background: var(--field,#17191b); border: 1px solid var(--line,#444); width: min(100%,360px); box-sizing: border-box; }
+#analytics-library details { margin-top: 16px; border-top: 1px solid var(--line,#36383a); padding-top: 14px; overflow-wrap: anywhere; }
+#analytics-library summary { cursor: pointer; font-weight: 600; }
+#analytics-library details p { margin: 8px 0; }
+#analytics-library ol { padding-left: 20px; }
+#analytics-library a { color: var(--gold,#e0c185); text-underline-offset: 3px; }
+#analytics-library .ym-cards, #analytics-library .ym-columns { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); margin-top: 18px; }
+#analytics-library .ym-columns { grid-template-columns: repeat(auto-fit,minmax(min(330px,100%),1fr)); gap: 24px; }
+#analytics-library .ym-cards > div { background: var(--field,rgba(100,110,120,.1)); padding: 13px; border-radius: 10px; }
+#analytics-library .ym-cards strong { display: block; font-size: 23px; font-variant-numeric: tabular-nums; }
+#ym-results > :is(h3,.ym-list,p) { margin-top: 22px; }
+#analytics-library h4 { font-size: 14px; }
+#analytics-library table { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+#analytics-library :is(th,td) { text-align: right; padding: 9px 4px; border-bottom: 1px solid var(--line,#36383a); }
+#analytics-library :is(th,td):first-child { text-align: left; overflow-wrap: anywhere; }
+@media (max-width: 490px) { #analytics-library .ym-cards { grid-template-columns: 1fr 1fr; gap: 8px; } }

@@ -15,7 +15,8 @@
     <title>Админка — Коран и Азкары</title>
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="./admin.css?v=25" />
-  </head>
+  <link rel="stylesheet" href="./metrika.css?v=1">
+</head>
   <body class="admin-body">
     <div id="admin-pwa-banner" class="admin-pwa-banner" hidden>
       <div>
@@ -310,11 +311,29 @@
         <div id="analytics-metrics"></div>
         <div id="analytics-stores" class="admin-analytics-social"></div>
         <section id="analytics-library" class="admin-analytics-social">
-          <h3>Библиотека для разработчиков</h3>
-          <p>События сайта за выбранный в Яндекс Метрике период. В статистику установок приложения они не входят.</p>
-          <p><a class="admin-store-link" href="https://metrika.yandex.ru/stat/downloads?id=110287110" target="_blank" rel="noopener noreferrer">Загрузки файлов ↗</a> · <a class="admin-store-link" href="https://metrika.yandex.ru/stat/user_vars?id=110287110" target="_blank" rel="noopener noreferrer">Параметры визитов ↗</a></p>
+          <div class="ym-head">
+            <div><h3>Яндекс Метрика · waydean.ru</h3><p id="ym-status" role="status"></p></div>
+            <div>
+              <button type="button" id="ym-connect">Войти через Яндекс</button>
+              <button type="button" id="ym-stop" hidden>Завершить сеанс</button>
+            </div>
+          </div>
+          <div id="ym-results"></div>
+          <details id="ym-setup">
+            <summary>Первое подключение</summary>
+            <ol>
+              <li>Откройте <a href="https://oauth.yandex.ru/" target="_blank" rel="noopener noreferrer">Яндекс OAuth ↗</a>. Выберите приложение для доступа к API с единственным правом «Чтение статистики» (metrika:read).</li>
+              <li>В настройках веб-сервиса укажите Redirect URI <code>https://waydean.ru/admin/metrika-return.html</code></li>
+              <li>Введите публичный ClientID и нажмите «Войти через Яндекс». Выберите аккаунт с доступом к счётчику № 110287110.</li>
+            </ol>
+            <label for="ym-client">ClientID приложения</label><br>
+            <input id="ym-client" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="32 символа">
+            <p>Браузер запомнит публичный идентификатор. Секретный ключ и токен вводить не нужно. Доступ к отчётам действует до перезагрузки вкладки или выхода, максимум 8 часов.</p>
+          </details>
           <details>
-            <summary>Как читать отчёты</summary>
+            <summary>Как читать отчёты · Библиотека для разработчиков</summary>
+            <p>Период выбирается вверху раздела. Даты считаются по Москве, вся история сайта начинается в июне 2026 года. Посетители сайта учитываются отдельно от установок приложения. Один человек может скачать несколько файлов за один визит.</p>
+            <p><a href="https://metrika.yandex.ru/stat/downloads?id=110287110" target="_blank" rel="noopener noreferrer">Загрузки файлов ↗</a> · <a href="https://metrika.yandex.ru/stat/user_vars?id=110287110" target="_blank" rel="noopener noreferrer">Параметры визитов ↗</a></p>
             <p>В «Загрузках файлов» выберите путь /developers/files/. Сравните попытки скачать ZIP и отдельные JSON, количество посетителей и динамику по дням. Клик не гарантирует сохранение на диск.</p>
             <p>В «Параметрах визитов» раскройте library → действие → материал. Сравните число визитов с download и open за один период. Сегменты по устройствам и источникам покажут, откуда приходят посетители и как часто они скачивают файлы.</p>
             <p>reader — переход к цветным азкарам, explain — открытие пояснений, code — просмотр кода, copy_prompt, copy_code и copy_example — успешное копирование. copy_manual означает переход к ручному копированию. version_mismatch и version_unavailable показывают расхождение версий и ошибки проверки.</p>
@@ -505,5 +524,7 @@
     <script src="./admin-return-routing.js?v=1"></script>
     <script src="./admin.js?v=26"></script>
     <script src="./admin-pwa.js?v=2"></script>
-  </body>
+  <script src="./metrika-reports.js?v=1"></script>
+<script src="./metrika-panel.js?v=1"></script>
+</body>
 </html>
