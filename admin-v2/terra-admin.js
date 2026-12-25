@@ -949,7 +949,7 @@
 
   function sumStoreRows(rows, withinDays) {
     if (!Array.isArray(rows)) return null;
-    const cutoff = withinDays > 0 ? new Date(Date.now() - withinDays * 86400000).toISOString().slice(0, 10) : "";
+    const cutoff = withinDays > 0 ? new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date(Date.now() - (withinDays - 1) * 86400000)) : "";
     const filtered = cutoff ? rows.filter((row) => String(row.day || "") >= cutoff) : rows;
     return filtered.reduce((sum, row) => sum + (Number(row.downloads) || 0), 0);
   }
@@ -974,7 +974,9 @@
     return { total: complete ? combined : null, byStore };
   }
 
+  let overviewGeneration = 0;
   async function loadOverview() {
+    const generation = ++overviewGeneration;
     const days = getPeriodDays();
     try {
       if (DEMO_DATA) {
@@ -996,15 +998,23 @@
         $("#overview-stats-note").textContent = "Локальный просмотр: production-аналитика не запрашивается.";
         return;
       }
-      const [dashboard, snapshot] = await Promise.all([
-        window.AdminSupabase.loadAnalyticsDashboard(days), loadStoreSnapshot(),
+      const apk = window.WaydeanMetrika?.summary(days);
+      const [stats, snapshot, website] = await Promise.all([
+        window.AdminSupabase.loadAnalyticsDashboard(days).then(data => ({data}), error => ({error})),
+        loadStoreSnapshot(), apk,
       ]);
+      if (generation !== overviewGeneration) return;
+      const stores = storeTotals(snapshot, days);
+      const combined = stores.total != null && website != null ? stores.total + website : null;
+      setOverviewMetric("#stat-store-downloads", combined);
+      const detail = $("#stat-download-detail");
+      if (detail) detail.textContent = "Магазины " + formatNumber(stores.total) + " · APK с сайта " + formatNumber(website);
+      if (stats.error) throw stats.error;
+      const dashboard = stats.data;
       state.analytics = dashboard;
       const period = dashboard?.period || {};
       setOverviewMetric("#stat-installs", dashboard?.all_time_installs);
       setOverviewMetric("#stat-active", period.active);
-      const stores = storeTotals(snapshot, days);
-      setOverviewMetric("#stat-store-downloads", stores.total);
       maybePromptStoreRefresh(snapshot);
       chartSeries = Array.isArray(dashboard?.series) ? dashboard.series.map((row) => ({
         day: row.day, active_installs: num(row.active_installs), new_installs: num(row.new_installs),
@@ -1017,7 +1027,6 @@
     } catch (error) {
       setOverviewMetric("#stat-installs", null);
       setOverviewMetric("#stat-active", null);
-      setOverviewMetric("#stat-store-downloads", null);
       drawChart("#overview-chart", "#chart-detail", [], "#overview-coverage");
       const note = $("#overview-stats-note");
       if (note) note.textContent = `Не удалось загрузить аналитику: ${error.message || error}`;

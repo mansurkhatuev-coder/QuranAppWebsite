@@ -912,6 +912,7 @@
     const { total: appleAll, delta: appleDelta } = storeMetrics.apple;
     const { total: googlePlayAll, delta: googlePlayDelta } = storeMetrics.googleplay;
     const { combinedTotal: storesAll, combinedDelta: storesDelta } = storeMetrics;
+    global.WaydeanMetrika?.stores(rangeDays, rangeDays ? storesDelta : storesAll);
     const periodLabel = rangeDays ? rangeLabel(rangeDays) : 'за всё время';
     const googlePlayUninstalls = sumStoreField(googlePlay.rows, 'uninstalls', rangeDays);
     const googlePlayUpdates = sumStoreField(googlePlay.rows, 'updates', rangeDays);

@@ -1,8 +1,7 @@
 (() => {
   'use strict';
   const root = document.querySelector('#analytics-library');
-  if (!root || !window.WaydeanReports) return;
-  const reports = window.WaydeanReports;
+  if (!root) return;
   const find = id => root.querySelector('#ym-' + id);
   const status = find('status');
   const results = find('results');
@@ -14,10 +13,17 @@
   const redirect = origin + '/admin/metrika-return.html';
   const fmt = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
   const number = value => value == null ? '—' : fmt.format(value);
-  let token = '';
+  const form = find('period');
+  const range = document.querySelector('#analytics-range');
+  const combined = document.querySelector('#ym-combined');
+  const container = root.closest('[data-page="analytics"], [data-panel="analytics"]');
+  const from = find('from');
+  const to = find('to');
+  let selected = null;
+  let storeDays, storeCount, siteCount;
   let pending;
   let controller;
-  let expiry;
+
 
   const el = (tag, text, cls) => {
     const item = document.createElement(tag);
@@ -28,13 +34,14 @@
   function reset(message) {
     pending?.();
     controller?.abort();
-    clearTimeout(expiry);
-    token = '';
+    form.hidden = true;
+    siteCount = null;
+    combined.hidden = true;
     results.replaceChildren();
     connect.hidden = false;
     stop.hidden = true;
     connect.disabled = false;
-    status.textContent = message || 'Подключите отчёты счётчика № 110287110. Только чтение.';
+    status.textContent = message || 'Подключите счётчик один раз. Отчёты будут загружаться автоматически.';
   }
 
   function cards(parent, labels, values) {
@@ -72,40 +79,109 @@
     if (data.partial) section.append(el('p', 'Показаны первые 100 строк.'));
   }
 
+  function updateSummary() {
+    combined.hidden = selected !== null || storeDays !== Number(range.value) || siteCount == null;
+    if (combined.hidden) return;
+    combined.replaceChildren(el('h3', 'Скачивания приложения'));
+    cards(combined, ['Магазины', 'APK с сайта', 'Общий итог'], [storeCount, siteCount,
+      storeCount == null ? null : storeCount + siteCount]);
+    combined.append(el('p', storeCount == null ? 'Для общего итога нужны данные всех трёх магазинов.' :
+      'Сумма отчётов магазинов и кликов по APK. Повторные скачивания учитываются.'));
+  }
+
+  async function call(payload, signal) {
+    if (location.origin !== origin) throw Error('origin');
+    const session = await window.AdminSupabase.getSession();
+    if (!session?.access_token) throw Error('signin');
+    const res = await fetch('https://rivjkiksknnesahrvamf.supabase.co/functions/v1/waydean-metrika', {
+      method:'POST', cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
+      headers: { 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token },
+      body: JSON.stringify(payload), signal:signal || AbortSignal.timeout(35000),
+    });
+    if (res.status === 401) throw Error('signin');
+    const result = await res.json();
+    if (!res.ok) throw Error(result.error || 'unavailable');
+    return result;
+  }
+
+  window.WaydeanMetrika = Object.freeze({
+    async summary(days) {
+      try {
+        const response = await call({action:'read', days, summary:true});
+        return response.reports?.apk?.totals[0] ?? null;
+      } catch { return null; }
+    },
+    stores(days, count) {
+      storeDays = days;
+      storeCount = count;
+      updateSummary();
+    },
+  });
+
+  function timeline(data) {
+    const section = el('details');
+    section.append(el('summary', 'Дата и время скачиваний'));
+    if (data?.rows.length && data.rows.length <= 5) section.open = true;
+    results.append(section);
+    if (!data) return section.append(el('p', 'История временно недоступна.'));
+    section.append(el('p', 'Время счётчика. Метрика фиксирует клик по файлу. Сохранение на устройство подтвердить нельзя.'));
+    const table = el('table');
+    const header = table.createTHead().insertRow();
+    for (const title of ['Дата и время', 'Файл', 'Клики']) header.append(el('th',title));
+    const body = table.createTBody();
+    for (const [timestamp, file, count] of data.rows) {
+      const row = body.insertRow();
+      row.append(el('td', String(timestamp).replace(/^(\d{4})-(\d\d)-(\d\d)/,'$3.$2.$1')), el('td', file), el('td', number(count)));
+    }
+    section.append(table);
+    if (data.partial) section.append(el('p', 'Последние 100 записей. Сузьте период для просмотра более ранних событий.'));
+  }
+
   async function load() {
-    if (!token) return;
+    if (pending || location.origin !== origin) return;
     controller?.abort();
     controller = new AbortController();
     const { signal } = controller;
-    const days = Number(document.querySelector('#analytics-range').value);
-    const period = reports.dates(days);
-    const date = str => str.split('-').reverse().join('.');
-    const span = date(period.date1) + (days === 1 ? '' : ' — ' + date(period.date2));
+    const query = selected || {days:Number(range.value)};
     results.replaceChildren();
-    status.textContent = 'Загружаем отчёты за ' + span + '…';
-    const data = {};
-    let failed = 0;
-    let busy = false;
-    // Keep requests sequential to respect the API concurrency quota.
-    for (const name of reports.names) {
-      try {
-        data[name] = await reports.report(name, period, token, AbortSignal.any([signal, AbortSignal.timeout(18000)]));
-      } catch (error) {
-        if (signal.aborted) return;
-        if (error.message === '401') return reset('Срок доступа истёк. Войдите через Яндекс ещё раз.');
-        if (error.message === '403' && name === 'totals') return reset('Нет доступа к счётчику № 110287110. Выберите другой аккаунт Яндекса.');
-        if (error.message === '429') { busy = true; break; }
-        failed++;
-      }
+    combined.hidden = true;
+    siteCount = null;
+    connect.hidden = true;
+    status.textContent = 'Загружаем отчёты Метрики…';
+    let answer;
+    try {
+      answer = await call({action:'read',...query},AbortSignal.any([signal,AbortSignal.timeout(95000)]));
+    } catch (error) {
       if (signal.aborted) return;
+      status.textContent = error.message === 'signin' ? 'Проверьте вход в админку.' :
+        error.message === 'vault' ? 'Не удалось проверить сохранённый доступ. Нажмите «Обновить».' : 'Не удалось получить данные Метрики. Нажмите «Обновить».';
+      return;
     }
+    if (signal.aborted) return;
+    if (answer.error === 'period') {
+      status.textContent = 'Проверьте период. Начало истории — ' + answer.first.split('-').reverse().join('.');
+      return;
+    }
+    if (!answer.connected) return reset(answer.error === 'expired' ? 'Срок доступа истёк. Подключите Яндекс повторно.' : '');
+    const {reports:data, period, first, failed} = answer;
+    const date = str => str.split('-').reverse().join('.');
+    const span = date(period.date1) + (period.date1 === period.date2 ? '' : ' — ' + date(period.date2));
+    from.min = to.min = first;
+    from.max = to.max = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
+    from.value = period.date1;
+    to.value = period.date2;
+    form.hidden = false;
+    stop.textContent = 'Отключить Метрику';
+    stop.hidden = false;
+    siteCount = data.apk?.totals[0] ?? null;
+    updateSummary();
     const sampled = Object.values(data).some(x => x.sampled);
     status.textContent = span + ' · запрос в ' + new Date().toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }) +
       (sampled ? ' · часть данных рассчитана по выборке' : '') +
-      (busy ? ' · лимит запросов Яндекса, повторите позже' :
-        failed ? ' · есть ошибки загрузки, попробуйте обновить' : '');
+      (failed ? ' · часть отчётов недоступна, попробуйте обновить' : '');
     const metrics = ['Посетители', 'Визиты', 'Просмотры', 'Отказы'];
     results.append(el('h3', 'Посещаемость'));
+    if (query.days === 0 && data.totals?.firstVisit) results.append(el('p', 'Первый визит по данным Метрики — ' + date(data.totals.firstVisit)));
     if (data.totals) cards(results, metrics, data.totals.totals);
     else results.append(el('p', 'Не удалось получить общие показатели сайта.'));
     results.append(el('h3', 'Обзор по источникам трафика'));
@@ -115,6 +191,7 @@
     breakdown(site, 'Источники переходов', ['Источник', 'Визиты'], data.sources);
     breakdown(site, 'Все загрузки с сайта', ['Файл', 'Клики', 'Люди'], data.downloads, true);
     results.append(site);
+    if (data.downloads?.totals[0]) timeline(data.timeline);
     results.append(el('h3', 'Библиотека для разработчиков'));
     results.append(el('p', 'Здесь учитываются только файлы из раздела «Разработчикам». Они входят в общее число загрузок с сайта.'));
     if (data.files) cards(results, ['Скачивания в библиотеке', 'Посетители со скачиванием'], data.files.totals);
@@ -159,27 +236,14 @@
       channel.close();
       if (!data.code) return reset('Вход отменён. Доступ к отчётам не получен.');
       try {
-        const response = await fetch('https://oauth.yandex.ru/token', {
-          method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error',
-          referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(20000),
-          body: new URLSearchParams({ grant_type: 'authorization_code', client_id: clientId,
-            code: data.code, code_verifier: verifier }),
-        });
-        if (!response.ok) throw Error();
-        const auth = await response.json();
+        const answer = await call({action:'connect',code:data.code,verifier});
         if (pending !== close) return;
-        if (!auth.access_token || (auth.scope && auth.scope.trim() !== 'metrika:read')) {
-          return reset('Яндекс не подтвердил доступ только на чтение. Отчёты не загружены.');
-        }
+        if (!answer.connected) return reset('Яндекс не подтвердил доступ к счётчику. Проверьте аккаунт.');
         close();
-        token = auth.access_token;
-        expiry = setTimeout(() => reset('Войдите через Яндекс ещё раз.'),
-          Math.min(Number(auth.expires_in) || 28800, 28800) * 1000);
-        connect.hidden = true;
-        stop.textContent = 'Завершить сеанс';
+        connect.disabled = false;
         await load();
-      } catch {
-        if (pending === close) reset('Не удалось завершить вход через Яндекс. Повторите попытку.');
+      } catch (error) {
+        if (pending === close) reset(error.message === 'save' ? 'Не удалось сохранить подключение в хранилище.' : 'Не удалось завершить вход через Яндекс. Повторите попытку.');
       }
     };
     const challenge = encode(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
@@ -192,10 +256,42 @@
   }
 
   connect.addEventListener('click', () => authorize().catch(() => reset('Не удалось открыть вход в Яндекс.')));
-  stop.addEventListener('click', () => reset());
-  window.addEventListener('pagehide', () => reset());
-  document.querySelector('#logout-button, #logout')?.addEventListener('click', () => reset());
-  document.querySelector('#analytics-range').addEventListener('change', load);
+  stop.addEventListener('click', async () => {
+    if (pending) return reset();
+    if (!confirm('Удалить сохранённое подключение Метрики для вашего аккаунта? Для повторного подключения понадобится вход через Яндекс.')) return;
+    controller?.abort();
+    stop.disabled = true;
+    try {
+      await call({action:'disconnect'});
+      reset('Метрика отключена.');
+    } catch { status.textContent = 'Не удалось отключить Метрику. Повторите попытку.'; }
+    finally { stop.disabled = false; }
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (from.value > to.value) {
+      status.textContent = 'Дата начала должна быть не позже даты окончания.';
+      return;
+    }
+    selected = {days:'custom',date1:from.value,date2:to.value};
+    void load();
+  });
+  function followRange() { selected = null; void load(); }
+  find('all').addEventListener('click', () => { selected = {days:0}; void load(); });
+  find('default').addEventListener('click', followRange);
+  range.addEventListener('change', followRange);
   document.querySelector('#analytics-refresh').addEventListener('click', load);
+  function clear() { selected = null; storeCount = null; reset(); }
+  window.addEventListener('pagehide', clear);
+  document.querySelector('#logout-button, #logout')?.addEventListener('click', clear);
+  const active = () => container?.classList.contains('is-active');
+  window.addEventListener('pageshow', event => { if (event.persisted && active()) void load(); });
   reset();
+  if (container && location.origin === origin) {
+    new MutationObserver(() => { if (active()) void load(); }).observe(container, {attributes:true,attributeFilter:['class']});
+    if (active()) void load();
+    window.AdminSupabase?.getClient?.()?.auth.onAuthStateChange(event => {
+      if (event === 'SIGNED_OUT') clear();
+    });
+  }
 })();

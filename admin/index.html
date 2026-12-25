@@ -15,7 +15,7 @@
     <title>Админка — Коран и Азкары</title>
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="./admin.css?v=25" />
-  <link rel="stylesheet" href="./metrika.css?v=2">
+  <link rel="stylesheet" href="./metrika.css?v=4">
 </head>
   <body class="admin-body">
     <div id="admin-pwa-banner" class="admin-pwa-banner" hidden>
@@ -310,19 +310,27 @@
         </div>
         <div id="analytics-metrics"></div>
         <div id="analytics-stores" class="admin-analytics-social"></div>
+        <div id="ym-combined" hidden></div>
         <section id="analytics-library" class="admin-analytics-social">
           <div class="ym-head">
             <div><h3>Яндекс Метрика · waydean.ru</h3><p id="ym-status" role="status"></p></div>
             <div>
               <button type="button" id="ym-connect">Войти через Яндекс</button>
-              <button type="button" id="ym-stop" hidden>Завершить сеанс</button>
+              <button type="button" id="ym-stop" hidden>Отключить Метрику</button>
             </div>
           </div>
+          <form id="ym-period" hidden>
+            <label>С <input type="date" id="ym-from" required></label>
+            <label>По <input type="date" id="ym-to" required></label>
+            <button type="submit">Показать</button>
+            <button type="button" id="ym-all">Вся история</button>
+            <button type="button" id="ym-default">Период аналитики</button>
+          </form>
           <div id="ym-results"></div>
           <details>
             <summary>Как читать отчёты сайта и библиотеки</summary>
-            <p>Войдите через Яндекс с доступом к счётчику № 110287110. Приложение «Waydean — аналитика сайта» запрашивает только чтение данных Метрики. Сеанс действует до выхода или перезагрузки вкладки, максимум 8 часов.</p>
-            <p>Период выбирается вверху раздела. Даты считаются по Москве, вся история сайта начинается в июне 2026 года. Посетители сайта учитываются отдельно от установок приложения. Один человек может скачать несколько файлов за один визит.</p>
+            <p>Войдите через Яндекс с доступом к счётчику № 110287110. Приложение «Waydean — аналитика сайта» запрашивает только чтение данных Метрики. Подключение сохраняется для вашего аккаунта админки. Кнопка «Отключить Метрику» удалит сохранённый доступ.</p>
+            <p>По умолчанию действует период вверху раздела. Для другого интервала выберите даты в блоке Метрики. Время кликов указано по часам счётчика. Посетители сайта учитываются отдельно от установок приложения. Один человек может скачать несколько файлов за один визит.</p>
             <p><a href="https://metrika.yandex.ru/stat/traffic?id=110287110" target="_blank" rel="noopener noreferrer">Посещаемость ↗</a> · <a href="https://metrika.yandex.ru/overview?id=110287110" target="_blank" rel="noopener noreferrer">Обзор ↗</a> · <a href="https://metrika.yandex.ru/stat/downloads?id=110287110" target="_blank" rel="noopener noreferrer">Загрузки файлов ↗</a> · <a href="https://metrika.yandex.ru/stat/user_vars?id=110287110" target="_blank" rel="noopener noreferrer">Параметры визитов ↗</a></p>
             <p>В «Загрузках файлов» выберите путь /developers/files/. Сравните попытки скачать ZIP и отдельные JSON, количество посетителей и динамику по дням. Клик не гарантирует сохранение на диск.</p>
             <p>В «Параметрах визитов» раскройте library → действие → материал. Сравните число визитов с download и open за один период. Сегменты по устройствам и источникам покажут, откуда приходят посетители и как часто они скачивают файлы.</p>
@@ -509,12 +517,11 @@
     <script src="./admin-home.js?v=3"></script>
     <script src="./admin-academy-feedback.js?v=5"></script>
     <script src="./store-analytics-data.js?v=1"></script>
-    <script src="./admin-analytics.js?v=23"></script>
+    <script src="./admin-analytics.js?v=24"></script>
     <script src="./admin-academy-giveaway.js?v=1"></script>
     <script src="./admin-return-routing.js?v=1"></script>
     <script src="./admin.js?v=26"></script>
     <script src="./admin-pwa.js?v=2"></script>
-  <script src="./metrika-reports.js?v=3"></script>
-<script src="./metrika-panel.js?v=3"></script>
+  <script src="./metrika-panel.js?v=4"></script>
 </body>
 </html>

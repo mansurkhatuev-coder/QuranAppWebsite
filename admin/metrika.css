@@ -23,3 +23,18 @@
 #analytics-library :is(th,td) { text-align: right; padding: 9px 4px; border-bottom: 1px solid var(--line,#36383a); }
 #analytics-library :is(th,td):first-child { text-align: left; overflow-wrap: anywhere; }
 @media (max-width: 490px) { #analytics-library .ym-cards { grid-template-columns: 1fr 1fr; gap: 8px; } }
+#ym-combined[hidden], #ym-period[hidden] { display: none !important; }
+#ym-combined { margin: 18px 0; padding: 18px; border: 1px solid var(--line,#36383a); border-radius: 14px; }
+#ym-combined .ym-cards { display:grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap:14px; margin:14px 0; }
+#ym-combined h3 { font-size: 15px; margin:0; }
+#ym-combined :is(span,p) { font-size: 13px; color:var(--muted,#a3a9ae); margin:0; }
+#ym-combined strong { font-size:22px; display:block; }
+#ym-combined .ym-cards > div:last-child strong { color:var(--gold,#e0c185); }
+#ym-period { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin:14px 0; }
+#ym-period label { display:grid; gap:4px; color:var(--muted,#a3a9ae); font-size:13px; min-width:0; }
+#ym-period input { box-sizing:border-box; max-width:100%; min-width:0; min-height:42px; color:inherit; font:inherit; padding:7px; background:var(--field,#17191b); border:1px solid var(--line,#444); border-radius:8px; }
+#analytics-library #ym-period button { padding:9px 11px; font-size:13px; }
+#analytics-library #ym-period button[type="submit"] { background:var(--gold,#e0c185); color:#141412; }
+#ym-results details td:nth-child(2) { overflow-wrap:anywhere; }
+#ym-results details table { table-layout:fixed; }
+#ym-results details :is(td,th):last-child { width:52px; }

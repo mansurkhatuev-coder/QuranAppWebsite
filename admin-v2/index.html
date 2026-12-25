@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="./terra-production.css?v=terra-palette-20261029-3">
 <link rel="stylesheet" href="./figma-layout.css?v=figma-parity-20261029-3">
 <link rel="stylesheet" href="./figma-refinement.css?v=readability-20261030-2">
-<link rel="stylesheet" href="../admin/metrika.css?v=2">
+<link rel="stylesheet" href="../admin/metrika.css?v=4">
 </head>
 <body>
 <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -95,7 +95,7 @@
     <div class="overview-stats">
       <div class="stat"><span>УСТАНОВКИ</span><strong id="stat-installs">—</strong><small>За всё время</small></div>
       <div class="stat"><span>АКТИВНЫЕ УСТРОЙСТВА</span><strong id="stat-active">—</strong><small>За выбранный период</small></div>
-      <div class="stat"><span>СКАЧИВАНИЯ ИЗ МАГАЗИНОВ</span><strong id="stat-store-downloads">—</strong><small>Все подключённые источники</small></div>
+      <div class="stat"><span>СКАЧИВАНИЯ ПРИЛОЖЕНИЯ</span><strong id="stat-store-downloads">—</strong><small id="stat-download-detail">Магазины и APK с сайта</small></div>
       <div class="stat"><span>МАТЕРИАЛЫ</span><strong id="stat-materials">—</strong><small>Дуа и записи с разметкой</small></div>
     </div>
     <div class="overview-grid">
@@ -181,19 +181,27 @@
     <section class="analytics-page-section" id="analytics-overview"><div class="analytics-section-heading"><h2>Пользователи</h2><span id="analytics-period-label">За всё время</span></div><div id="analytics-stats" class="analytics-note">Загрузка…</div><div id="analytics-metrics" class="analytics-metrics"></div></section>
     <section class="analytics-page-section" id="analytics-dynamics"><div class="analytics-section-heading"><div><h2>Динамика</h2><p>Выберите столбец или дату, чтобы увидеть значения</p></div><span class="coverage-label" id="analytics-coverage">—</span></div><div class="panel chart-panel"><div class="chart-legend"><span><i class="legend-active"></i>Активные</span><span><i class="legend-new"></i>Новые</span></div><div class="chart-wrap"><canvas id="analytics-chart" class="admin-v2-chart-canvas" role="img" aria-label="Динамика активных устройств и новых установок"></canvas><div class="chart-empty-state" id="analytics-chart-empty" hidden>Нет данных за этот период</div></div><div class="chart-detail" id="analytics-detail"><span>Выберите дату</span><strong>—</strong></div></div></section>
     <section class="analytics-page-section" id="analytics-downloads"><div class="analytics-section-heading"><div><h2>Скачивания и источники</h2><p>Статистика магазинов отдельно от пользователей приложения</p></div></div><div class="panel store-panel"><div class="store-list" id="analytics-stores"><div class="store-row" data-store="apple"><span class="store-icon"><svg aria-hidden="true"><use href="#i-device"/></svg></span><span><strong>App Store</strong><small>iOS</small></span><b>—</b></div><div class="store-row" data-store="googleplay"><span class="store-icon play-mark"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><strong>Google Play</strong><small>Android</small></span><b>—</b></div><div class="store-row" data-store="rustore"><span class="store-icon ru-mark"><svg aria-hidden="true"><use href="#i-store"/></svg></span><span><strong>RuStore</strong><small>Android</small></span><b>—</b></div></div></div></section>
-    <section id="analytics-library" class="analytics-page-section panel">
+    <div id="ym-combined" hidden></div>
+        <section id="analytics-library" class="analytics-page-section panel">
           <div class="ym-head">
             <div><h2>Яндекс Метрика · waydean.ru</h2><p id="ym-status" role="status"></p></div>
             <div>
               <button type="button" id="ym-connect">Войти через Яндекс</button>
-              <button type="button" id="ym-stop" hidden>Завершить сеанс</button>
+              <button type="button" id="ym-stop" hidden>Отключить Метрику</button>
             </div>
           </div>
+          <form id="ym-period" hidden>
+            <label>С <input type="date" id="ym-from" required></label>
+            <label>По <input type="date" id="ym-to" required></label>
+            <button type="submit">Показать</button>
+            <button type="button" id="ym-all">Вся история</button>
+            <button type="button" id="ym-default">Период аналитики</button>
+          </form>
           <div id="ym-results"></div>
           <details>
             <summary>Как читать отчёты сайта и библиотеки</summary>
-            <p>Войдите через Яндекс с доступом к счётчику № 110287110. Приложение «Waydean — аналитика сайта» запрашивает только чтение данных Метрики. Сеанс действует до выхода или перезагрузки вкладки, максимум 8 часов.</p>
-            <p>Период выбирается вверху раздела. Даты считаются по Москве, вся история сайта начинается в июне 2026 года. Посетители сайта учитываются отдельно от установок приложения. Один человек может скачать несколько файлов за один визит.</p>
+            <p>Войдите через Яндекс с доступом к счётчику № 110287110. Приложение «Waydean — аналитика сайта» запрашивает только чтение данных Метрики. Подключение сохраняется для вашего аккаунта админки. Кнопка «Отключить Метрику» удалит сохранённый доступ.</p>
+            <p>По умолчанию действует период вверху раздела. Для другого интервала выберите даты в блоке Метрики. Время кликов указано по часам счётчика. Посетители сайта учитываются отдельно от установок приложения. Один человек может скачать несколько файлов за один визит.</p>
             <p><a href="https://metrika.yandex.ru/stat/traffic?id=110287110" target="_blank" rel="noopener noreferrer">Посещаемость ↗</a> · <a href="https://metrika.yandex.ru/overview?id=110287110" target="_blank" rel="noopener noreferrer">Обзор ↗</a> · <a href="https://metrika.yandex.ru/stat/downloads?id=110287110" target="_blank" rel="noopener noreferrer">Загрузки файлов ↗</a> · <a href="https://metrika.yandex.ru/stat/user_vars?id=110287110" target="_blank" rel="noopener noreferrer">Параметры визитов ↗</a></p>
             <p>В «Загрузках файлов» выберите путь /developers/files/. Сравните попытки скачать ZIP и отдельные JSON, количество посетителей и динамику по дням. Клик не гарантирует сохранение на диск.</p>
             <p>В «Параметрах визитов» раскройте library → действие → материал. Сравните число визитов с download и open за один период. Сегменты по устройствам и источникам покажут, откуда приходят посетители и как часто они скачивают файлы.</p>
@@ -233,9 +241,8 @@
 <script src="./vendor/chart.umd.min.js?v=4.6.1"></script>
 <script src="./chart-renderer.js?v=readability-20261030-2"></script>
 <script src="./store-refresh-policy.js?v=store-refresh-20261030-1"></script>
-<script src="./admin-analytics-v2.js?v=chartjs-20261030-1"></script>
-<script src="./terra-admin.js?v=chartjs-glass-refresh-20261030-1"></script>
-<script src="../admin/metrika-reports.js?v=3"></script>
-<script src="../admin/metrika-panel.js?v=3"></script>
+<script src="./admin-analytics-v2.js?v=metrika4"></script>
+<script src="./terra-admin.js?v=metrika4"></script>
+<script src="../admin/metrika-panel.js?v=4"></script>
 </body>
 </html>
