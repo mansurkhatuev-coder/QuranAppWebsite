@@ -297,6 +297,194 @@
   border-color: var(--gold);
 }
 
+/* Interactive quota illustration. The application screenshot opens separately. */
+#codex-profiles {
+  scroll-margin-top: 5rem;
+}
+
+.cp-stage {
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 3.2vw, 46px);
+  border: 1px solid #b1c8b535;
+  border-radius: 1.15rem;
+  background:
+    repeating-linear-gradient(130deg, transparent 0 7px, #a5e8cf0a 7px 8px),
+    radial-gradient(ellipse at 4% 0%, #216657, transparent 72%),
+    radial-gradient(ellipse at 100% 100%, #574925, transparent 62%),
+    #101d20;
+  box-shadow: 0 28px 75px #0005;
+}
+
+.cp-window {
+  width: 100%;
+  padding: clamp(16px, 2vw, 28px);
+  border-radius: 16px;
+  background: linear-gradient(125deg, #172b2bf7, #101818 72%);
+  border: 1px solid #cefbe032;
+  box-shadow: 0 18px 34px #02090666, inset 0 1px #fff1;
+}
+
+.cp-brand,
+.cp-preview > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.cp-brand span {
+  margin-left: auto;
+  color: #a7d2c3;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.65rem;
+}
+
+.cp-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  margin: 1.4rem 0 1.6rem;
+  border-radius: 11px;
+  background: #050c0d91;
+}
+
+.cp-choices button,
+.cp-preview button {
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: #b6c4c0;
+}
+
+.cp-choices button {
+  min-height: 40px;
+  font-size: clamp(0.73rem, 1.1vw, 0.87rem);
+  font-weight: 600;
+  transition: color 0.2s, background 0.2s;
+}
+
+.cp-choices button:hover,
+.cp-preview button:hover {
+  color: white;
+  background: #ffffff10;
+}
+
+.cp-choices button[aria-pressed="true"] {
+  color: #e1fff6;
+  background: #24554c;
+  box-shadow: inset 0 0 0 1px #82dfc033;
+}
+
+.cp-readings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+}
+
+.cp-readings::after {
+  content: "";
+  position: absolute;
+  inset: 14% 50%;
+  width: 1px;
+  background: #f0fff21a;
+}
+
+.cp-reading {
+  text-align: center;
+  color: #b8c5c1;
+  font-size: 0.8rem;
+}
+
+.cp-dial {
+  width: min(78%, 126px);
+  aspect-ratio: 1;
+  margin: 0 auto 0.6rem;
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: #68dab3;
+}
+
+.cp-reading:last-child .cp-dial { color: #ebc575; }
+.cp-dial svg { position: absolute; width: 100%; height: 100%; transform: rotate(-90deg); }
+.cp-dial circle { fill: none; stroke: #ffffff12; stroke-width: 7; }
+.cp-dial circle + circle {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 0.55s var(--ease-out);
+}
+.cp-dial strong {
+  color: #f4fcf8;
+  font-size: clamp(1.25rem, 2.45vw, 2rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+}
+
+.cp-note {
+  font-size: 0.83rem;
+  line-height: 1.65;
+}
+
+.cp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.15rem;
+  margin-top: 1.5rem;
+}
+.cp-actions .project-entry__link { margin: 0; padding-block: 0.25rem; gap: 0.4rem; }
+.cp-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.65rem;
+  background: #ebc575;
+  color: #14150f;
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: background 0.2s;
+}
+.cp-download:hover { background: #ffdb92; color: #14150f; }
+#cp-requirements { margin: 0.8rem 0 0; font-size: 0.75rem; color: var(--text-2); }
+
+.cp-preview {
+  width: min(94vw, 1034px);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  background: #121b1d;
+  color: var(--text);
+}
+.cp-preview::backdrop { background: #030607db; }
+.cp-preview > div:first-child { padding: 6px 8px 6px 16px; justify-content: space-between; font-size: 0.9rem; }
+.cp-preview form button { width: 42px; height: 42px; font-size: 1.6rem; }
+.cp-viewport { max-height: 78dvh; overflow: auto; overscroll-behavior: contain; }
+.cp-preview .cp-zoom { display: block; width: 100%; cursor: zoom-in; }
+.cp-preview .cp-zoom[aria-pressed="true"] { width: max(1034px, 145%); cursor: zoom-out; }
+#codex-profiles .cp-zoom:focus-visible { outline-offset: -3px; }
+.cp-preview img { display: block; width: 100%; height: auto; }
+body:has(.cp-preview[open]) { overflow: hidden; }
+
+@media (max-width: 420px) {
+  .cp-stage { padding: 12px; }
+  .cp-window { padding: 15px 11px; }
+  .cp-brand { gap: 8px; }
+  .cp-choices { margin: 1rem 0; }
+}
+
+#codex-profiles button:focus-visible,
 .projects-page a:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 5px;

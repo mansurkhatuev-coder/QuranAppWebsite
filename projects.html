@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Проекты Мансура Хатуева для разработчиков, семейной истории, литературы, игр и учёта рассрочек."
+      content="Проекты Мансура Хатуева — библиотека для разработчиков, Древо, сайт Хатуева, Man’s Game, Халяльная рассрочка и Профили Codex для Windows."
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://waydean.ru/projects.html" />
@@ -14,7 +14,7 @@
     <meta property="og:title" content="Проекты — Мансур Хатуев" />
     <meta
       property="og:description"
-      content="Библиотека данных «Коран и Азкары», Древо, сайт Хатуева, Man’s Game и сервис рассрочек."
+      content="Библиотека данных «Коран и Азкары», Древо, сайт Хатуева, Man’s Game, сервис рассрочек и Профили Codex для Windows."
     />
     <meta property="og:url" content="https://waydean.ru/projects.html" />
     <meta property="og:image" content="https://waydean.ru/developers/preview.jpg" />
@@ -28,7 +28,8 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Manrope:wght@400;600;700&display=swap"
     />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="projects.css?v=5" />
+    <link rel="stylesheet" href="projects.css?v=6" />
+    <script defer src="assets/projects/codex-profiles.js"></script>
   </head>
   <body class="projects-page">
     <div class="bg-stage projects-atmosphere" aria-hidden="true">
@@ -51,11 +52,11 @@
       <header class="projects-intro">
         <div class="projects-intro__eyebrow">
           <span>Мансур Хатуев</span>
-          <span>01 — 05</span>
+          <span>01 — 06</span>
         </div>
         <h1 id="projects-title">Мои проекты</h1>
         <p class="projects-intro__lead">
-          Здесь собраны материалы для разработчиков, семейное древо, литературный сайт, игры и сервис для учёта рассрочек.
+          Здесь собраны материалы для разработчиков, семейное древо, литературный сайт, игры, сервис для учёта рассрочек и утилита для работы с Codex.
         </p>
         <a class="projects-intro__scroll" href="#project-list">
           <span>Посмотреть проекты</span>
@@ -230,6 +231,84 @@
               Открыть сервис <span aria-hidden="true">↗</span>
             </a>
           </div>
+        </article>
+
+        <article class="project-entry" id="codex-profiles" data-index="06">
+          <figure class="project-entry__visual">
+            <div class="cp-stage">
+              <div class="cp-window">
+                <div class="cp-brand">
+                  <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+                    <rect width="40" height="40" rx="11" fill="#087b64"/>
+                    <path d="m11 13 7 7-7 7m11 0h8" stroke="white" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="26" cy="13" r="3" fill="#8df3ca"/>
+                  </svg>
+                  Профили Codex
+                  <span>Демо</span>
+                </div>
+                <div class="cp-choices" role="group" aria-label="Выберите демонстрационный профиль">
+                  <button type="button" aria-pressed="true" data-short="76" data-week="54">Рабочий</button>
+                  <button type="button" aria-pressed="false" data-short="14" data-week="32">Личный</button>
+                  <button type="button" aria-pressed="false" data-short="93" data-week="87">Студия</button>
+                </div>
+                <div class="cp-readings" aria-live="polite" aria-atomic="true">
+                  <div class="cp-reading">
+                    <div class="cp-dial">
+                      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="54" pathLength="100" stroke-dashoffset="24"/></svg>
+                      <strong>76%</strong>
+                    </div>
+                    <span>На 5 часов</span>
+                  </div>
+                  <div class="cp-reading">
+                    <div class="cp-dial">
+                      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="54" pathLength="100" stroke-dashoffset="46"/></svg>
+                      <strong>54%</strong>
+                    </div>
+                    <span>На неделю</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption>
+              <span class="project-entry__caption-index">06</span>
+              <span>Выберите профиль, чтобы сравнить лимиты</span>
+            </figcaption>
+          </figure>
+          <div class="project-entry__copy">
+            <p class="project-entry__category">Утилита для Windows</p>
+            <h2>Профили Codex</h2>
+            <p class="project-entry__description">
+              Сравните лимиты рабочих и личных аккаунтов, проверьте время последнего входа и узнайте,
+              когда обновятся лимиты. Запустить Codex с выбранным профилем можно одним нажатием.
+            </p>
+            <p class="project-entry__description cp-note">
+              Профили хранятся на вашем компьютере. Остаток лимитов приложение оценивает по последним записям Codex.
+            </p>
+            <div class="cp-actions">
+              <a class="cp-download" href="assets/projects/codex-profiles-windows.zip" download="codex-profiles-windows.zip" aria-describedby="cp-requirements">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+                </svg>
+                Скачать для Windows
+              </a>
+              <a class="project-entry__link" href="assets/projects/codex-profiles.png" aria-haspopup="dialog">
+                Посмотреть интерфейс <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <p id="cp-requirements">ZIP · 39 КБ · Требуется Codex из Microsoft Store</p>
+          </div>
+          <dialog class="cp-preview" aria-label="Интерфейс приложения Профили Codex">
+            <div>
+              <span>Профили Codex · Тестовые данные</span>
+              <form method="dialog"><button aria-label="Закрыть просмотр">×</button></form>
+            </div>
+            <div class="cp-viewport">
+              <button type="button" class="cp-zoom" aria-label="Увеличить снимок интерфейса" aria-pressed="false">
+                <img src="assets/projects/codex-profiles.png" width="1034" height="662" loading="lazy"
+                  alt="Главное окно с пятью вымышленными профилями, временем входа, остатком лимитов и кнопками запуска"/>
+              </button>
+            </div>
+          </dialog>
         </article>
       </section>
     </main>
