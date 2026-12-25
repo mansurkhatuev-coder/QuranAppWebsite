@@ -96,6 +96,7 @@ declare
   v_period jsonb;
   v_prev jsonb;
   v_series jsonb;
+  v_undated jsonb;
   v_platforms jsonb;
   v_lesson_courses jsonb;
   v_course_funnel jsonb;
@@ -177,7 +178,9 @@ begin
     select (first_seen_at at time zone 'utc')::date as day, count(*) as new_installs
       from public.analytics_installations where first_seen_at >= v_from and first_seen_at < v_now group by 1
   ), bounds as (
-    select case when v_days=0 then least((select min(day) from daily),(select min(day) from installs),v_today)
+    -- Epoch placeholders are still counted in all-time totals, never charted as real visits.
+    select case when v_days=0 then least((select min(day) from daily where day>=date '1971-01-01'),
+                (select min(day) from installs where day>=date '1971-01-01'),v_today)
                 else (v_from at time zone 'utc')::date end as first_day
   ), calendar as (
     select first_day + n as day from bounds cross join lateral generate_series(0,v_today-first_day) n
@@ -186,13 +189,17 @@ begin
          (select totals from periods where not current_window),
          coalesce((select jsonb_agg(to_jsonb(c) order by completions desc,category) from categories c),'[]'::jsonb),
          (select first_day from bounds),
+         jsonb_build_object(
+           'events', coalesce((select sum(events_total) from daily,bounds where day<first_day),0),
+           'new_installs', coalesce((select sum(new_installs) from installs,bounds where day<first_day),0)
+         ),
          (select jsonb_agg(jsonb_build_object(
             'day', cal.day, 'active_installs', coalesce(d.active_installs,0),
             'new_installs', coalesce(i.new_installs,0), 'events_total', coalesce(d.events_total,0),
             'app_open', coalesce(d.app_open,0), 'azkar', coalesce(d.azkar,0), 'lessons', coalesce(d.lessons,0)
           ) order by cal.day)
           from calendar cal left join daily d using(day) left join installs i using(day))
-    into v_period, v_prev, v_azkar_categories, v_first, v_series;
+    into v_period, v_prev, v_azkar_categories, v_first, v_undated, v_series;
 
   if v_days=0 then
     v_prev := v_period;
@@ -299,7 +306,7 @@ begin
     'period', v_period,
     'previous', v_prev,
     'series', v_series,
-    'series_coverage', jsonb_build_object('complete',true,'from',v_first,'to',v_today,
+    'series_coverage', jsonb_build_object('complete',true,'undated',v_undated,'from',v_first,'to',v_today,
       'source','analytics_events','truncated',false,'timezone','UTC'),
     'platforms', v_platforms,
     'details', jsonb_build_object(
@@ -333,6 +340,7 @@ begin
     then raise exception 'mismatch events'; end if;
   if (result#>>'{period,events}')::bigint is distinct from
      (select sum((item->>'events_total')::bigint) from jsonb_array_elements(result->'series') item)
+     + (result#>>'{series_coverage,undated,events}')::bigint
     then raise exception 'mismatch series'; end if;
 end;
 $check$;

@@ -42,8 +42,12 @@ if (!['migrate','verify'].includes(op) || flags.prosecdef) throw Error('Unexpect
 const file = 'scripts/activity-dashboard.sql';
 if (op === 'migrate' && !matches(file)) {
   const groupedVersion = createHash('sha256').update(normalize(prosrc)).digest('hex') === '0d27d68eea01fe5cd2664f912cab498580e78f4fc883f480b4bda0c8a86fbf88';
-  if (!previous && !groupedVersion) throw Error('Unexpected dashboard revision');
-  await query(read(file));
+  const cachedVersion = createHash('sha256').update(normalize(prosrc)).digest('hex') === 'd7932759b0e80cf3a6f1e381eb6984e6840f2234cf2f6747dd48c9801ed3c98f';
+  if (!previous && !groupedVersion && !cachedVersion) throw Error('Unexpected dashboard revision');
+  const migration = read(file);
+  const marker = 'create or replace function public.analytics_dashboard(';
+  if (!migration.includes(marker)) throw Error('Missing dashboard definition');
+  await query(cachedVersion ? "begin; set local lock_timeout='2s';\n" + migration.slice(migration.indexOf(marker)) : migration);
 }
 if (!matches(file) && op === 'verify') throw Error('Unexpected dashboard revision');
 for (const days of [7,30,0]) {

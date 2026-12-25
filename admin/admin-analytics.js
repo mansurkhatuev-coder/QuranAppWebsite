@@ -219,10 +219,15 @@
     const activeSpark = renderSparkline(series, 'active_installs');
     const newSpark = renderSparkline(series, 'new_installs');
     const azkarSpark = renderSparkline(series, 'azkar');
+    const undated = dashboard?.series_coverage?.undated;
+    const dateNote = undated?.new_installs || undated?.events
+      ? 'В общих итогах учтены записи без достоверной даты. Установок — ' + Number(undated.new_installs) + ', событий — ' + Number(undated.events) + '. На графике они не показаны.'
+      : '';
     const trendBlock = activeSpark || newSpark || azkarSpark
       ? `
       <section class="admin-analytics-section">
         <div class="admin-analytics-social-head"><h3>Динамика · ${escapeHtml(label)}</h3></div>
+        ${dateNote ? `<p class="admin-muted">${escapeHtml(dateNote)}</p>` : ''}
         ${newSpark ? `<p class="admin-analytics-spark-legend">Новые установки</p>${newSpark}` : ''}
         ${activeSpark ? `<p class="admin-analytics-spark-legend">Кто заходил</p>${activeSpark}` : ''}
         ${azkarSpark ? `<p class="admin-analytics-spark-legend">Азкары</p>${azkarSpark}` : ''}

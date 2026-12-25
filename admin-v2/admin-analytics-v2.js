@@ -283,8 +283,12 @@
     const trendHeading = completeDaily ? 'Динамика · ' + escapeHtml(label) : completeHistorySeries
       ? 'Динамика за всё время · по месяцам'
       : availableHistorySeries ? 'Динамика · доступная история' : 'Дневная динамика · последние 30 дней';
+    const undated = dashboard?.series_coverage?.undated;
+    const dateNote = undated?.new_installs || undated?.events
+      ? 'В общих итогах учтены записи без достоверной даты. Установок — ' + Number(undated.new_installs) + ', событий — ' + Number(undated.events) + '. На графике они не показаны.'
+      : '';
     const trendNote = completeDaily
-      ? 'Данные за ' + escapeHtml(coverageRange) + ' по UTC. Первый и последний день могут быть неполными.'
+      ? 'Данные за ' + escapeHtml(coverageRange) + ' по UTC. Первый и последний день могут быть неполными. ' + dateNote
       : completeHistorySeries
       ? `Карточки выше показывают итог за всё время. График охватывает полную историю с ${escapeHtml(coverageRange)}; активность устройств показана как среднее за день в месяце.`
       : availableHistorySeries

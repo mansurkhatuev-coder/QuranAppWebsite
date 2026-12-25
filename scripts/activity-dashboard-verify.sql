@@ -23,7 +23,7 @@ run as materialized (
     count(*) filter(where last_seen_at>=since and last_seen_at<now()) as active
   from public.analytics_installations, bounds
 )
-select rpc_ms,
+select rpc_ms, (r#>>'{series_coverage,from}')::date >= date '1971-01-01' and
   (r#>>'{period,events}')::bigint = events and (r#>>'{period,app_open}')::bigint = opens
   and (r#>>'{period,academy_hub_open}')::bigint = hubs
   and (r#>>'{period,lessons}')::bigint = lessons and (r#>>'{period,azkar}')::bigint = azkar
@@ -33,8 +33,10 @@ select rpc_ms,
   and (r->>'all_time_installs')::bigint = installs
   and (r#>>'{period,new_installs}')::bigint = fresh
   and (r#>>'{period,active}')::bigint = (case when /*DAYS*/=0 then installs else active end)
-  and (select sum((a->>'events_total')::bigint) from jsonb_array_elements(r->'series') a)=events
-  and (select sum((a->>'new_installs')::bigint) from jsonb_array_elements(r->'series') a)=fresh
+  and (select sum((a->>'events_total')::bigint) from jsonb_array_elements(r->'series') a)
+      + (r#>>'{series_coverage,undated,events}')::bigint=events
+  and (select sum((a->>'new_installs')::bigint) from jsonb_array_elements(r->'series') a)
+      + (r#>>'{series_coverage,undated,new_installs}')::bigint=fresh
   and (select coalesce(sum((a->>'completions')::bigint),0) from jsonb_array_elements(r#>'{details,lesson_courses}') a)=lessons
   and (select coalesce(sum((a->>'completions')::bigint),0) from jsonb_array_elements(r#>'{details,azkar_categories}') a)=azkar
   and not exists(select from jsonb_array_elements(r#>'{details,course_funnel}') a
