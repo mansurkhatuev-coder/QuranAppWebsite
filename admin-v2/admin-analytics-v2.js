@@ -44,7 +44,7 @@
   let googlePlayFileInput = null;
 
   function formatError(error) {
-    const message = error instanceof Error ? error.message : String(error ?? 'Ошибка загрузки');
+    const message = typeof error?.message === 'string' ? error.message : String(error ?? 'Ошибка загрузки');
     if (/analytics_dashboard/i.test(message) && /function|schema|does not exist/i.test(message)) {
       return 'Серверная сводка недоступна. Точные итоги из ограниченной выборки не подставляются.';
     }
@@ -264,11 +264,12 @@
     const monthlySeries = series.some((row) => /^\d{4}-\d{2}$/.test(String(row.day || '')));
     const coverage = dashboard?.series_coverage || null;
     const completeHistorySeries = rangeDays === 0 && monthlySeries && coverage?.complete === true;
+    const completeDaily = !monthlySeries && coverage?.complete === true && series.length > 0;
     const availableHistorySeries = rangeDays === 0 && series.length > 0;
     const coverageRange = coverage?.from && coverage?.to
       ? `${String(coverage.from).slice(0, 10)} — ${String(coverage.to).slice(0, 10)}`
       : series.length ? `${String(series[0]?.day || '—')} — ${String(series[series.length - 1]?.day || '—')}` : '';
-    const seriesPeriod = completeHistorySeries
+    const seriesPeriod = completeDaily ? coverageRange : completeHistorySeries
       ? 'полная история · по месяцам'
       : availableHistorySeries ? `доступная история · ${coverageRange || `${series.length} точек`}` : 'последние 30 дней · по данным сервера';
     const activeLabel = activeFromSeries
@@ -279,10 +280,12 @@
     const activeSpark = renderSparkline(series, 'active_installs', { label: activeLabel, id: 'app-active', period: seriesPeriod });
     const newSpark = renderSparkline(series, 'new_installs', { label: newLabel, id: 'app-new', period: seriesPeriod });
     const azkarSpark = renderSparkline(series, 'azkar', { label: azkarLabel, id: 'app-azkar', period: seriesPeriod });
-    const trendHeading = completeHistorySeries
+    const trendHeading = completeDaily ? 'Динамика · ' + escapeHtml(label) : completeHistorySeries
       ? 'Динамика за всё время · по месяцам'
       : availableHistorySeries ? 'Динамика · доступная история' : 'Дневная динамика · последние 30 дней';
-    const trendNote = completeHistorySeries
+    const trendNote = completeDaily
+      ? 'Данные за ' + escapeHtml(coverageRange) + ' по UTC. Первый и последний день могут быть неполными.'
+      : completeHistorySeries
       ? `Карточки выше показывают итог за всё время. График охватывает полную историю с ${escapeHtml(coverageRange)}; активность устройств показана как среднее за день в месяце.`
       : availableHistorySeries
         ? `Показаны ${series.length} ${monthlySeries ? 'месячных' : 'дневных'} точек из доступной таблицы аналитики (${escapeHtml(coverageRange)}). Это покрытие данных, а не подтверждение полной истории. Карточки выше показывают выбранный период «${escapeHtml(label)}».`
@@ -1303,19 +1306,23 @@
     }, global.location.origin);
   }
 
-  async function loadDashboardForRange() {
+  let generation = 0;
+  async function loadDashboardForRange(request) {
     dashboard = null;
     dashboardError = '';
     demoPlatforms = null;
     if (global.AdminV2Safety?.readOnly === true) return null;
     if (typeof global.AdminSupabase.loadAnalyticsDashboard !== 'function') return null;
     try {
-      dashboard = await global.AdminSupabase.loadAnalyticsDashboard(rangeDays);
+      const response = await global.AdminSupabase.loadAnalyticsDashboard(rangeDays);
+      if (request !== generation) return null;
+      dashboard = response;
       if (dashboard?.all_time_installs != null) {
         allTimeInstallCount = Number(dashboard.all_time_installs) || 0;
       }
       return dashboard;
     } catch (error) {
+      if (request !== generation) return null;
       dashboard = null;
       dashboardError = formatError(error);
       console.warn('analytics dashboard', error);
@@ -1379,10 +1386,10 @@
     };
   }
 
-  async function loadDashboardForCurrentRange() {
-    dashboard = await global.AdminV2AnalyticsDashboardData.loadForRange({
+  async function loadDashboardForCurrentRange(request) {
+    const result = await global.AdminV2AnalyticsDashboardData.loadForRange({
       readOnly: global.AdminV2Safety?.readOnly === true,
-      loadDashboard: loadDashboardForRange,
+      loadDashboard: () => loadDashboardForRange(request),
       loadReadOnlySeries: async () => {
         try {
           return await loadReadOnlyDailySeries();
@@ -1392,6 +1399,8 @@
         }
       },
     });
+    if (request !== generation) return null;
+    dashboard = result;
     return dashboard;
   }
 
@@ -1410,6 +1419,8 @@
   }
 
   async function loadAndRender() {
+    const request = ++generation;
+    rangeDays = Number(document.querySelector('#analytics-range')?.value ?? rangeDays) || 0;
     const metrics = document.querySelector('#analytics-metrics');
     const breakdown = document.querySelector('#analytics-breakdown');
     const stats = document.querySelector('#analytics-stats');
@@ -1440,11 +1451,14 @@
     demoPlatforms = null;
 
     try {
-      await loadDashboardForCurrentRange();
+      await loadDashboardForCurrentRange(request);
+      if (request !== generation) return;
+      onSeries?.(dashboard);
 
       const serverHasFullDetails = hasFullHistoryDetails();
       if (!serverHasFullDetails && typeof global.AdminSupabase.loadAnalyticsEvents === 'function') {
         const eventsPayload = await global.AdminSupabase.loadAnalyticsEvents();
+        if (request !== generation) return;
         allRows = Array.isArray(eventsPayload) ? eventsPayload : (eventsPayload?.rows || []);
         // loadAnalyticsEvents always returns the compatibility query capped at 5,000 rows.
         // A short response does not prove that the query contains the full history.
@@ -1462,6 +1476,7 @@
       if ((!dashboard || readOnlySeriesOnly) && typeof global.AdminSupabase.loadAnalyticsInstallations === 'function') {
         try {
           const installPayload = await global.AdminSupabase.loadAnalyticsInstallations(rangeDays);
+          if (request !== generation) return;
           const normalizedInstalls = global.AdminV2AnalyticsDashboardData.resolveInstallationCounts(installPayload);
           installations = normalizedInstalls.rows;
           installationsTotal = normalizedInstalls.allTime ?? installations.length;
@@ -1470,6 +1485,7 @@
           allTimeInstallCount = normalizedInstalls.allTime;
           installationsAvailable = true;
         } catch (installError) {
+          if (request !== generation) return;
           const msg = installError instanceof Error ? installError.message : String(installError);
           if (!/does not exist|relation|analytics_installations/i.test(msg)) {
             throw installError;
@@ -1480,14 +1496,18 @@
 
       if (allTimeInstallCount == null && typeof global.AdminSupabase.loadAnalyticsAllTimeInstallCount === 'function') {
         try {
-          allTimeInstallCount = await global.AdminSupabase.loadAnalyticsAllTimeInstallCount();
+          const count = await global.AdminSupabase.loadAnalyticsAllTimeInstallCount();
+          if (request !== generation) return;
+          allTimeInstallCount = count;
           renderAll();
         } catch (allTimeError) {
           console.warn('all-time install count failed', allTimeError);
         }
       }
 
+      if (request !== generation) return;
       await applyStoreSnapshot({});
+      if (request !== generation) return;
       if (global.AdminV2Safety?.readOnly === true) {
         try {
           const readOnlyStoreLoader = global.AdminV2StoreDownloadsReadOnly?.load;
@@ -1495,8 +1515,10 @@
             throw new Error('Безопасный источник статистики магазинов не подключён.');
           }
           const snap = await readOnlyStoreLoader(global.AdminSupabase?.getClient?.());
+          if (request !== generation) return;
           await applyStoreSnapshot(snap);
         } catch (storeLoadError) {
+          if (request !== generation) return;
           storeError = storeLoadError instanceof Error ? storeLoadError.message : String(storeLoadError);
           storeSnapshot = withLocalStoreImports({});
           renderStoreDownloads(document.querySelector('#analytics-stores'));
@@ -1504,14 +1526,17 @@
       } else if (typeof global.AdminSupabase.loadStoreDownloads === 'function') {
         try {
           const snap = await global.AdminSupabase.loadStoreDownloads();
+          if (request !== generation) return;
           await applyStoreSnapshot(snap);
         } catch (storeLoadError) {
+          if (request !== generation) return;
           storeError = storeLoadError instanceof Error ? storeLoadError.message : String(storeLoadError);
           storeSnapshot = withLocalStoreImports({});
           renderStoreDownloads(document.querySelector('#analytics-stores'));
         }
       }
     } catch (error) {
+      if (request !== generation) return;
       allRows = [];
       installations = [];
       installationsTotal = null;
@@ -1523,12 +1548,14 @@
       dashboard = null;
       demoPlatforms = null;
       if (stats) stats.textContent = 'Не удалось загрузить';
-      metrics.innerHTML = `<p class="admin-error">${formatError(error)}</p>`;
+      metrics.innerHTML = `<p class="admin-error">${escapeHtml(formatError(error))}</p>`;
       publishOverviewAnalytics();
     }
   }
 
-  function bind({ $ }) {
+  let onSeries;
+  function bind({ $, renderActivitySeries }) {
+    onSeries = renderActivitySeries;
     const range = $('#analytics-range');
     if (range) {
       range.addEventListener('change', () => {

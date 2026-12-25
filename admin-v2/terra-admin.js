@@ -1023,8 +1023,9 @@
       const note = $("#overview-stats-note");
       if (note) note.textContent = dashboard?.series_coverage?.complete === false
         ? "График показывает только доступные даты. Полнота истории не подтверждена."
-        : "График показывает последние доступные даты; итоговые показатели приведены отдельно.";
+        : "График построен по дням UTC. Первый и последний день могут быть неполными.";
     } catch (error) {
+      if (generation !== overviewGeneration) return;
       setOverviewMetric("#stat-installs", null);
       setOverviewMetric("#stat-active", null);
       drawChart("#overview-chart", "#chart-detail", [], "#overview-coverage");
@@ -1454,24 +1455,13 @@
     }
     if (!window.AdminAnalytics) return;
     await window.AdminAnalytics.loadAndRender();
-    await loadAnalyticsChart();
   }
 
-  async function loadAnalyticsChart() {
-    if (!IS_PRODUCTION) {
-      if (DEMO_DATA) { await loadAnalytics(); return; }
-      drawChart("#analytics-chart", "#analytics-detail", [], "#analytics-coverage");
-      return;
-    }
-    const days = Number($("#analytics-range")?.value || 0);
-    try {
-      const dashboard = await window.AdminSupabase.loadAnalyticsDashboard(days);
-      const series = Array.isArray(dashboard?.series) ? dashboard.series.map((row) => ({ day: row.day, active_installs: num(row.active_installs), new_installs: num(row.new_installs) })) : [];
-      drawChart("#analytics-chart", "#analytics-detail", series, "#analytics-coverage");
-    } catch (error) {
-      drawChart("#analytics-chart", "#analytics-detail", [], "#analytics-coverage");
-      $("#analytics-stats").textContent = error.message || "Сводка недоступна";
-    }
+  function renderActivitySeries(dashboard) {
+    const series = Array.isArray(dashboard?.series) ? dashboard.series.map(row => ({
+      day: row.day, active_installs: num(row.active_installs), new_installs: num(row.new_installs),
+    })) : [];
+    drawChart("#analytics-chart", "#analytics-detail", series, "#analytics-coverage");
   }
 
   function renderRaffleEntries(rows) {
@@ -1741,7 +1731,7 @@
     $("#material-form").addEventListener("change", () => { markEditorDirty(); });
     $("#material-form").addEventListener("submit", (event) => event.preventDefault());
     $("#period").addEventListener("change", () => void loadOverview());
-    $("#analytics-range").addEventListener("change", () => void (DEMO_DATA ? loadAnalytics() : loadAnalyticsChart()));
+    $("#analytics-range").addEventListener("change", () => { if (DEMO_DATA) void loadAnalytics(); });
     $("#analytics-range").addEventListener("change", (event) => {
       const days = Number(event.target.value || 0);
       $("#analytics-period-label").textContent = days === 0 ? "За всё время" : `Последние ${days} дней`;
@@ -1776,7 +1766,7 @@
     $("#raffle-search").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); void loadRaffle(); } });
     $("#status-refresh").addEventListener("click", () => void loadServiceStatus());
     $("#translation-save").addEventListener("click", () => void saveTranslationDraft());
-    $("#analytics-refresh").addEventListener("click", () => void (DEMO_DATA ? loadAnalytics() : loadAnalyticsChart()));
+    $("#analytics-refresh").addEventListener("click", () => { if (DEMO_DATA) void loadAnalytics(); });
   }
 
   window.addEventListener("message", (event) => {
@@ -1823,7 +1813,7 @@
       $("#release-export-note").textContent = "Локальный просмотр: скачиваются тестовые настройки версий.";
     }
     if (window.ArabicInputTools) window.ArabicInputTools.mount(document);
-    if (IS_PRODUCTION && window.AdminAnalytics) window.AdminAnalytics.bind({ $ });
+    if (IS_PRODUCTION && window.AdminAnalytics) window.AdminAnalytics.bind({ $, renderActivitySeries });
     const session = IS_PRODUCTION ? await window.AdminSupabase?.getSession?.().catch(() => null) : null;
     state.authenticated = Boolean(session?.user);
     if (session?.user?.email) $("#account-name").textContent = session.user.email.split("@")[0];

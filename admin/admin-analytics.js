@@ -41,7 +41,7 @@
   let googlePlayFileInput = null;
 
   function formatError(error) {
-    const message = error instanceof Error ? error.message : String(error ?? 'Ошибка загрузки');
+    const message = typeof error?.message === 'string' ? error.message : String(error ?? 'Ошибка загрузки');
     if (/analytics_dashboard/i.test(message) && /function|schema|does not exist/i.test(message)) {
       return 'Серверная сводка analytics_dashboard недоступна. Точные итоги не подставляются из выборки событий.';
     }
@@ -222,7 +222,7 @@
     const trendBlock = activeSpark || newSpark || azkarSpark
       ? `
       <section class="admin-analytics-section">
-        <div class="admin-analytics-social-head"><h3>За 30 дней</h3></div>
+        <div class="admin-analytics-social-head"><h3>Динамика · ${escapeHtml(label)}</h3></div>
         ${newSpark ? `<p class="admin-analytics-spark-legend">Новые установки</p>${newSpark}` : ''}
         ${activeSpark ? `<p class="admin-analytics-spark-legend">Кто заходил</p>${activeSpark}` : ''}
         ${azkarSpark ? `<p class="admin-analytics-spark-legend">Азкары</p>${azkarSpark}` : ''}
@@ -1118,7 +1118,8 @@
     renderCourseFunnel(breakdown, fullHistoryDetails ? details.course_funnel : null);
   }
 
-  async function loadDashboardForRange() {
+  let generation = 0;
+  async function loadDashboardForRange(request) {
     dashboard = null;
     dashboardError = '';
     if (typeof global.AdminSupabase.loadAnalyticsDashboard !== 'function') {
@@ -1126,9 +1127,12 @@
       return;
     }
     try {
-      dashboard = await global.AdminSupabase.loadAnalyticsDashboard(rangeDays);
+      const response = await global.AdminSupabase.loadAnalyticsDashboard(rangeDays);
+      if (request !== generation) return null;
+      dashboard = response;
       if (dashboard?.all_time_installs != null) allTimeInstallCount = Number(dashboard.all_time_installs);
     } catch (error) {
+      if (request !== generation) return null;
       dashboard = null;
       dashboardError = formatError(error);
       console.warn('analytics dashboard', error);
@@ -1136,6 +1140,8 @@
   }
 
   async function loadAndRender() {
+    const request = ++generation;
+    rangeDays = Number(document.querySelector('#analytics-range')?.value ?? rangeDays) || 0;
     const metrics = document.querySelector('#analytics-metrics');
     const breakdown = document.querySelector('#analytics-breakdown');
     const stats = document.querySelector('#analytics-stats');
@@ -1161,11 +1167,13 @@
     eventsWindowLimited = false;
 
     try {
-      await loadDashboardForRange();
+      await loadDashboardForRange(request);
+      if (request !== generation) return;
 
       const serverHasFullDetails = hasFullHistoryDetails();
       if (!serverHasFullDetails && typeof global.AdminSupabase.loadAnalyticsEvents === 'function') {
         const eventsPayload = await global.AdminSupabase.loadAnalyticsEvents();
+        if (request !== generation) return;
         allRows = Array.isArray(eventsPayload) ? eventsPayload : (eventsPayload?.rows || []);
         // The compatibility endpoint is capped; a short response cannot prove full history.
         eventsWindowLimited = true;
@@ -1177,6 +1185,7 @@
       if (!dashboard && typeof global.AdminSupabase.loadAnalyticsInstallations === 'function') {
         try {
           const installPayload = await global.AdminSupabase.loadAnalyticsInstallations(rangeDays);
+          if (request !== generation) return;
           if (Array.isArray(installPayload)) {
             installations = installPayload;
             installationsTotal = null;
@@ -1197,6 +1206,7 @@
           }
           installationsAvailable = true;
         } catch (installError) {
+          if (request !== generation) return;
           const msg = installError instanceof Error ? installError.message : String(installError);
           if (!/does not exist|relation|analytics_installations/i.test(msg)) {
             throw installError;
@@ -1208,6 +1218,7 @@
       if (allTimeInstallCount == null && typeof global.AdminSupabase.loadAnalyticsAllTimeInstallCount === 'function') {
         try {
           const total = await global.AdminSupabase.loadAnalyticsAllTimeInstallCount();
+          if (request !== generation) return;
           if (typeof total === 'number' && Number.isSafeInteger(total) && total >= 0) {
             allTimeInstallCount = total;
             installationCounts = { ...(installationCounts || {}), allTime: total };
@@ -1221,13 +1232,16 @@
       if (typeof global.AdminSupabase.loadStoreDownloads === 'function') {
         try {
           const snap = await global.AdminSupabase.loadStoreDownloads();
+          if (request !== generation) return;
           await applyStoreSnapshot(snap);
         } catch (storeLoadError) {
+          if (request !== generation) return;
           storeError = storeLoadError instanceof Error ? storeLoadError.message : String(storeLoadError);
           renderStoreDownloads(document.querySelector('#analytics-stores'));
         }
       }
     } catch (error) {
+      if (request !== generation) return;
       allRows = [];
       installations = [];
       installationsTotal = null;
@@ -1238,7 +1252,7 @@
       eventsWindowLimited = false;
       dashboard = null;
       if (stats) stats.textContent = 'Не удалось загрузить';
-      metrics.innerHTML = `<p class="admin-error">${formatError(error)}</p>`;
+      metrics.innerHTML = `<p class="admin-error">${escapeHtml(formatError(error))}</p>`;
     }
   }
 

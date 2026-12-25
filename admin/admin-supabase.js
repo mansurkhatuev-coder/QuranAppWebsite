@@ -151,6 +151,7 @@
   }
 
   async function signOut() {
+    dashboardRequests.clear();
     const client = getClient();
     if (!client) return;
     const { error } = await client.auth.signOut();
@@ -340,14 +341,20 @@
    * Server-side product dashboard (full tables, not last-5000 events).
    * Requires admin/supabase-migration-analytics-dashboard.sql
    */
+  const dashboardRequests = new Map();
   async function loadAnalyticsDashboard(days = 7) {
     const client = getClient();
     if (!client) throw new Error('Supabase не настроен');
-    const { data, error } = await client.rpc('analytics_dashboard', {
-      p_days: Number(days) || 0,
-    });
-    if (error) throw error;
-    return data && typeof data === 'object' ? data : null;
+    const period = Number(days) || 0;
+    if (dashboardRequests.has(period)) return dashboardRequests.get(period);
+    const request = (async () => {
+      const { data, error } = await client.rpc('analytics_dashboard', { p_days: period });
+      if (error) throw error;
+      return data && typeof data === 'object' ? data : null;
+    })();
+    dashboardRequests.set(period, request);
+    try { return await request; }
+    finally { if (dashboardRequests.get(period) === request) dashboardRequests.delete(period); }
   }
 
   async function loadAnalyticsAllTimeInstallCount() {

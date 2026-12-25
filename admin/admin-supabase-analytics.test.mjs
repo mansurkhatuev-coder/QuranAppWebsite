@@ -100,3 +100,19 @@ test('Academy feedback keeps the total unknown when PostgREST omits its exact co
   assert.equal(result.rows.length, 1);
   assert.equal(result.total, null);
 });
+
+test('dashboard coalesces only overlapping calls for the same period and retries failures', async () => {
+  const { api } = await loadSupabaseApi();
+  const calls = [];
+  api.getClient().rpc = async (name, { p_days }) => {
+    assert.equal(name, 'analytics_dashboard');
+    calls.push(p_days);
+    return calls.length === 3 ? { error: new Error('timeout') } : { data: { days: p_days } };
+  };
+  const results = await Promise.all([0, '0', 30].map(days => api.loadAnalyticsDashboard(days)));
+  assert.deepEqual(calls, [0, 30]);
+  assert.deepEqual(results.map(r => r.days), [0, 0, 30]);
+  await assert.rejects(api.loadAnalyticsDashboard(0), /timeout/);
+  assert.equal((await api.loadAnalyticsDashboard(0)).days, 0);
+  assert.deepEqual(calls, [0, 30, 0, 0]);
+});

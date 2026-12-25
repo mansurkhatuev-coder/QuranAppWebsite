@@ -11,7 +11,7 @@ async function loadAnalyticsData() {
 }
 
 const sumRows = (rows, withinDays) => {
-  const cutoff = withinDays ? Date.now() - withinDays * 24 * 60 * 60 * 1000 : 0;
+  const cutoff = withinDays ? Date.parse('2026-10-29T12:00:00Z') - withinDays * 24 * 60 * 60 * 1000 : 0;
   const matchingRows = withinDays
     ? rows.filter((row) => Date.parse(`${row.day}T00:00:00.000Z`) >= cutoff)
     : rows;
