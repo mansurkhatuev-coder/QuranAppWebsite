@@ -1,0 +1,29 @@
+name: Deploy Waydean Metrika
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/waydean-metrika/**'
+      - '.github/workflows/deploy-waydean-metrika.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-waydean-metrika
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy only the authenticated Metrika endpoint
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          supabase functions deploy waydean-metrika --project-ref rivjkiksknnesahrvamf --use-api --no-verify-jwt
