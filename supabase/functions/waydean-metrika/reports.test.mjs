@@ -94,3 +94,14 @@ test('date breakdown preserves deduplicated visitor totals and finds the first n
   assert.equal(value.firstVisit,'2026-07-01');
   assert.equal(value.totals[0],2);
 });
+
+test('download timeline returns timestamp, filename and count without query strings', async () => {
+  const api = reports(async url => {
+    assert.equal(url.searchParams.get('sort'), '-ym:dl:dateTime');
+    return Response.json({totals:[2],data:[{
+      dimensions:[{name:'2026-11-03 14:15:16'},{name:'https://example.com/v3/a.apk?query=ignored'}], metrics:[2],
+    }]});
+  });
+  const result = await api.report('timeline', api.dates(7), '');
+  assert.deepEqual(result.rows[0],['2026-11-03 14:15:16','v3/a.apk',2]);
+});

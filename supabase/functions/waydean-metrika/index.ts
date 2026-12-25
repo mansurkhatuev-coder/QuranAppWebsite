@@ -97,7 +97,7 @@ Deno.serve(async req => {
     const reports: Record<string,unknown> = {};
     let failed = false;
     stage = 'reports';
-    for (const name of names) {
+    for (const name of input.summary === true ? ['apk'] : names) {
       try {
         reports[name] = await report(name, period, grant.token, AbortSignal.timeout(12000));
       } catch (e) {

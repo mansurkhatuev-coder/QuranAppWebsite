@@ -10,6 +10,12 @@ const formats = {
   downloads: {
     dimensions: 'ym:dl:downloadURL', metrics: 'ym:dl:downloads,ym:dl:users', sort: '-ym:dl:downloads',
   },
+  apk: {
+    metrics: 'ym:dl:downloads,ym:dl:users', filters: "ym:dl:downloadURL=@'.apk'",
+  },
+  timeline: {
+    dimensions: 'ym:dl:dateTime,ym:dl:downloadURL', metrics: 'ym:dl:downloads', sort: '-ym:dl:dateTime',
+  },
   files: {
     dimensions: 'ym:dl:downloadURL', metrics: 'ym:dl:downloads,ym:dl:users',
     filters: "ym:dl:downloadURL=@'/developers/files/'", sort: '-ym:dl:downloads',
@@ -54,6 +60,12 @@ function table(name, json) {
     }
     if (name === 'sources') {
       rows.push([label, row.metrics[1]]);
+      continue;
+    }
+    if (name === 'timeline') {
+      const path = new URL(second, 'https://waydean.ru').pathname;
+      const file = path.split('/').slice(-2).join('/') || 'Файл';
+      rows.push([first, file, row.metrics[0]]);
       continue;
     }
     if (name === 'downloads') {
