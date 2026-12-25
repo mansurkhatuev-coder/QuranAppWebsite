@@ -169,6 +169,10 @@
   animation-delay: 0.21s;
 }
 
+.project-entry:nth-child(5) {
+  animation-delay: 0.28s;
+}
+
 .project-entry:nth-child(even) .project-entry__visual {
   order: 2;
 }
@@ -453,4 +457,8 @@
     scroll-behavior: auto;
     transition-duration: 0.01ms !important;
   }
+}
+
+@media (max-width: 480px) {
+  #developers .project-entry__copy h2 { font-size: min(10vw, 2.8rem); }
 }

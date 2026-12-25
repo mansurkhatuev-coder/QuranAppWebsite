@@ -5,6 +5,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
@@ -141,6 +142,8 @@ check(not (files / 'kalam_sharif.json').exists(), 'Private translation in public
 check(f"Транскрипция v{az['manifests']['tajweed']['version']}" in reader and
       reader.count('<article ') == sum(len(v['items']) for v in az['sections'].values()),
       'Reader and JSON versions or counts differ')
+# Keep build metadata in the catalog instead of the reading interface.
+reader = re.sub(r'(<h1>Азкары и дуа</h1>)<div>Android [^<]+</div>', r'\1', reader, count=1)
 reader_head = """<title>Утренние и вечерние азкары с цветной разметкой таджвида · Коран и Азкары</title>
 <link rel="canonical" href="https://waydean.ru/developers/azkar.html">
 <meta name="description" content="Читайте утренние и вечерние азкары и дуа с арабским текстом, цветной транскрипцией, русским и чеченским переводами. Краткий и полный наборы, поиск и число повторений.">

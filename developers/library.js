@@ -56,8 +56,8 @@ for (const link of document.querySelectorAll('[data-file]')) {
     }
     const next = {
       all: 'Распакуйте waydean.zip и откройте «Пример.html».',
-      fonts: 'Распакуйте fonts.zip в папку fonts. Код CSS находится под кнопкой скачивания.',
-      appEdition: 'Файл quran-app.json содержит издание 1.0.2 для сверки с приложением.',
+      fonts: 'Распакуйте fonts.zip в папку fonts. Откройте «Образец и подключение», чтобы скопировать CSS.',
+      appEdition: 'В файле quran-app.json используется издание Uthmani 1.0.2.',
       catalog: 'В catalog.json собраны имена файлов, размеры и версии.'
     };
     notify(next[key] || 'Перенесите ' + name + ' в папку data. Нажмите «Пример и подключение», чтобы увидеть код.');
@@ -128,7 +128,7 @@ function addExample(article) {
     pre.textContent = show ? codeExample(key) : example;
     pre.scrollLeft = 0;
     instructions.textContent = show && !font ?
-      'Положите ' + files[key] + ' в папку data рядом с HTML. Вставьте этот код в страницу и откройте сайт через HTTP.' :
+      'Скопируйте ' + files[key] + ' в папку data рядом с HTML. Вставьте код в HTML и откройте страницу через веб-сервер.' :
       font ? 'Скопируйте стили на вкладке «Код CSS».' : 'Фрагмент файла ' + files[key];
   }
   sample.onclick = () => showCode(false);
@@ -154,9 +154,9 @@ function addExample(article) {
 }
 document.querySelectorAll('#files article').forEach(article => { if (article.querySelector('.download')) addExample(article); });
 const version = manifests.tajweed.version;
-document.querySelector('#versions').textContent = 'Транскрипция v' + version + ', дуа v' + manifests.dua.version +
-  '. Краткий набор содержит ' + counts.short_morning + ' утренних и ' + counts.short_evening +
-  ' вечерних азкара, полный — ' + counts.classic_morning + ' утренних и ' + counts.classic_evening + ' вечерний.';
+document.querySelector('#versions').textContent =
+  'Краткий набор (утро / вечер) — ' + counts.short_morning + ' / ' + counts.short_evening +
+  '. Полный набор — ' + counts.classic_morning + ' / ' + counts.classic_evening + '.';
 async function checkFeeds() {
   const sync = document.querySelector('#sync');
   try {
@@ -176,6 +176,5 @@ async function checkFeeds() {
     sync.textContent = 'Не удалось сверить версии с сервером. В файле транскрипция v' + version + ' и дуа v' + manifests.dua.version + '.';
   }
   sync.hidden = false;
-  document.querySelector('.hint').textContent = sync.textContent;
 }
 if (!fileMode) checkFeeds();

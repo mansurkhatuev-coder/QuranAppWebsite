@@ -16,6 +16,7 @@ const LINKS = {
   /** JavaScript goal identifier for the share button in Metrika. */
   yandexMetrikaGoal: 'share_site',
   projects: {
+    developers: 'https://waydean.ru/developers/',
     drewo: 'https://waydean.ru/drewo/',
     khatuevSite: 'https://mansurkhatuev-coder.github.io/KhatuevSite/index.html',
     mansGame: 'https://mansgame-match.onrender.com/debug/',

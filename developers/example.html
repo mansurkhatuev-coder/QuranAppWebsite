@@ -10,8 +10,8 @@ input{max-width:100%;padding:12px;border:1px solid #c9d8d0;background:white;bord
 p:lang(ar){font:30px/1.85 "Times New Roman",serif;margin:8px 0}
 a{color:#09594e}code{overflow-wrap:anywhere}pre{padding:15px;overflow:auto;background:#112c2b;color:white;border-radius:8px}
 </style>
-<h1>Проверьте файлы на своём компьютере</h1>
-<p>Нажмите «Выбрать файлы» и откройте один или несколько файлов JSON из папки <b>data</b>. Ниже появятся первые записи. Файлы остаются на вашем устройстве.</p>
+<h1>Просмотр данных</h1>
+<p>Выберите один или несколько JSON-файлов из папки <b>data</b>. Первые записи появятся ниже. Файлы остаются на вашем устройстве.</p>
 <input aria-label="Выбрать файлы JSON" type="file" accept=".json" multiple>
 <div id="result" aria-live="polite"></div>
 <h2>Как добавить данные на сайт</h2>
@@ -23,7 +23,7 @@ a{color:#09594e}code{overflow-wrap:anywhere}pre{padding:15px;overflow:auto;backg
   document.querySelector("#verse").textContent = text.ayahs["1:1"];
 &lt;/script&gt;</code></pre>
 <h2>Как добавить шрифты</h2>
-<p>Скопируйте папку <code>fonts</code> рядом с вашим CSS. Сохраните файлы OFL.txt для каждого семейства. Пример для Kitab</p>
+<p>Скопируйте папку <code>fonts</code> рядом с вашим CSS. Сохраните файлы OFL.txt для каждого семейства. В примере используется Kitab.</p>
 <pre>@font-face {
   font-family: Kitab;
   src: url("./fonts/Kitab/Kitab-Regular.ttf");
@@ -31,7 +31,7 @@ a{color:#09594e}code{overflow-wrap:anywhere}pre{padding:15px;overflow:auto;backg
 [lang="ar"] { font-family: Kitab, serif; line-height: 1.9; }</pre>
 <h2>Источники и условия</h2>
 <p>Текст Корана — <a href="https://tanzil.net/">Tanzil Project</a>. Сохраняйте его без изменений со ссылкой на источник и уведомлением copyright.</p>
-<p>Азкары содержат ссылки на источники. Сохраните их и предупреждения о транскрипции. У имени № 89 проверьте перевод до использования.</p>
+<p>Азкары содержат ссылки на источники. Сохраните их и предупреждения о транскрипции. В записи № 89 нет русского значения. Поле review отмечает непроверенный перевод.</p>
 <script>
 const result = document.getElementById('result');
 function line(parent, value, arabic = false) {

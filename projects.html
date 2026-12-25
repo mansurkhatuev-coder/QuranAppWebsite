@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Личная витрина проектов Мансура Хатуева: Древо, сайт Хатуева, Man’s Game и сервис рассрочек."
+      content="Проекты Мансура Хатуева для разработчиков, семейной истории, литературы, игр и учёта рассрочек."
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://waydean.ru/projects.html" />
@@ -14,10 +14,10 @@
     <meta property="og:title" content="Проекты — Мансур Хатуев" />
     <meta
       property="og:description"
-      content="Четыре проекта: семейная история, литературный сайт, игровой хаб и сервис рассрочек."
+      content="Библиотека данных «Коран и Азкары», Древо, сайт Хатуева, Man’s Game и сервис рассрочек."
     />
     <meta property="og:url" content="https://waydean.ru/projects.html" />
-    <meta property="og:image" content="https://waydean.ru/assets/projects/drewo-demo.webp" />
+    <meta property="og:image" content="https://waydean.ru/developers/preview.jpg" />
     <meta name="theme-color" content="#0B0F13" />
     <title>Проекты — Мансур Хатуев</title>
     <link rel="icon" href="assets/icon.png" type="image/png" />
@@ -28,7 +28,7 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Manrope:wght@400;600;700&display=swap"
     />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="projects.css" />
+    <link rel="stylesheet" href="projects.css?v=5" />
   </head>
   <body class="projects-page">
     <div class="bg-stage projects-atmosphere" aria-hidden="true">
@@ -50,13 +50,12 @@
     <main class="projects-main">
       <header class="projects-intro">
         <div class="projects-intro__eyebrow">
-          <span>Личная витрина</span>
-          <span>01 — 04</span>
+          <span>Мансур Хатуев</span>
+          <span>01 — 05</span>
         </div>
-        <h1 id="projects-title">Идеи обретают<br /><em>свою форму.</em></h1>
+        <h1 id="projects-title">Мои проекты</h1>
         <p class="projects-intro__lead">
-          Четыре направления, над которыми я работаю: семейная история, литература,
-          игры и сервис для учёта рассрочек.
+          Здесь собраны материалы для разработчиков, семейное древо, литературный сайт, игры и сервис для учёта рассрочек.
         </p>
         <a class="projects-intro__scroll" href="#project-list">
           <span>Посмотреть проекты</span>
@@ -65,7 +64,31 @@
       </header>
 
       <section class="projects-list" id="project-list" aria-label="Проекты">
-        <article class="project-entry" id="drewo" data-index="01">
+        <article class="project-entry" id="developers" data-index="01">
+          <figure class="project-entry__visual">
+            <a class="project-entry__image-link" href="/developers/" aria-label="Открыть библиотеку для разработчиков">
+              <img src="developers/preview.jpg" width="1200" height="630"
+                alt="Библиотека данных «Коран и Азкары» для сайтов и приложений" fetchpriority="high" />
+            </a>
+            <figcaption>
+              <span class="project-entry__caption-index">01</span>
+              <span>Коран и Азкары · JSON и шрифты</span>
+            </figcaption>
+          </figure>
+          <div class="project-entry__copy">
+            <p class="project-entry__category">Библиотека данных</p>
+            <h2>Разработчикам</h2>
+            <p class="project-entry__description">
+              Скачайте текст Корана, азкары с цветной разметкой, имена Аллаха и арабские шрифты.
+              Для каждого файла есть пример кода.
+            </p>
+            <a class="project-entry__link" href="/developers/">
+              Открыть библиотеку <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <article class="project-entry" id="drewo" data-index="02">
           <figure class="project-entry__visual">
             <a
               class="project-entry__image-link"
@@ -79,11 +102,11 @@
                 width="1440"
                 height="900"
                 alt="Демонстрационный экран семейного древа с вымышленными записями и связями между поколениями"
-                fetchpriority="high"
+                loading="lazy"
               />
             </a>
             <figcaption>
-              <span class="project-entry__caption-index">01</span>
+              <span class="project-entry__caption-index">02</span>
               <span>Демонстрационный экран · вымышленные записи</span>
             </figcaption>
           </figure>
@@ -99,7 +122,7 @@
           </div>
         </article>
 
-        <article class="project-entry" id="khatuev-site" data-index="02">
+        <article class="project-entry" id="khatuev-site" data-index="03">
           <figure class="project-entry__visual">
             <a
               class="project-entry__image-link"
@@ -118,7 +141,7 @@
               />
             </a>
             <figcaption>
-              <span class="project-entry__caption-index">02</span>
+              <span class="project-entry__caption-index">03</span>
               <span>Сайт Абдул-Хамида Хатуева</span>
             </figcaption>
           </figure>
@@ -139,7 +162,7 @@
           </div>
         </article>
 
-        <article class="project-entry" id="mans-game" data-index="03">
+        <article class="project-entry" id="mans-game" data-index="04">
           <figure class="project-entry__visual">
             <a
               class="project-entry__image-link"
@@ -158,7 +181,7 @@
               />
             </a>
             <figcaption>
-              <span class="project-entry__caption-index">03</span>
+              <span class="project-entry__caption-index">04</span>
               <span>Выбор игр · гостевой режим</span>
             </figcaption>
           </figure>
@@ -174,7 +197,7 @@
           </div>
         </article>
 
-        <article class="project-entry" id="halal-installments" data-index="04">
+        <article class="project-entry" id="halal-installments" data-index="05">
           <figure class="project-entry__visual">
             <a
               class="project-entry__image-link"
@@ -193,7 +216,7 @@
               />
             </a>
             <figcaption>
-              <span class="project-entry__caption-index">04</span>
+              <span class="project-entry__caption-index">05</span>
               <span>Аналитическая панель сервиса</span>
             </figcaption>
           </figure>

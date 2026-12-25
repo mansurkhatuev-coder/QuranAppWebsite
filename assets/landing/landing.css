@@ -5015,6 +5015,9 @@ body,
   padding: 22px 0 8px;
   gap: 12px;
 }
+.project-card--developers {
+  grid-column: 1 / -1;
+}
 .project-card__visual svg {
   width: 27px;
   height: 27px;

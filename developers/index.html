@@ -201,11 +201,11 @@
   </script>
   <link rel="icon" href="../assets/landing/icon.webp">
   <link rel="stylesheet" href="library.css">
-  <script defer src="catalog.js"></script>
+  <script defer src="catalog.js?v=2"></script>
   <script defer src="../links.js"></script>
   <script defer src="../analytics.js?v=library1" data-library></script>
   <script defer src="metrics.js"></script>
-  <script defer src="library.js"></script>
+  <script defer src="library.js?v=2"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -247,12 +247,12 @@
   <section id="prompt">
     <div>
       <h2>Создать приложение с ИИ</h2>
-      <p>Скачайте архив, прикрепите его в чате с агентом и вставьте промпт. В нём описаны экраны, подключение данных и проверка текстов.</p>
+      <p>Прикрепите <strong>waydean.zip</strong> к сообщению в чате с ИИ. Скопируйте промпт и отправьте его вместе с архивом.</p>
     </div>
     <button id="copyPrompt" class="download" type="button"><svg aria-hidden="true"><use href="#copy"/></svg>Скопировать промпт</button>
     <details>
       <summary>Прочитать промпт</summary>
-      <a href="prompt.txt">Открыть текст промпта отдельно</a>
+      <a href="prompt.txt">Открыть в TXT</a>
       <div id="promptText" tabindex="0"></div>
     </details>
   </section>
@@ -261,22 +261,20 @@
     <article id="quran">
       <div class="row">
         <svg aria-hidden="true"><use href="#book"/></svg>
-        <div><h3>Текст Корана</h3><p>6 236 аятов с огласовками. Для чтения, поиска и закладок по номерам аятов.</p></div>
+        <div><h3>Текст Корана</h3><p>Арабский текст 6 236 аятов с огласовками. Каждый аят можно найти по номеру суры и аята.</p></div>
         <span class="size">JSON</span>
         <a class="download" href="files/quran.json" download data-file="quran"><svg aria-hidden="true"><use href="#down"/></svg>Скачать</a>
       </div>
       <details>
         <summary>Пример и подключение</summary>
-        <p>В основном файле и в ZIP — издание Uthmani 1.1. Все 6 236 аятов посимвольно сверены с <a href="https://tanzil.net/download/">выгрузкой Tanzil</a> без дополнительных знаков остановки, суджуда и руб аль-хизб. В 309 аятах есть отличия от издания 1.0.2, описанные в <a href="https://tanzil.net/updates/">журнале Tanzil</a>.</p>
-        <p>Для сверки с приложением можно отдельно <a href="files/quran-app.json" data-file="appEdition" download>скачать издание 1.0.2 из приложения</a>. В общий архив оно не входит.</p>
-        <p>Аяты находятся в объекте <code>ayahs</code>. Ключ <code>1:1</code> означает первый аят суры «Аль-Фатиха». Басмала уже включена в текст там, где она есть в исходнике.</p>
-        <p>Источник — <a href="https://tanzil.net/">Tanzil Project</a>, Uthmani 1.1. Сохраняйте текст без изменений, ссылку на источник и уведомление из поля <code>copyright</code>. <a href="https://tanzil.net/docs/Text_License">Условия Tanzil</a>.</p>
+        <p>В файле <code>quran.json</code> ключи имеют вид <code>сура:аят</code>. Например, <code>ayahs["1:1"]</code> вернёт первый аят суры «Аль-Фатиха». Басмалу отдельно добавлять не нужно.</p>
+        <p>Источник — <a href="https://tanzil.net/">Tanzil Project</a>, Uthmani 1.1. Сохраните текст без изменений, ссылку на источник и уведомление <code>copyright</code>. <a href="https://tanzil.net/docs/Text_License">Условия использования</a>.</p>
       </details>
     </article>
     <article id="azkar">
       <div class="row">
         <svg aria-hidden="true"><use href="#beads"/></svg>
-        <div><h3>Азкары и дуа</h3><p>Краткий и полный наборы, переводы, повторы и транскрипция с таджвидом.</p></div>
+        <div><h3>Азкары и дуа</h3><p>Утренние и вечерние азкары, дуа, переводы, число повторений и цветная транскрипция.</p></div>
         <span class="size">JSON</span>
         <a class="download" href="files/azkar.json" download data-file="azkar"><svg aria-hidden="true"><use href="#down"/></svg>Скачать</a>
       </div>
@@ -284,37 +282,36 @@
       <p id="sync" role="status" hidden></p>
       <details>
         <summary>Пример и подключение</summary>
-        <p>Для экрана чтения берите арабский текст из <code>text</code>, переводы из <code>translations</code> и число повторений из <code>targetCount</code>. Храните прогресс по <code>id</code>. Для проверки цветов откройте «Азкары.html» из общего архива.</p>
+        <p>Выберите набор в <code>sections</code>. Для утренних азкаров используйте <code>short_morning</code> или <code>classic_morning</code>, для вечерних — <code>short_evening</code> или <code>classic_evening</code>.</p>
+        <p>Показывайте карточки в порядке <code>items</code>. В <code>text</code> хранится арабский текст, в <code>translations</code> — переводы, в <code>targetCount</code> — число повторений. Сохраняйте прогресс по <code>id</code>.</p>
+        <p>Цвета транскрипции задают <code>tajweed.marks</code> и <code>tajweedRules</code>. Индексы указаны в UTF-16, конец интервала не включён. Сохраните источники и предупреждение о чтении по транскрипции.</p>
         <p id="versions"></p>
-        <p>В разделе <code>sections</code> выберите утренний и вечерний наборы. Краткие — <code>short_morning</code> и <code>short_evening</code>. Полные — <code>classic_morning</code> и <code>classic_evening</code>. Карточки идут по порядку в массиве <code>items</code>.</p>
-        <p>Пример показывает часть полей. Индексы <code>marks</code> отсчитываются от начала транскрипции в единицах UTF-16. Правая граница не включена. Сохраняйте ссылки на источники и предупреждение о чтении по транскрипции.</p>
       </details>
     </article>
     <article id="names">
       <div class="row">
         <svg aria-hidden="true"><use href="#star"/></svg>
-        <div><h3>Имена Аллаха</h3><p>99 имён и имя «Аллах» с транскрипцией и значениями из приложения.</p></div>
+        <div><h3>Имена Аллаха</h3><p>99 имён с транскрипцией и значениями. Имя «Аллах» вынесено в отдельную запись.</p></div>
         <span class="size">JSON</span>
         <a class="download" href="files/names.json" download data-file="names"><svg aria-hidden="true"><use href="#down"/></svg>Скачать</a>
       </div>
       <details>
         <summary>Пример и подключение</summary>
-        <p>Для карточек запоминания показывайте <code>arabic</code> на лицевой стороне, а <code>transliteration</code> и значения — на обороте. Номер из <code>number</code> можно использовать для избранного.</p>
-        <p>Под номером 0 находится имя «Аллах». Поле <code>meaning</code> содержит русское значение, <code>translation</code> — чеченское. В записи № 89 отсутствует русское значение, а язык и написание перевода требуют проверки. См. поле <code>review</code>.</p>
+        <p>Запись с номером <code>0</code> — «Аллах». У остальных имён номера от 1 до 99. Для карточек используйте <code>arabic</code> и <code>transliteration</code>.</p>
+        <p>Русское значение хранится в <code>meaning</code>, чеченское — в <code>translation</code>. У записи № 89 нет русского значения. Не показывайте непроверенный перевод, если заполнено поле <code>review</code>.</p>
       </details>
     </article>
     <article id="fonts">
       <div class="row">
         <svg aria-hidden="true"><use href="#font"/></svg>
-        <div><h3>Арабские шрифты</h3><p>10 файлов TTF. Amiri, Amiri Quran, Kitab и Scheherazade New.</p></div>
+        <div><h3>Арабские шрифты</h3><p>Amiri, Amiri Quran, Kitab и Scheherazade New. В архиве 10 файлов TTF.</p></div>
         <span class="size">ZIP</span>
         <a class="download" href="files/fonts.zip" download data-file="fonts"><svg aria-hidden="true"><use href="#down"/></svg>Скачать</a>
       </div>
       <details>
         <summary>Образец и подключение</summary>
-        <p>Для чтения аятов попробуйте Amiri Quran или Kitab. Для арабских подписей подойдут Amiri и Scheherazade New. Подключайте только нужные начертания, чтобы уменьшить размер приложения.</p>
-        <p>Распакуйте архив в папку <code>fonts</code> рядом с файлом CSS. В общем архиве шрифты уже распакованы. В примере используется Kitab.</p>
-        <p>Сохраните файлы OFL.txt вместе со шрифтами. Не продавайте шрифты отдельно. <a href="https://openfontlicense.org/open-font-license-official-text/">SIL Open Font License 1.1</a>.</p>
+        <p>Для чтения аятов подойдут Amiri Quran и Kitab. Распакуйте <code>fonts.zip</code> в папку <code>fonts</code> рядом с файлом CSS. В общем архиве эта папка уже есть.</p>
+        <p>Сохраните файлы <code>OFL.txt</code> вместе со шрифтами. <a href="https://openfontlicense.org/open-font-license-official-text/">Лицензия SIL Open Font License 1.1</a>.</p>
       </details>
     </article>
     <article id="suras">
@@ -326,45 +323,42 @@
       </div>
       <details>
         <summary>Пример и подключение</summary>
-        <p>Для оглавления возьмите номер суры из <code>number</code>, название из <code>russianName</code>, а количество аятов из <code>numberOfAyahs</code>. В поле <code>englishNameTranslation</code> сохранён русский перевод названия.</p>
+        <p>Для оглавления возьмите номер суры из <code>number</code>, арабское название из <code>name</code>, русское из <code>russianName</code>. В <code>numberOfAyahs</code> указано число аятов, в <code>englishNameTranslation</code> — перевод названия на русский язык.</p>
       </details>
     </article>
     <article id="pages">
       <div class="row">
         <svg aria-hidden="true"><use href="#pages"/></svg>
-        <div><h3>Страницы мусхафа</h3><p>Первый и последний аят каждой из 604 страниц.</p></div>
+        <div><h3>Страницы мусхафа</h3><p>Границы 604 страниц для постраничного чтения Корана.</p></div>
         <span class="size">JSON</span>
         <a class="download" href="files/pages.json" download data-file="pages"><svg aria-hidden="true"><use href="#down"/></svg>Скачать</a>
       </div>
       <details>
         <summary>Пример и подключение</summary>
-        <p>Чтобы перейти к странице, найдите её по <code>page</code>. Выведите аяты от пары <code>start_sura</code>, <code>start_ayah</code> до <code>end_sura</code>, <code>end_ayah</code>. На одной странице могут начинаться несколько сур.</p>
-        <p>Обе границы входят в диапазон. Сопоставьте номера страниц с вашим изданием мусхафа.</p>
+        <p>Найдите запись по номеру страницы <code>page</code>. Из <code>quran.json</code> выведите все аяты от <code>start_sura:start_ayah</code> до <code>end_sura:end_ayah</code> включительно. На одной странице могут быть аяты из нескольких сур.</p>
       </details>
     </article>
     <article id="kalam">
       <div class="row">
         <svg aria-hidden="true"><use href="#globe"/></svg>
-        <div><h3>Перевод «Калям Шариф»</h3><p>В приложении есть русский перевод смыслов Корана. В публичный архив он не входит.</p></div>
+        <div><h3>Перевод «Калям Шариф»</h3><p>Русский перевод смыслов Корана доступен в приложении. В архиве только арабский текст Корана.</p></div>
         <a class="publisher" href="https://huzurshop.ru/company/" rel="noopener" target="_blank">Издательство «Хузур» ↗</a>
       </div>
       <details>
-        <summary>Как подключить свой перевод</summary>
-        <p>Если у вас есть разрешение на использование перевода, сопоставьте его с арабским текстом по ключам «сура:аят». Например, <code>ru["1:1"]</code> соответствует <code>quran.ayahs["1:1"]</code>. Проверьте все 6 236 ключей и сохраните авторские пояснения.</p>
+        <summary>Как добавить перевод к аятам</summary>
+        <p>Если у вас есть право использовать перевод, свяжите его с арабским текстом по номеру суры и аята. Например, <code>ru["1:1"]</code> и <code>quran.ayahs["1:1"]</code> относятся к одному аяту. Сохраните авторские пояснения.</p>
       </details>
     </article>
   </section>
   <section id="guide">
-    <a class="docs" href="README.md">Документация для разработчиков и ИИ-агентов ↗</a>
+    <a class="docs" href="README.md">Описание форматов и примеры кода ↗</a>
     <h2>Как использовать файлы</h2>
     <ol>
-      <li><h3>Скачайте архив</h3><p>Нажмите <a href="files/waydean.zip" download data-file="all">«Скачать всё»</a>. Найдите <code>waydean.zip</code> в загрузках и распакуйте его.</p></li>
-      <li><h3>Откройте пример</h3><p>Дважды нажмите на «Пример.html» и выберите нужный JSON из папки <code>data</code>. Вы увидите первые записи.</p></li>
-      <li><h3>Добавьте в проект</h3><p>На сайте положите <code>data</code> рядом с HTML. В приложении добавьте файлы в ресурсы. Код для сайта есть у каждого файла выше.</p></li>
+      <li><h3>Распакуйте архив</h3><p>Скачайте <a href="files/waydean.zip" download data-file="all">waydean.zip</a> и распакуйте его. Отдельные JSON-файлы готовы к использованию сразу.</p></li>
+      <li><h3>Посмотрите данные</h3><p>Откройте «Пример.html» и выберите файл из папки <code>data</code>. В «Азкары.html» можно посмотреть цветную разметку без интернета.</p></li>
+      <li><h3>Подключите файлы</h3><p>Для сайта скопируйте папку <code>data</code> рядом с HTML-файлом. Для приложения добавьте нужные файлы в ресурсы проекта.</p></li>
     </ol>
-    <p>Файл «Азкары.html» в архиве открывается без интернета. В нём можно выбрать набор, найти текст и скопировать карточку. «Промпт.txt» содержит задание для агента.</p>
-    <p>В <a href="files/catalog.json" download data-file="catalog">каталоге JSON</a> указаны имена и размеры файлов, примеры записей и версии. При обновлении сравните номера в <code>manifests</code> с версией своего набора.</p>
-    <p>Если скачали отдельный JSON, его можно сразу добавить в проект. Распаковывать нужно только ZIP.</p>
+    <p>В <a href="files/catalog.json" download data-file="catalog">каталоге JSON</a> есть ссылки на файлы, размеры, примеры записей и версии азкаров.</p>
   </section>
 </main>
 <footer><div class="wrap"><a href="/">← Коран и Азкары</a><a href="files/catalog.json" download data-file="catalog">Версии и размеры файлов ↓</a><a href="../support.html">Сообщить об ошибке ↗</a></div></footer>
