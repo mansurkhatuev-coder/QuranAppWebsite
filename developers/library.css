@@ -19,17 +19,35 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 :focus-visible { outline: 3px solid #aa7328; outline-offset: 4px }
 h1,h2,h3,p { margin: 0 }
 h1,h2,h3 { font-weight: 600; line-height: 1.14; letter-spacing: -.035em }
-header { position: relative; isolation: isolate;
-  background: linear-gradient(90deg, #fcf9f2 0%, #fcf9f2ef 26%, #fcf9f2ad 44%, #fff6e610 70%),
-    url(../assets/landing/asr-light.jpg) center 68%/cover, var(--cream);
+header {
+  position: relative;
+  isolation: isolate;
+  background: #fcf9f2;
 }
-header::before {
+/* Keep the portrait source at its native resolution or smaller, even on ultrawide screens. */
+header::before,header::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #fcf9f2ef, #fcf9f2bd 56px, transparent 132px);
   pointer-events: none;
   z-index: -1;
+}
+header::before {
+  left: auto;
+  width: min(100%, 900px);
+  background: url(../assets/landing/asr-day.webp) right 53% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 61%);
+}
+header::after {
+  background:
+    linear-gradient(180deg, #fcf9f2f0, #fcf9f2c9 52px, transparent 137px),
+    linear-gradient(90deg, #fcf9f2 4%, #fcf9f2ed 25%, #fcf9f294 43%, #fff6e610 70%);
+}
+@media(min-width:1920px) {
+  header::before {
+    right: calc(50% - 960px);
+    mask-image: linear-gradient(90deg, transparent, #000 48%, #000 79%, transparent);
+  }
 }
 nav,.brand,footer .wrap,.start,.download,.bar { display: flex; align-items: center }
 nav { height: 78px; border-bottom: 1px solid #112f2d25; gap: 34px; font-size: 15px; font-weight: 500 }
@@ -87,7 +105,7 @@ footer a:first-child { margin-right: auto }
   nav { gap: 22px }
   .row { grid-template-columns: 42px minmax(0,1fr) 123px 125px; gap: 15px }
   details,#sync { margin-left: 57px }
-  header { background-position: 54% 60% }
+  header::before { background-position: center 54% }
   .intro p { max-width: 410px }
   ol { gap: 22px }
 }
@@ -97,7 +115,12 @@ footer a:first-child { margin-right: auto }
   nav a:nth-child(2),nav a:last-child { display: none }
   .brand { font-size: 16px; gap: 8px }
   .brand svg { width: 27px; height: 37px }
-  header { background-image: linear-gradient(90deg,#fcf9f2f7,#fcf9f2d9 63%,#fff5e760),url(../assets/landing/asr-light.jpg); background-position: 61% 58% }
+  header::before { background-position: center 58% }
+  header::after {
+    background:
+      linear-gradient(180deg, #fcf9f2f0, #fcf9f2ae 48px, transparent 108px),
+      linear-gradient(90deg, #fcf9f2eb, #fcf9f2cf 60%, #fff5e74d);
+  }
   .intro { padding: 35px 0 32px }
   h1 { font-size: clamp(29px,9vw,44px) }
   .intro p { font-size: 16px; max-width: 94%; margin-top: 13px }

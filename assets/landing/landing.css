@@ -175,8 +175,8 @@ h2 {
 .horizon:nth-child(1) img {
   left: auto;
   right: 0;
-  width: 119%;
-  object-position: 0 41%;
+  width: 100%;
+  object-position: center 72%;
   filter: saturate(0.81);
   mask-image: linear-gradient(180deg, transparent 0%, #0002 21%, #000 59%);
 }
@@ -569,7 +569,6 @@ em {
   border-radius: 13.12% / 6.1%;
   overflow: hidden;
   isolation: isolate;
-  transform: translateZ(0.2px);
 }
 .glass:after {
   content: '';
@@ -3869,13 +3868,13 @@ html[data-app='dark'] {
   --quill: #222820;
 }
 html[data-app='light'] .horizon:nth-child(1) img {
-  content: url('fajr-light.jpg');
+  content: url('fajr-day.webp');
 }
 html[data-app='light'] .horizon:nth-child(2) img {
-  content: url('asr-light.jpg');
+  content: url('asr-day.webp');
 }
 html[data-app='light'] .horizon:nth-child(3) img {
-  content: url('isha-light.jpg');
+  content: url('isha-day.webp');
 } /* Main screens follow the app's FoilFill stops and day/night control. */
 html[data-app='dark'] {
   color-scheme: dark;
@@ -4857,6 +4856,14 @@ body,
   background: linear-gradient(180deg, #f6f3eb, #f5eee0 65%, #efe2ca);
 }
 @media (min-width: 821px) and (min-aspect-ratio: 1/1) {
+  /* Portrait photographs occupy the illustrated side on landscape screens.
+     Blend into the existing paper colour instead of stretching under the copy. */
+  html[data-app='light'] .land .horizon img {
+    left: auto;
+    right: 0;
+    width: clamp(58%, 1024px, 76%);
+    mask-image: linear-gradient(90deg, transparent, #000 46%);
+  }
   [data-app='light'] .horizon:first-child img {
     object-position: center 73%;
   }
@@ -5261,4 +5268,19 @@ body > footer {
   .mast .quick-share {width:24px}
   .mast nav .nav-developers {font-size:11.5px;padding:0 6px}
   .mast .mini {font-size:11.5px;padding-inline:6px}
+}
+
+@media (min-width: 1800px) and (min-aspect-ratio: 3/2) {
+  /* Limit extra zoom on wide monitors, keeping the skyline behind the phone. */
+  html[data-app='dark'] .land .horizon img {
+    width: max(75%, 1650px);
+    left: auto;
+    right: 0;
+    mask-image: linear-gradient(90deg, transparent, #000 29%);
+  }
+  html[data-app='dark'] .land .horizon:first-child img {
+    mask-image: linear-gradient(90deg, transparent, #000 29%),
+      linear-gradient(180deg, transparent, #0002 21%, #000 55%);
+    mask-composite: intersect;
+  }
 }

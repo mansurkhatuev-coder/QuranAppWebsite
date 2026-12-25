@@ -434,10 +434,9 @@
       box = slot.getBoundingClientRect();
     ww = rect.width;
     hh = rect.height;
-    dpr = Math.min(
-      devicePixelRatio || 1,
-      lite && !calm.matches ? (ww < 720 ? 1 : 0.62) : ww < 720 ? 1.85 : 1.26,
-    );
+    // Never magnify a subpixel effects buffer. Bound its area on dense displays.
+    const pixelBudget = lite && !calm.matches ? 2300000 : 4600000;
+    dpr = Math.min(devicePixelRatio || 1, 3, Math.max(1, Math.sqrt(pixelBudget / (ww * hh))));
     if (sky.width !== Math.round(ww * dpr)) sky.width = Math.round(ww * dpr);
     if (sky.height !== Math.round(hh * dpr)) sky.height = Math.round(hh * dpr);
     dx = box.x - rect.x + box.width * 0.5;
