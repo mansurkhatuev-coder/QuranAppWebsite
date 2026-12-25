@@ -15,8 +15,8 @@ test('RuStore CSV converts month buckets to dated local rows', async () => {
   const result = parser.parseRuStore('Период;Всего\n05.2026;1 234\n06.2026;21');
   assert.equal(result.ok, true);
   assert.deepEqual(JSON.parse(JSON.stringify(result.rows)), [
-    { day: '2026-05-31', downloads: 1234, updates: 0 },
-    { day: '2026-06-30', downloads: 21, updates: 0 },
+    { day: '2026-05-31', period: 'month', downloads: 1234, updates: 0 },
+    { day: '2026-06-30', period: 'month', downloads: 21, updates: 0 },
   ]);
   assert.equal(result.total, 1255);
 });

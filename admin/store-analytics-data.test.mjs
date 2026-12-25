@@ -35,7 +35,7 @@ test('empty store source is unknown and cannot create a misleading combined tota
     rustore: { rows: [{ day: '2026-10-01', downloads: 12 }] },
     apple: { rows: [] },
     googleplay: { rows: [{ day: '2026-10-01', downloads: 7 }] },
-  }, 7, sumRows);
+  }, 7, sumRows, '2026-10-29');
   assert.equal(result.rustore.total, 12);
   assert.equal(result.apple.total, null);
   assert.equal(result.googleplay.total, 7);
@@ -49,7 +49,7 @@ test('complete nonempty reports produce separate totals and a combined sum', asy
     rustore: { rows: [{ day: '2026-10-28', downloads: 12 }] },
     apple: { rows: [{ day: '2026-10-28', downloads: 20 }] },
     googleplay: { rows: [{ day: '2026-10-28', downloads: 7 }] },
-  }, 7, sumRows);
+  }, 7, sumRows, '2026-10-29');
   assert.equal(result.combinedTotal, 39);
   assert.equal(result.combinedDelta, 39);
 });
@@ -61,7 +61,7 @@ test('known all-time totals stay visible when the selected period has no report 
     rustore: { rows: [{ day: '2025-01-01', downloads: 12 }] },
     apple: { rows: [{ day: '2025-01-01', downloads: 20 }] },
     googleplay: { rows: [{ day: '2025-01-01', downloads: 7 }] },
-  }, 7, sumRows);
+  }, 7, sumRows, '2026-10-29');
   assert.equal(result.combinedTotal, 39);
   assert.equal(result.combinedDelta, null);
 });
@@ -73,7 +73,23 @@ test('partial store history does not expose totals', async () => {
     rustore: { rows: [{ day: '2026-10-01', downloads: 12 }] },
     apple: { rows: [{ day: '2026-10-01', downloads: 20 }] },
     googleplay: { rows: [{ day: '2026-10-01', downloads: 7 }] },
-  }, 7, sumRows);
+  }, 7, sumRows, '2026-10-29');
   assert.equal(result.rustore.total, null);
   assert.equal(result.combinedTotal, null);
+});
+
+test('RuStore month totals replace overlapping daily rows only when the month fits', async () => {
+  const data = await loadAnalyticsData();
+  const monthly = ['05-31','06-30','07-31','08-31','09-30','10-31','11-30','12-31']
+    .map(end => ({ day: '2026-' + end, downloads: 50 }));
+  const rows = [...monthly, { day:'2026-10-14', downloads:8 }, { day:'2026-12-20', downloads:5 }];
+  const day = '2026-12-25';
+  const all = data.resolveStoreMetrics({ rustore:{ rows } },7,sumRows,day);
+  assert.equal(all.rustore.total,400);
+  assert.equal(all.rustore.delta,5);
+  assert.equal(data.rustoreReport(rows,30,day).rows[0].day,'2026-12');
+  assert.equal(data.rustoreReport(rows,30,day).rows.length,1);
+  assert.equal(data.rustoreReport(rows,1,day).rows.length,0);
+  assert.equal(data.rustoreReport(monthly.slice(0,1),0,day).rows[0].day,'2026-05-31');
+  assert.equal(rows.length,10);
 });

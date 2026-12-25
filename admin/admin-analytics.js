@@ -802,8 +802,11 @@
   function renderRustoreUpload(rustore) {
     const rustoreBusy = storeBusyKind === 'rustore';
     const button = rustoreBusy ? 'Загружаю…' : 'Выбрать CSV RuStore';
+    const report = global.AdminStoreAnalyticsData?.rustoreReport?.(rustore?.rows, rangeDays);
     const statusLine = rustoreBusy
       ? `<p class="admin-store-status">${escapeHtml(storeBusyHint || 'Читаю CSV…')}</p>`
+      : report?.hasMonthly
+        ? `<p class="admin-store-status">В расчёте за выбранный период — месячных отчётов ${report.months}, отдельных дней ${report.daily}. Месячный итог заменяет дни того же месяца. Если период начинается в середине месяца, учитываются только загруженные дни этого месяца. Текущий месяц может быть неполным.</p>`
       : rustore && Number(rustore.days) > 0
         ? `<p class="admin-store-status">Загружено ${Number(rustore.days)} дн. · до ${escapeHtml(rustore.lastDay || '—')}</p>`
         : '<p class="admin-store-status">Экспорт из консоли RuStore → статистика → CSV</p>';
@@ -983,6 +986,7 @@
     storeSnapshot = next;
     storeError = '';
     if (okMessage) storeOk = okMessage;
+    if (dashboard?.period && rangeDays && next?.rustore) renderMetricCards(document.querySelector('#analytics-metrics'), filteredRows());
     renderStoreDownloads(document.querySelector('#analytics-stores'));
   }
 

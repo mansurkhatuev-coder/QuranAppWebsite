@@ -908,8 +908,11 @@
     const rustoreBusy = storeBusyKind === 'rustore';
     const previewReadOnly = global.AdminV2Safety?.readOnly === true;
     const button = rustoreBusy ? 'Читаю CSV…' : previewReadOnly ? 'Загрузить CSV локально' : 'Выбрать CSV RuStore';
+    const report = global.AdminStoreAnalyticsData?.rustoreReport?.(rustore?.rows, rangeDays);
     const statusLine = rustoreBusy
       ? `<p class="admin-store-status">${escapeHtml(storeBusyHint || 'Читаю CSV…')}</p>`
+      : report?.hasMonthly
+        ? `<p class="admin-store-status">В расчёте за выбранный период — месячных отчётов ${report.months}, отдельных дней ${report.daily}. Месячный итог заменяет дни того же месяца. Если период начинается в середине месяца, учитываются только загруженные дни этого месяца. Текущий месяц может быть неполным.</p>`
       : rustore && Number(rustore.days) > 0
         ? `<p class="admin-store-status">${rustore.localCsvRows ? `История: ${Number(rustore.days)} дат, включая локальный CSV (${Number(rustore.localCsvRows)} дат)` : `Загружено ${Number(rustore.days)} дн.`} · до ${escapeHtml(rustore.lastDay || '—')}</p>`
         : '<p class="admin-store-status">Экспорт из консоли RuStore → статистика → CSV</p>';
@@ -1049,6 +1052,10 @@
       { id: 'google-play', label: 'Google Play · новые установки', color: '#dcc37f', rows: googlePlay.rows },
     ].map((store) => {
       const rows = Array.isArray(store.rows) ? store.rows : [];
+      if (store.id === 'rustore' && global.AdminStoreAnalyticsData?.rustoreReport) {
+        const report = global.AdminStoreAnalyticsData.rustoreReport(rows, rangeDays);
+        return { ...store, rows: report.rows };
+      }
       const filteredRows = rangeDays > 0
         ? rows.filter((row) => {
             const day = Date.parse(`${row.day}T00:00:00.000Z`);
@@ -1126,6 +1133,7 @@
     storeSnapshot = withLocalStoreImports(next);
     storeError = '';
     if (okMessage) storeOk = okMessage;
+    if (dashboard?.period && rangeDays && next?.rustore) renderMetricCards(document.querySelector('#analytics-metrics'), filteredRows());
     renderStoreDownloads(document.querySelector('#analytics-stores'));
   }
 

@@ -88,7 +88,8 @@
       const day = parseDay(cells[dayIndex]);
       if (!day || /^(всего|total|итого)$/i.test(cells[dayIndex] || "")) continue;
       if (typeIndex >= 0 && /обнов|update|redownload/i.test(cells[typeIndex] || "")) continue;
-      const row = merged.get(day) || { day, downloads: 0, updates: 0 };
+      const period = /^([0-9]{4}[.-][0-9]{2}|[0-9]{1,2}[./-][0-9]{4})$/.test(cells[dayIndex].trim()) ? "month" : "day";
+      const row = merged.get(day) || { day, period, downloads: 0, updates: 0 };
       row.downloads += parseCount(cells[downloadIndex]);
       if (updateIndex >= 0) row.updates += parseCount(cells[updateIndex]);
       merged.set(day, row);
