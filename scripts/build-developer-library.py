@@ -154,7 +154,34 @@ reader_head = """<title>Утренние и вечерние азкары с ц�
 <meta property="og:image" content="https://waydean.ru/developers/preview.jpg">
 <meta property="og:url" content="https://waydean.ru/developers/azkar.html">"""
 web_reader = reader[:reader.index('<title>')] + reader_head + reader[reader.index('<style>'):]
-web_reader = web_reader.replace('<header>', '<header><p><a href="/developers/#azkar" style="color:#165142">← Скачать азкары в JSON</a></p>', 1)
+web_reader = web_reader.replace('<header>', '<header><p><a href="/developers/#azkar" style="color:#165142">Скачать азкары в JSON</a></p>', 1)
+web_reader = web_reader.replace('</style>', """select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 36px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 6l5 5 5-5' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 16px;
+}
+summary { display: flex; align-items: center; gap: 10px; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  flex: none;
+  background: linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+              linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+}
+details[open] summary::after { background-size: 100% 1.5px, 0 0 }
+@media (forced-colors: active) {
+  select { appearance: auto; background-image: none; padding-right: 14px }
+  summary { display: list-item; list-style: revert }
+  summary::after { display: none }
+}
+</style>""", 1)
 (out / 'azkar.html').write_text(web_reader, encoding='utf8', newline='\n')
 prompt = (out / 'prompt.txt').read_text(encoding='utf8').strip()
 with ZipFile(files / 'waydean.zip', 'w') as bundle:

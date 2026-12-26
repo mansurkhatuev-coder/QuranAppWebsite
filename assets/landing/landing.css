@@ -5017,7 +5017,7 @@ body,
   border-top: 1px solid var(--hair);
   align-items: flex-start;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr);
   justify-content: start;
   padding: 22px 0 8px;
   gap: 12px;
@@ -5043,14 +5043,6 @@ body,
 .project-card__description {
   color: var(--subtle);
   font-size: clamp(14px, 1.02vw, 17px);
-}
-.project-card__arrow {
-  color: var(--gold);
-  font-size: 19px;
-  transition: transform 0.28s;
-}
-.project-card:hover .project-card__arrow {
-  transform: translate(2px, -2px);
 }
 .project-card:hover .project-card__title {
   color: var(--gold);

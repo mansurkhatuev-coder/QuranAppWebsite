@@ -39,16 +39,11 @@
 .projects-home-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
   padding: 0.45rem 0;
   color: var(--text-2);
   font-size: 0.875rem;
   font-weight: 600;
   transition: color 0.2s var(--ease-out);
-}
-
-.projects-home-link span:last-child {
-  color: var(--gold);
 }
 
 .projects-home-link:hover {
@@ -121,23 +116,16 @@
 .projects-intro__scroll {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
   margin-top: 2.3rem;
   color: var(--text);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transition: color 0.2s var(--ease-out), gap 0.2s var(--ease-out);
-}
-
-.projects-intro__scroll span:last-child {
-  color: var(--gold);
-  font-size: 1.05rem;
+  transition: color 0.2s var(--ease-out);
 }
 
 .projects-intro__scroll:hover {
-  gap: 1rem;
   color: var(--gold);
 }
 
@@ -277,22 +265,16 @@
 .project-entry__link {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
   margin-top: 1.6rem;
   padding-bottom: 0.35rem;
   color: var(--text);
   font-size: 0.84rem;
   font-weight: 700;
   border-bottom: 1px solid var(--gold-soft);
-  transition: gap 0.2s var(--ease-out), color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
-}
-
-.project-entry__link span {
-  color: var(--gold);
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
 }
 
 .project-entry__link:hover {
-  gap: 1rem;
   color: var(--gold);
   border-color: var(--gold);
 }
@@ -440,7 +422,7 @@
   gap: 0.9rem 1.15rem;
   margin-top: 1.5rem;
 }
-.cp-actions .project-entry__link { margin: 0; padding-block: 0.25rem; gap: 0.4rem; }
+.cp-actions .project-entry__link { margin: 0; padding-block: 0.25rem; }
 .cp-download {
   display: inline-flex;
   align-items: center;
@@ -506,11 +488,6 @@ body:has(.cp-preview[open]) { overflow: hidden; }
 .projects-footer a {
   color: var(--text);
   font-weight: 600;
-}
-
-.projects-footer a span {
-  margin-right: 0.4rem;
-  color: var(--gold);
 }
 
 @keyframes projects-intro-in {
