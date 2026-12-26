@@ -15,6 +15,7 @@ type PublishBody = {
   dailyAyahPool?: unknown[];
   dailyDuaPool?: unknown[];
   appRelease?: Record<string, unknown>;
+  ringCatalog?: { action?: unknown; enabled?: unknown; expectedSha?: unknown };
   azkarTajweed?: { version?: number; docs?: unknown[]; builtAt?: string; publishedAt?: string };
   azkarTajweedManifest?: Record<string, unknown>;
   azkarTajweedControl?: unknown;
@@ -62,7 +63,7 @@ async function githubPutFile(options: {
   return json;
 }
 
-async function githubGetFileSha(token: string, repo: string, path: string): Promise<string | undefined> {
+async function githubGetFile(token: string, repo: string, path: string): Promise<{ sha: string; content: string } | undefined> {
   const response = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -76,7 +77,7 @@ async function githubGetFileSha(token: string, repo: string, path: string): Prom
     throw new Error(json.message || `GitHub read failed ${response.status}`);
   }
   const json = await response.json();
-  return typeof json.sha === 'string' ? json.sha : undefined;
+  return json;
 }
 
 Deno.serve(async (request) => {
@@ -119,7 +120,7 @@ Deno.serve(async (request) => {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return jsonResponse({ error: 'Invalid request body' }, 400);
     }
-    if (['azkarTajweed', 'azkarTajweedManifest', 'azkarTajweedControl', 'azkarTajweedExpectedVersion']
+    if (['ringCatalog', 'azkarTajweed', 'azkarTajweedManifest', 'azkarTajweedControl', 'azkarTajweedExpectedVersion']
       .some(key => Object.prototype.hasOwnProperty.call(body, key))) {
       const { data: editorRole, error: editorRoleError } = await supabase
         .from('azkar_tajweed_admins')
@@ -127,7 +128,34 @@ Deno.serve(async (request) => {
         .eq('user_id', userData.user.id)
         .maybeSingle();
       if (editorRoleError || !editorRole) {
-        return jsonResponse({ error: 'Azkar tajweed publishing requires editor access' }, 403);
+        const error = 'ringCatalog' in body
+          ? 'Управлять каталогом может только редактор.'
+          : 'Azkar tajweed publishing requires editor access';
+        return jsonResponse({ error }, 403);
+      }
+      if ('ringCatalog' in body) {
+        const command = body.ringCatalog;
+        if (Object.keys(body).length !== 1 || !command ||
+            (command.action !== 'read' && command.action !== 'set')) {
+          return jsonResponse({ error: 'Invalid ring catalog operation' }, 400);
+        }
+        const path = 'data/ring-catalog.json';
+        const current = await githubGetFile(githubToken, githubRepo, path);
+        if (!current?.sha) return jsonResponse({ error: 'Настройка каталога ещё не размещена на сайте.' }, 409);
+        if (command.action === 'read') {
+          const enabled = JSON.parse(atob(current.content))?.enabled === true;
+          return jsonResponse({ enabled, sha: current.sha });
+        }
+        if (typeof command.enabled !== 'boolean') return jsonResponse({ error: 'Invalid catalog visibility' }, 400);
+        if (command.expectedSha !== current.sha) {
+          return jsonResponse({ error: 'Настройка уже изменилась. Обновите её и попробуйте снова.' }, 409);
+        }
+        const result = await githubPutFile({
+          token: githubToken, repo: githubRepo, path, sha: current.sha,
+          content: `${JSON.stringify({ enabled: command.enabled }, null, 2)}\n`,
+          message: command.enabled ? 'Show ring catalog in the app' : 'Hide ring catalog in the app',
+        });
+        return jsonResponse({ enabled: command.enabled, sha: result.content.sha });
       }
       const result = await executeAzkarTajweedOperation(body, {
         token: githubToken,
@@ -213,7 +241,7 @@ Deno.serve(async (request) => {
     }
 
     for (const file of files) {
-      const sha = await githubGetFileSha(githubToken, githubRepo, file.path);
+      const sha = (await githubGetFile(githubToken, githubRepo, file.path))?.sha;
       await githubPutFile({
         token: githubToken,
         repo: githubRepo,

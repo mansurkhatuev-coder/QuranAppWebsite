@@ -1060,7 +1060,10 @@
     if (page === "analytics") void loadAnalytics();
     if (page === "overview") void loadOverview();
     if (page === "reviews") void loadReviews();
-    if (page === "versions") fillReleaseForm();
+    if (page === "versions") {
+      fillReleaseForm();
+      void window.RingCatalogControl?.load();
+    }
     if (page === "status") void loadServiceStatus();
     if (page === "tajweed") {
       const linked = state.records.find((record) => record.docId);

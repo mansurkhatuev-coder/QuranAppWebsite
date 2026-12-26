@@ -1114,6 +1114,7 @@ function setActiveTab(tabName) {
   if (tabName === 'command' && window.AdminCommandCenter) {
     window.AdminCommandCenter.start();
   }
+  if (tabName === 'release') void window.RingCatalogControl?.load();
   // Центр продолжает опрос в фоне — версии сторов подтягиваются без ручного «Обновить».
   if (tabName === 'academy-feedback' && window.AdminAcademyFeedback) {
     void window.AdminAcademyFeedback.loadAndRender();
