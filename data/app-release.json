@@ -1,9 +1,9 @@
 {
   "android": {
     "apk": {
-      "url": "https://github.com/mansurkhatuev-coder/QuranAppWebsite/releases/download/v1.0.28/app-release.apk",
-      "versionCode": 54,
-      "latestVersion": "1.0.28"
+      "url": "https://github.com/mansurkhatuev-coder/QuranAppWebsite/releases/download/v1.0.29/app-release.apk",
+      "versionCode": 55,
+      "latestVersion": "1.0.29"
     },
     "rustore": {
       "url": "https://www.rustore.ru/catalog/app/com.sheyhmansur.quranapp",
@@ -16,6 +16,6 @@
     "buildNumber": 55,
     "latestVersion": "1.0.28"
   },
-  "messageRu": "Добавили 138 офлайн-расписаний намаза для 130 населённых пунктов Северного Кавказа. Добавили поддержку умных колец. Считайте зикры на кольце и следите за прогрессом в приложении. В настройках теперь можно поделиться приложением и написать разработчику в WhatsApp. Добавили дуа за родителей из суры «Аль-Исра» (17:24). Добавили «Дуа о благе ночи» в полный набор вечерних азкаров, уточнили английский перевод и чеченскую транслитерацию. Обновили заставку и улучшили управление плеером.",
-  "messageEn": "Added 138 offline prayer timetables for 130 communities in the North Caucasus. Count dhikr on a supported smart ring and track your progress in the app. Share the app or contact the developer on WhatsApp from Settings. Find the prayer for parents from Surah Al-Isra (17:24). The full evening adhkar now include a prayer for the good of the night, with a revised English translation and Chechen transliteration. Updated the launch screen and improved playback controls."
+  "messageRu": "Исправили ошибку на Android, из-за которой вместо азана мог звучать обычный сигнал уведомления. Повысили надёжность напоминаний о намазе.",
+  "messageEn": "Fixed an Android issue that could play the default notification sound instead of the adhan. Improved prayer reminder reliability."
 }
